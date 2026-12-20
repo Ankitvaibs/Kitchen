@@ -692,7 +692,7 @@
     if (!W) return;
     W.lastS = S; W.lastPlants = PLANTS;
     S.plots.forEach(function (p, i) {
-      var pl = W.plots[i], P = p.plant && PLANTS[p.plant];
+      var pl = W.plots[i], P = p.plant && (typeof PLANTS === 'function' ? PLANTS(p) : PLANTS[p.plant]);
       var g = P ? clamp(p.growth / P.days, 0.02, 1) : 0, wilt = !!P && (p.health < 55 || p.water < 25);
       var sig = (P ? p.plant + '|' + Math.round(g * 14) + '|' + (wilt ? 1 : 0) : 'none') + '|' + (p.weeds ? 1 : 0);
       if (sig !== pl.sig) {
