@@ -1,0 +1,33 @@
+# Kitchen Garden: notes for Claude
+
+A calm 3D kitchen-garden browser game. Live at https://ankitvaibs.github.io/Kitchen/ (GitHub Pages, branch `main`, deploys on every push). This repository is **public**: never put secrets, keys, emails or personal details in any file.
+
+## Standing rules from the owner (follow these every session)
+
+1. **No money without approval.** Before anything that can cost money, say what it is and the estimated cost, then wait for a clear yes. This includes AI image or video generation (Higgsfield), paid search or scraping (Firecrawl), paid APIs or connectors, domains, hosting, app-store fees, buying credits or plans, and starting extra agents. Free by default: code, local tests, git pushes, GitHub Pages. If a tool says it is out of credits, stop and ask.
+2. **Always talk to the owner in English**, even when they write Hindi or Hinglish. The owner is non-technical: explain simply, avoid jargon, say what you did and why.
+3. **Hold features until asked.** Do not ship a feature the owner has said to hold (for example, the real-location temperature idea is on hold). Keep unfinished work on a branch, not on `main`.
+4. **Commit and push finished, tested work.** Show screenshots or results. Do not open pull requests unless asked.
+5. **Careful claims.** Say the game "practises recall", not "improves memory", until there is evidence. Check GitHub Pages terms before adding ads or payments.
+6. **Privacy first.** Play counts stay on the device. Nothing is sent anywhere unless `ANALYTICS_URL` is set and the player opts in.
+
+## Design principles
+
+- Calm and relaxing: a few minutes a day. Never block progress behind recall, never end the game on a failure.
+- Teach, then practise, then recall. Hints are always reachable (a small-cost peek, and the Guide stays open).
+- Free core game for everyone. The learning layer is the part that could be offered to schools, nurseries and seed brands.
+
+## How it is built
+
+- `index.html`: the whole game (HTML, CSS and an inline JavaScript IIFE). `garden3d.js`: the Three.js scene (`window.Garden3D`). `vendor/`: Three.js r149 and its licence. `assets/*.webp`: AI-made textures, loaded only over http(s).
+- Garden is 6 x 6 = 36 plots. One game day is 90 real seconds. Saves go to localStorage key `kitchen-garden-v2` (always repaired by `sanitize()`; old saves must keep loading).
+- Levels come from the `LEVELS` table. Level 2 has a gentle cow, Level 3 adds two varieties per crop, and Level 4 hides hints in Classic mode. Modes are Relaxed, Classic and Challenge.
+- Test hooks live on `window.__garden`.
+
+## Testing
+
+- There is no build step. Serve the folder with `python3 -m http.server <port>` and drive it with Playwright and headless Chromium (software GL flags: `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`).
+- Set up test saves with Playwright `storageState`, not by writing to localStorage and reloading (the page re-saves on `pagehide`). Fixtures must include `layout:'g6'`.
+- `?intro=0` skips the first-time tour.
+- The read-aloud test is timing-sensitive on a slow renderer; rerun it alone before treating a failure as a bug.
+- Real phones, real GPUs, real speech voices and iPhone share/speech are not covered by automated tests.
