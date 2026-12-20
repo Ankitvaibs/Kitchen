@@ -166,6 +166,13 @@
   .needbtn:hover,.morebtn:hover{background:#eef4ea}
   .need .needbtn{background:var(--leaf-dark);color:#fff;border-color:var(--leaf-dark)}
   .needrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .ihr{display:flex;align-items:center;gap:6px}
+  .speakbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--edge);background:#fff;display:grid;place-items:center;padding:0;flex:none}
+  .speakbtn svg{width:20px;height:20px}.speakbtn.on{background:#fde3d8;border-color:#e0a58f}
+  .voicebox{margin:0 0 14px;padding:12px;border:1px solid var(--edge);border-radius:14px;background:#f8f5ea}
+  .voicebox h3{font-size:16px;color:var(--leaf-dark);margin-bottom:4px}.voicebox p{margin:0 0 10px}
+  .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:10px;line-height:1.35}.chk input{margin-top:3px;width:18px;height:18px}
+  .fld{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:10px}.fld input[type=range]{flex:1}.fld select{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--edge);padding:0 8px;font:inherit;background:#fff}
   .details{margin-top:8px}
   .drow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--edge)}
   .drow span{color:var(--muted);flex:none}.drow b{font-weight:600;text-align:right}
@@ -292,6 +299,14 @@
       <div id="tabLearn" class="learn" hidden></div>
       <div id="tabSettings" class="settings" hidden>
         <p>Your garden saves on this device, in this browser.</p>
+        <div id="voiceBox" class="voicebox">
+          <h3>Read aloud</h3>
+          <p>The plant card has a speaker button, or press R. It uses your device's own voice, so it costs nothing. Some browsers use online voices.</p>
+          <label class="chk"><input type="checkbox" id="voiceAuto"> Read automatically when I tap a plant with No action</label>
+          <label class="fld">Speed <input type="range" id="voiceRate" min="0.7" max="1.3" step="0.05" aria-label="Reading speed"></label>
+          <label class="fld">Voice <select id="voiceSel" aria-label="Voice"></select></label>
+          <button class="btn" id="voiceTest" type="button">Test the voice</button>
+        </div>
         <button class="btn" id="btnView" type="button">Switch to simple 2D view</button>
         <button class="btn" id="btnReset" type="button">Start a new garden</button>
         <p style="margin-top:6px">Controls: drag to look around, scroll or pinch to zoom, tap a plot to use your tool. Keys: arrows move, Enter uses the tool, 1 to 9 and 0 pick a tool or seed. "No action" (key 1) lets you look at plants without changing anything.</p>
@@ -586,31 +601,35 @@ function needsFor(p){
   out.push({pri:1, title:'Did you know?', why:fact, tool:null, fact:true});
   return out;
 }
-function statusChip(p){
-  if(!p.plant) return '';
+function statusInfo(p){
+  if(!p.plant) return null;
   const top = needsFor(p).filter(x=>!x.fact)[0];
-  if(!top) return '<span class="chip ok">Happy</span>';
-  return top.pri>=90 ? `<span class="chip act">${top.tool==='harvest'?'Ready':'Needs care'}</span>` : top.pri>=55 ? '<span class="chip warn">Needs care</span>' : '<span class="chip ok">Doing fine</span>';
+  if(!top) return {cls:'ok', text:'Happy'};
+  if(top.pri>=90) return {cls:'act', text: top.tool==='harvest' ? 'Ready' : 'Needs care'};
+  return top.pri>=55 ? {cls:'warn', text:'Needs care'} : {cls:'ok', text:'Doing fine'};
 }
+function statusChip(p){ const st = statusInfo(p); return st ? `<span class="chip ${st.cls}">${st.text}</span>` : ''; }
 function phBar(ph, key){
   const pos = v => ((clamp(v,PH_MIN,9)-PH_MIN)/(9-PH_MIN)*100).toFixed(1)+'%';
   const r = key && PH_RANGE[key];
   return `<div class="phbar" style="--v:${pos(ph)};${r?`--lo:${pos(r[0])};--hi:${pos(r[1])}`:''}"><i class="band"></i><i class="mark"></i></div>`;
 }
 function stageName(p,P){ const g = p.growth/P.days; return g>=1 ? 'Ready to harvest' : g<0.2 ? 'Seedling' : g<0.55 ? 'Young plant' : 'Maturing'; }
-function detailsBlock(p,P){
+function detailRows(p,P){
   const [lo,hi] = PH_RANGE[p.plant], [a,b] = LIKES[p.plant], d = phDist(p), left = Math.max(0, Math.ceil(P.days - p.growth));
   const phNote = d===0 ? 'in range' : (p.ph<lo ? `${d.toFixed(1)} too acidic` : `${d.toFixed(1)} too alkaline`);
-  const row = (k,v) => `<div class="drow"><span>${k}</span><b>${v}</b></div>`;
-  return `<div class="details"><div class="needhead">Details</div>
-    ${row('Stage', esc(stageName(p,P)))}
-    ${row('Harvest in', left===0 ? 'now' : `about ${left} day${left>1?'s':''}`)}
-    ${row('Health / water', `${Math.round(p.health)}% / ${Math.round(p.water)}%`)}
-    ${row('Soil pH', `${p.ph.toFixed(1)} (${phNote}); likes ${lo.toFixed(1)} to ${hi.toFixed(1)}`)}
-    ${row('Weather it likes', esc(skyName(a+1)) + ' to ' + esc(skyName(b-1)))}
-    ${row('Yield', `${P.yield} ${esc(P.unit)}${P.regrow>0?', grows back':', one harvest'}`)}
-    ${row('Right now', [p.weeds?'weedy':'no weeds', p.fed?'fed with compost':'not fed'].join(', '))}
-    <p class="tiny">${esc(P.tip)}</p></div>`;
+  return [
+    ['Stage', stageName(p,P)],
+    ['Harvest in', left===0 ? 'now' : `about ${left} day${left>1?'s':''}`],
+    ['Health / water', `${Math.round(p.health)}% / ${Math.round(p.water)}%`],
+    ['Soil pH', `${p.ph.toFixed(1)} (${phNote}); likes ${lo.toFixed(1)} to ${hi.toFixed(1)}`],
+    ['Weather it likes', skyName(a+1) + ' to ' + skyName(b-1)],
+    ['Yield', `${P.yield} ${P.unit}${P.regrow>0?', grows back':', one harvest'}`],
+    ['Right now', [p.weeds?'weedy':'no weeds', p.fed?'fed with compost':'not fed'].join(', ')]
+  ];
+}
+function detailsBlock(p,P){
+  return `<div class="details"><div class="needhead">Details</div>${detailRows(p,P).map(([k,v])=>`<div class="drow"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}<p class="tiny">${esc(P.tip)}</p></div>`;
 }
 let infoOpen = false, hoverInfo = false, lockSel = 0, infoTimer;
 function showInfo(){
@@ -621,7 +640,7 @@ function renderInfo(){
   const p = S.plots[selected], P = p.plant && PLANTS[p.plant], el = $('info');
   if(!P){
     const suits = Object.keys(PLANTS).filter(k=>p.ph>=PH_RANGE[k][0] && p.ph<=PH_RANGE[k][1]).map(k=>PLANTS[k].name.toLowerCase());
-    el.innerHTML = `<div class="ihead"><h3>Empty soil</h3></div>
+    el.innerHTML = `<div class="ihead"><h3>Empty soil</h3>${speakBtn()}</div>
       <div class="meter m-ph"><span>pH ${p.ph.toFixed(1)}</span>${phBar(p.ph)}</div>
       <p>${suits.length ? `This soil suits: <b>${esc(listAnd(suits))}</b>.` : 'No crop here likes this pH yet. Lime raises it, sulphur lowers it.'}${p.weeds?' It has weeds.':''}</p>
       <p>Pick a seed below, then tap here to plant it.</p>
@@ -633,17 +652,105 @@ function renderInfo(){
   const needBlock = x => `<div class="need ${x.fact?'fact':x.pri>=90?'hi':x.pri>=55?'mid':'lo'}"><b>${esc(x.title)}</b>${infoOpen||x.fact?`<p>${esc(x.why)}</p>`:''}${x.tool?`<button class="needbtn" data-tool="${x.tool}" type="button">${esc(x.label)}</button>`:''}</div>`;
   const shown = infoOpen ? needs.slice(0,5) : (top ? [top] : []);
   const mood = skyDist(p.plant,S.sky)===0 ? 'Loves tonight\'s sky.' : '';
-  el.innerHTML = `<div class="ihead"><h3>${P.name}</h3>${statusChip(p)}</div>
+  el.innerHTML = `<div class="ihead"><h3>${P.name}</h3><div class="ihr">${statusChip(p)}${speakBtn()}</div></div>
     ${m('Health',p.health,'m-health')}${m('Water',p.water,'m-water')}${m('Growth',p.growth/P.days*100,'m-grow')}
     <div class="meter m-ph"><span>pH ${p.ph.toFixed(1)}</span>${phBar(p.ph,p.plant)}</div>
     ${infoOpen ? detailsBlock(p,P) : ''}
     <div class="needs"><div class="needhead">Needs right now</div>${shown.length ? shown.map(needBlock).join('') : `<div class="need lo"><b>Nothing urgent. ${esc(P.name)} is happy.</b>${mood?`<p>${mood}</p>`:''}</div>`}</div>
     <div class="needrow"><button class="morebtn" type="button">${infoOpen?'Show less':'Why? Learn more'}</button><button class="needbtn" data-learn="${p.plant}" type="button">${esc(P.name)} guide</button></div>`;
 }
+
+/* ---------- read aloud (uses the speech built into the browser: free, no accounts) ---------- */
+const VOICE_KEY = 'kitchen-garden-voice';
+const canSpeak = (()=>{ try{ return 'speechSynthesis' in window && !!window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined' && !!SpeechSynthesisUtterance; }catch(e){ return false; } })();
+let VP = {auto:false, rate:0.95, voice:''};
+try{ const v = JSON.parse(localStorage.getItem(VOICE_KEY)||'null'); if(v && typeof v==='object') VP = {auto:!!v.auto, rate:clamp(+v.rate||0.95,0.7,1.3), voice:typeof v.voice==='string'?v.voice:''}; }catch(e){}
+function saveVoicePrefs(){ try{ localStorage.setItem(VOICE_KEY, JSON.stringify(VP)); }catch(e){} }
+let speaking = false, speakId = 0, speakTimer;
+const ICON_SPEAK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#3f7a4a"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" stroke="#3f7a4a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const ICON_STOP  = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="#a33a1f"/></svg>`;
+function speakBtn(){
+  return canSpeak ? `<button class="speakbtn ${speaking?'on':''}" data-speak="1" type="button" aria-label="${speaking?'Stop reading':'Read these details aloud'}" title="${speaking?'Stop reading':'Read aloud'}">${speaking?ICON_STOP:ICON_SPEAK}</button>` : '';
+}
+function updateSpeakButtons(){
+  document.querySelectorAll('.speakbtn').forEach(b=>{
+    b.classList.toggle('on', speaking); b.innerHTML = speaking ? ICON_STOP : ICON_SPEAK;
+    b.setAttribute('aria-label', speaking ? 'Stop reading' : 'Read these details aloud'); b.title = speaking ? 'Stop reading' : 'Read aloud';
+  });
+}
+function voiceList(){ try{ return speechSynthesis.getVoices() || []; }catch(e){ return []; } }
+function pickVoice(){
+  const vs = voiceList(); if(!vs.length) return null;
+  const chosen = VP.voice && vs.find(v=>v.name===VP.voice); if(chosen) return chosen;
+  const lang = (navigator.language || 'en').toLowerCase();
+  const tiers = [vs.filter(v=>v.lang && v.lang.toLowerCase()===lang), vs.filter(v=>/^en-in/i.test(v.lang||'')), vs.filter(v=>/^en/i.test(v.lang||'')), vs];
+  for(const t of tiers){ if(t.length) return t.find(v=>v.localService) || t[0]; }   // prefer voices that stay on the device
+  return null;
+}
+function stopSpeech(){
+  if(!canSpeak) return;
+  speakId++; clearTimeout(speakTimer);
+  try{ speechSynthesis.cancel(); }catch(e){}
+  speaking = false; updateSpeakButtons();
+}
+function speakLines(lines){
+  if(!canSpeak) return;
+  stopSpeech();
+  const id = speakId, queue = lines.map(t=>String(t).replace(/\s+/g,' ').trim()).filter(Boolean);
+  if(!queue.length) return;
+  speaking = true; updateSpeakButtons();
+  speakTimer = setTimeout(()=>{                       // a short pause after cancel() keeps some browsers from dropping the first sentence
+    if(id !== speakId) return;
+    const voice = pickVoice();
+    queue.forEach((text,k)=>{
+      const u = new SpeechSynthesisUtterance(text);
+      if(voice){ u.voice = voice; u.lang = voice.lang; }
+      u.rate = VP.rate;
+      const end = ()=>{ if(id === speakId && k === queue.length-1){ speaking = false; updateSpeakButtons(); } };
+      u.onend = end; u.onerror = end;
+      try{ speechSynthesis.speak(u); }catch(e){ end(); }
+    });
+  }, 60);
+}
+const speakable = s => String(s).replace(/\s*\(/g,', ').replace(/\)/g,'').replace(/\s*;\s*/g,', ').replace(/%/g,' percent').replace(/\s*\/\s*/g,' and ').replace(/→/g,'to').replace(/\s+,/g,',');
+/* the words are the same ones the card shows, in the same order */
+function speechLines(){
+  const p = S.plots[selected], P = p.plant && PLANTS[p.plant], L = [];
+  if(!P){
+    const suits = Object.keys(PLANTS).filter(k=>p.ph>=PH_RANGE[k][0] && p.ph<=PH_RANGE[k][1]).map(k=>PLANTS[k].name.toLowerCase());
+    L.push('Empty soil.', `Soil pH ${p.ph.toFixed(1)}.`);
+    L.push(suits.length ? `This soil suits ${listAnd(suits)}.` : 'No crop here likes this pH yet. Lime raises it, sulphur lowers it.');
+    if(p.weeds) L.push('It has weeds.');
+    L.push('Pick a seed, then tap here to plant it.');
+    return L;
+  }
+  const st = statusInfo(p), pct = v => Math.round(clamp(v,0,100)), needs = needsFor(p), real = needs.filter(x=>!x.fact), top = real[0];
+  L.push(`${P.name}. ${st.text}.`);
+  L.push(`Health ${pct(p.health)} percent. Water ${pct(p.water)} percent. Growth ${pct(p.growth/P.days*100)} percent.`);
+  L.push(`Soil pH ${p.ph.toFixed(1)}. ${phDist(p)===0 ? `That is in the range ${P.name} likes.` : (p.ph < PH_RANGE[p.plant][0] ? 'That is too acidic for it.' : 'That is too alkaline for it.')}`);
+  if(infoOpen){ L.push('Details.'); detailRows(p,P).forEach(([k,v])=>L.push(`${k}: ${speakable(v)}.`)); L.push(P.tip); }
+  L.push('Needs right now.');
+  const shown = infoOpen ? needs.slice(0,5) : (top ? [top] : []);
+  if(!shown.length) L.push(`Nothing urgent. ${P.name} is happy.`);
+  shown.forEach(x=>{ if(x.fact){ L.push('Did you know? ' + x.why); } else { L.push(x.title + '.'); if(infoOpen) L.push(x.why); } });
+  return L.map(speakable);
+}
+function toggleSpeech(){ if(speaking) stopSpeech(); else speakLines(speechLines()); }
+function renderVoiceSettings(){
+  const box = $('voiceBox'); if(!box) return;
+  if(!canSpeak){ box.innerHTML = '<p>Reading aloud is not available in this browser.</p>'; return; }
+  const vs = voiceList(), en = vs.filter(v=>/^en/i.test(v.lang||'')), list = en.length ? en : vs;
+  $('voiceSel').innerHTML = '<option value="">Automatic</option>' + list.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang||'')})</option>`).join('');
+  $('voiceSel').value = list.some(v=>v.name===VP.voice) ? VP.voice : '';
+  $('voiceRate').value = VP.rate; $('voiceAuto').checked = VP.auto;
+}
+if(canSpeak){ try{ speechSynthesis.addEventListener('voiceschanged', renderVoiceSettings); }catch(e){} }
+
 $('info').addEventListener('pointerenter', ()=>{ hoverInfo = true; clearTimeout(infoTimer); lockSel = Date.now()+600000; });
 $('info').addEventListener('pointerleave', ()=>{ hoverInfo = false; lockSel = Date.now()+4000; showInfo(); });
 $('info').addEventListener('click', e=>{
   const t = e.target.closest('button'); if(!t) return;
+  if(t.dataset.speak){ toggleSpeech(); return; }
   if(t.classList.contains('morebtn')){ infoOpen = !infoOpen; renderInfo(); showInfo(); return; }
   if(t.dataset.learn){ openSheet('learn', t.dataset.learn); return; }
   if(t.dataset.tool==='__sky'){ togglePop('popSky'); return; }
@@ -766,7 +873,7 @@ function addLog(t, d){ S.log.unshift({t, d:d||S.day, day:false}); if(S.log.lengt
 
 function useTool(i){
   selected = i; lockSel = Date.now()+8000;
-  if(tool==='inspect'){ infoOpen = true; renderInfo(); markSel(); showInfo(); return; }   // look only: no change, no save
+  if(tool==='inspect'){ infoOpen = true; renderInfo(); markSel(); showInfo(); if(VP.auto) speakLines(speechLines()); else if(speaking) stopSpeech(); return; }   // look only: no change, no save
   showInfo();
   const p = S.plots[i], P = p.plant && PLANTS[p.plant];
   if(tool.startsWith('seed:')){
@@ -1047,6 +1154,12 @@ function renderLearn(){
     <p class="tiny">These are simple rules of thumb from common gardening advice. Your local soil and climate may differ.</p>`;
 }
 
+$('voiceAuto').addEventListener('change', e=>{ VP.auto = e.target.checked; saveVoicePrefs(); });
+$('voiceRate').addEventListener('input', e=>{ VP.rate = clamp(+e.target.value||0.95,0.7,1.3); saveVoicePrefs(); });
+$('voiceSel').addEventListener('change', e=>{ VP.voice = e.target.value; saveVoicePrefs(); });
+$('voiceTest').addEventListener('click', ()=> speakLines(['Hello! This is how I will read your plant details.']));
+renderVoiceSettings();
+
 /* the sheet: basket, journal, learn, settings */
 function openSheet(tab, focus){
   closePops();
@@ -1101,8 +1214,9 @@ $('stage').addEventListener('keydown', e=>{
   e.preventDefault(); select(n, true);
 });
 document.addEventListener('keydown', e=>{
-  if(e.key==='Escape'){ closePops(); closeSheet(); closeModal(); return; }
-  if(e.target.closest('input, textarea')) return;
+  if(e.key==='Escape'){ closePops(); closeSheet(); closeModal(); stopSpeech(); return; }
+  if(e.target.closest('input, textarea, select')) return;
+  if((e.key==='r' || e.key==='R') && !e.ctrlKey && !e.metaKey && !e.altKey){ if(canSpeak){ e.preventDefault(); toggleSpeech(); } return; }
   const n = e.key==='0' ? 10 : parseInt(e.key,10);
   if(n>=1 && n<=HOTKEYS.length && !e.ctrlKey && !e.metaKey && !e.altKey){ chooseTool(HOTKEYS[n-1]); }
 });
