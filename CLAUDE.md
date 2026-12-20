@@ -22,6 +22,9 @@ A calm 3D kitchen-garden browser game. Live at https://ankitvaibs.github.io/Kitc
 - `index.html`: the whole game (HTML, CSS and an inline JavaScript IIFE). `garden3d.js`: the Three.js scene (`window.Garden3D`). `vendor/`: Three.js r149 and its licence. `assets/*.webp`: AI-made textures, loaded only over http(s).
 - Garden is 6 x 6 = 36 plots. One game day is 90 real seconds. Saves go to localStorage key `kitchen-garden-v2` (always repaired by `sanitize()`; old saves must keep loading).
 - Levels come from the `LEVELS` table. Level 2 has a gentle cow, Level 3 adds two varieties per crop, and Level 4 hides hints in Classic mode. Modes are Relaxed, Classic and Challenge.
+- The catalogue has 14 plants in three groups (kitchen garden, herbs, flowers), each with two varieties. Each new game picks 5 to 8 of them (at least one per group) and keeps them in `S.crops`; older saves use the original five. `?set=classic` forces the original five (tests use it), `?set=a,b,c,d,e` forces a set.
+- Weeds grow about 5 cm a night; one that passes 20 cm costs 2 points, once. Weeds wait while the player is away.
+- New plants use drawn leaves. Only the original five have AI-made photo leaves (`assets/leaf-*.webp`); making more costs credits, so ask first.
 - Test hooks live on `window.__garden`.
 
 ## Testing

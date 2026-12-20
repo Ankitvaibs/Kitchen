@@ -170,6 +170,15 @@
       else if (kind === 'chilli') paintLeaf(g, '#3f8f45', '#2a6a35', 0.03, 62, 0.85, 5);
       else if (kind === 'coriander') paintFeathery(g, '#74b85c', '#4f8f42', 5, false);
       else if (kind === 'carrot') paintFeathery(g, '#6aae56', '#4a8a3c', 8, true);
+      else if (kind === 'lettuce') paintLeaf(g, '#a3d977', '#62a64b', 0.12, 112, 0.7, 6);
+      else if (kind === 'radish') paintLeaf(g, '#58a455', '#2f6e3a', 0.2, 84, 0.8, 6);
+      else if (kind === 'basil') paintLeaf(g, '#48a64d', '#2c6f35', 0.02, 74, 0.8, 6);
+      else if (kind === 'mint') paintLeaf(g, '#5fb572', '#357a4a', 0.14, 66, 0.8, 7);
+      else if (kind === 'parsley') paintFeathery(g, '#52a047', '#357a35', 6, false);
+      else if (kind === 'marigold') paintFeathery(g, '#5a9a48', '#3d7a36', 6, true);
+      else if (kind === 'sunflower') paintLeaf(g, '#55a346', '#2f6e2c', 0.05, 118, 0.75, 7);
+      else if (kind === 'cosmos') paintFeathery(g, '#7cba5e', '#4f8f42', 9, true);
+      else if (kind === 'nasturtium') paintLeaf(g, '#62b044', '#3a7a30', 0.01, 120, 0.45, 8);
       else { /* blade */
         var gr = g.createLinearGradient(0, 252, 0, 0); gr.addColorStop(0, '#3e7a2c'); gr.addColorStop(1, '#9fd25a');
         g.fillStyle = gr; g.beginPath(); g.moveTo(104, 252); g.quadraticCurveTo(120, 120, 128, 6); g.quadraticCurveTo(142, 130, 152, 252); g.closePath(); g.fill();
@@ -291,8 +300,69 @@
     }
     return out;
   }
+  var ROSETTES = {
+    coriander: { n0: 4, n1: 18, s0: 0.13, s1: 0.42, aspect: 0.9, a0: 0.85, a1: 1.3 },
+    spinach: { n0: 3, n1: 14, s0: 0.12, s1: 0.4, aspect: 0.85, a0: 0.15, a1: 0.65 },
+    lettuce: { n0: 5, n1: 20, s0: 0.12, s1: 0.36, aspect: 0.95, a0: 0.2, a1: 0.7 },
+    basil: { n0: 4, n1: 18, s0: 0.1, s1: 0.3, aspect: 0.72, a0: 0.9, a1: 1.3 },
+    mint: { n0: 5, n1: 24, s0: 0.08, s1: 0.25, aspect: 0.65, a0: 0.85, a1: 1.25 },
+    parsley: { n0: 4, n1: 16, s0: 0.12, s1: 0.38, aspect: 0.85, a0: 0.8, a1: 1.3 }
+  };
+  var FLOWERS = {
+    marigold: { leaf: 'marigold', h0: 0.1, h1: 0.42, n: 14, lw: 0.07, lh: 0.17, head: 0xf59f1b, center: 0xc2410c, R: 0.085, petals: 12, rings: 2, heads: 3, sr: 0.012, cr: 0.4 },
+    sunflower: { leaf: 'sunflower', h0: 0.15, h1: 1.15, n: 12, lw: 0.16, lh: 0.3, head: 0xf6c90e, center: 0x5b3a1a, R: 0.2, petals: 18, rings: 1, heads: 1, sr: 0.03, cr: 0.62 },
+    cosmos: { leaf: 'cosmos', h0: 0.12, h1: 0.75, n: 16, lw: 0.05, lh: 0.2, head: 0xe879b9, center: 0xf6c90e, R: 0.1, petals: 8, rings: 1, heads: 3, sr: 0.012, cr: 0.3 },
+    nasturtium: { leaf: 'nasturtium', h0: 0.1, h1: 0.3, n: 12, lw: 0.15, lh: 0.14, head: 0xf97316, center: 0xdc2626, R: 0.08, petals: 5, rings: 1, heads: 3, sr: 0.012, cr: 0.3 }
+  };
+  function buildRadish(g, wilt, r) {
+    var out = buildRosette('radish', g, wilt, r, { n0: 4, n1: 12, s0: 0.12, s1: 0.32, aspect: 0.6, a0: 0.5, a1: 1.0 });
+    if (g > 0.5) {
+      var prog = clamp((g - 0.5) / 0.5, 0, 1);
+      var s = new T.Mesh(new T.SphereGeometry(lerp(0.025, 0.06, prog), 14, 10), new T.MeshStandardMaterial({ color: 0xd6336c, roughness: 0.45 }));
+      s.scale.set(1, 0.85, 1); s.position.y = 0.018; s.castShadow = true; out.group.add(s);
+    }
+    return out;
+  }
+  function buildFlower(kind, g, wilt, r, o) {
+    var grp = new T.Group(), H = lerp(o.h0, o.h1, Math.pow(g, 0.8)), lean = (r() - 0.5) * 0.1, i;
+    var st = stemTube([new T.Vector3(0, 0, 0), new T.Vector3(lean * 0.5, H * 0.5, 0), new T.Vector3(lean, H, 0)], lerp(0.008, o.sr, g), wilt);
+    grp.add(st.mesh);
+    var n = Math.max(3, Math.round(lerp(3, o.n, g))), mat = leafMat(o.leaf, wilt), droop = wilt ? 0.7 : 0;
+    for (i = 0; i < n; i++) {
+      var t = (i + 0.5) / n, p = st.curve.getPoint(lerp(0.08, 0.95, t));
+      addLeaf(grp, mat, lerp(o.lw * 0.5, o.lw, g), lerp(o.lh * 0.5, o.lh, g), p.x, p.y, p.z, i * 2.399 + r(), lerp(0.2, 0.9, t) - droop);
+    }
+    if (g > 0.5) {
+      var prog = clamp((g - 0.5) / 0.5, 0, 1), bloom = g >= 0.98;
+      var col = bloom ? new T.Color(o.head) : lerpColor(0x7bb04a, o.head, prog * 0.9);
+      var mHead = new T.MeshStandardMaterial({ color: col, roughness: 0.5, side: T.DoubleSide });
+      var mMid = new T.MeshStandardMaterial({ color: bloom ? o.center : lerpColor(0x7bb04a, o.center, prog), roughness: 0.7 });
+      var geo = new T.SphereGeometry(1, 8, 6);
+      for (var h = 0; h < o.heads; h++) {
+        var q = h === 0 ? st.curve.getPoint(1) : st.curve.getPoint(lerp(0.55, 0.8, r()));
+        var a0 = r() * 6.283, off = h === 0 ? 0 : 0.06 + r() * 0.05, R = lerp(o.R * 0.35, o.R, prog) * (h === 0 ? 1 : 0.8);
+        var head = new T.Group();
+        head.position.set(q.x + Math.cos(a0) * off, q.y + 0.012, q.z + Math.sin(a0) * off);
+        head.rotation.x = wilt ? 0.9 : (h === 0 ? -0.15 : -0.45 + r() * 0.3); head.rotation.y = a0;
+        for (var ring = 0; ring < o.rings; ring++) {
+          var rr = R * (ring === 0 ? 1 : 0.62);
+          for (var k = 0; k < o.petals; k++) {
+            var an = k / o.petals * 6.283 + ring * 0.3, pm = new T.Mesh(geo, mHead);
+            pm.scale.set(rr * 0.5, rr * 0.1, rr * Math.min(0.3, 1.6 / o.petals)); pm.position.set(Math.cos(an) * rr * 0.62, ring * 0.008, Math.sin(an) * rr * 0.62); pm.rotation.y = -an;
+            head.add(pm);
+          }
+        }
+        var mid = new T.Mesh(geo, mMid); mid.scale.set(R * o.cr, R * o.cr * 0.55, R * o.cr); mid.position.y = 0.01; head.add(mid);
+        grp.add(head);
+      }
+    }
+    return { group: grp, height: H };
+  }
   function buildPlant(key, g, wilt, seed) {
     var r = rng(seed);
+    if (key === 'radish') return buildRadish(g, wilt, r);
+    if (FLOWERS[key]) return buildFlower(key, g, wilt, r, FLOWERS[key]);
+    if (ROSETTES[key]) return buildRosette(key, g, wilt, r, ROSETTES[key]);
     if (key === 'tomato') return buildTomato(g, wilt, r);
     if (key === 'chilli') return buildChilli(g, wilt, r);
     if (key === 'coriander') return buildRosette('coriander', g, wilt, r, { n0: 4, n1: 18, s0: 0.13, s1: 0.42, aspect: 0.9, a0: 0.85, a1: 1.3 });
