@@ -559,8 +559,10 @@
     var w = Math.max(200, W.container.clientWidth), h = Math.max(200, W.container.clientHeight);
     W.renderer.setSize(w, h, false);
     W.camera.aspect = w / h;
-    /* on tall, narrow screens move the camera back so the whole bed stays in view */
-    W.fitDist = w / h < 0.9 ? 1.1 : 0.92;
+    /* keep the whole bed in view: move the camera back on tall, narrow screens, and look down more steeply there */
+    var need = 6.8 / (2 * Math.tan(19 * Math.PI / 180) * (w / h));
+    W.fitDist = Math.max(0.92, need / 9.4);
+    if (!W.userMoved) { var pol = w / h < 0.9 ? 1.0 : 1.3; W.cam.pol = W.cam.tPol = pol; }
     W.camera.updateProjectionMatrix();
   }
 
@@ -578,7 +580,7 @@
       var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
       var n = Object.keys(ptrs).length;
       if (down) down.moved += Math.abs(dx) + Math.abs(dy);
-      if (n === 1) { W.cam.tAz -= dx * 0.006; W.cam.tPol = clamp(W.cam.tPol - dy * 0.005, 0.35, 1.4); }
+      if (n === 1) { W.userMoved = true; W.cam.tAz -= dx * 0.006; W.cam.tPol = clamp(W.cam.tPol - dy * 0.005, 0.35, 1.4); }
       else if (n === 2) { var d = pinchDist(ptrs); if (pinch) W.cam.tDist = clamp(W.cam.tDist * (pinch / d), 5.5, 14); pinch = d; }
     });
     function end(e) {
