@@ -170,6 +170,9 @@
   .speakbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--edge);background:#fff;display:grid;place-items:center;padding:0;flex:none}
   .speakbtn svg{width:20px;height:20px}.speakbtn.on{background:#fde3d8;border-color:#e0a58f}
   .voicebox{margin:0 0 14px;padding:12px;border:1px solid var(--edge);border-radius:14px;background:#f8f5ea}
+  #statsText{width:100%;margin:8px 0;padding:8px;border:1px solid var(--edge);border-radius:10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#fff;color:var(--ink,#2b2724);resize:vertical}
+  #statsBox .btn{margin-top:4px}
+  #statsOptRow[hidden],#statsOut[hidden]{display:none}
   .voicebox h3{font-size:16px;color:var(--leaf-dark);margin-bottom:4px}.voicebox p{margin:0 0 10px}
   .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:10px;line-height:1.35}.chk input{margin-top:3px;width:18px;height:18px}
   .fld{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:10px}.fld input[type=range]{flex:1}.fld select{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--edge);padding:0 8px;font:inherit;background:#fff}
@@ -357,6 +360,13 @@
           <label class="fld">Voice <select id="voiceSel" aria-label="Voice"></select></label>
           <button class="btn" id="voiceTest" type="button">Test the voice</button>
         </div>
+        <div id="statsBox" class="voicebox">
+          <h3>Your play counts</h3>
+          <p>The game keeps a few simple counts on this device (visits, how far you got, harvests). They hold no name or personal detail and are not sent anywhere unless you choose to.</p>
+          <label class="chk" id="statsOptRow" hidden><input type="checkbox" id="statsOpt"> Share these anonymous counts to help improve the game</label>
+          <button class="btn" id="statsShow" type="button">Show my play report</button>
+          <div id="statsOut" hidden><textarea id="statsText" readonly rows="9" aria-label="Your play report"></textarea><button class="btn" id="statsCopy" type="button">Copy the report</button></div>
+        </div>
         <button class="btn" id="btnIntro" type="button">Show the intro guide again</button>
         <button class="btn" id="btnView" type="button">Switch to simple 2D view</button>
         <button class="btn" id="btnReset" type="button">Start a new garden</button>
@@ -456,12 +466,66 @@ const SAVE_KEY = 'kitchen-garden-v2';
 const DAY_SECONDS = 90;   /* one in-game day = 90 real seconds */
 const LOG_MAX = 90;
 const POINTS = {harvest:20, die:-5, cow:-10};   /* Level 1: +20 a harvest, -5 a plant that dies. Level 2: -10 when the cow eats a plant */
-const PLANTED_GOAL = Math.ceil(COLS*ROWS*0.8);   /* 80% of the plots: 29 of 36 */
+/* what each level asks for. "crops" = different crops harvested, "pct" = share of plots planted (at the end of a day from Level 2).
+   cow = how the cow behaves in that level (null = no cow). Level 2 is deliberately gentle: she is rare, slow, soft-biting and soon gone. */
+const LEVELS = [null,
+  {crops:5, pct:0.8, cow:null},
+  {crops:3, pct:0.5, cow:{chance:0.25, speed:0.4, leaveSpeed:1.2, biteEvery:4.5, damage:15, maxBites:3, cooldown:90}}
+];
+const MAX_LEVEL = LEVELS.length - 1;
+const cropsGoal = (lv = S.level) => Math.min(LEVELS[lv].crops, Object.keys(PLANTS).length);
+const plantedGoal = (lv = S.level) => Math.ceil(COLS*ROWS*LEVELS[lv].pct);   /* Level 1: 29 of 36, Level 2: 18 of 36 */
 const signed = n => (n>0 ? '+' : '\u2212') + Math.abs(n);
 const AWAY_SECONDS_PER_DAY = 3*3600;   /* while you are away, one day passes per 3 real hours... */
 const AWAY_MAX_DAYS = 3;               /* ...and never more than 3 days, so nothing is ruined */
 const AWAY_SKY = 45;                   /* soft clouds: calm weather while nobody is watching */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+
+/* ---------- play counts: private, kept on this device ----------
+   Only simple counts are stored (visits, how far you got, harvests...). No names, no ids, nothing about who you are.
+   Nothing leaves your device unless ANALYTICS_URL below is filled in AND the player ticks the box in Settings. */
+const STATS_KEY = 'kitchen-garden-stats';
+const ANALYTICS_URL = '';   /* empty = never send anything. To collect counts from players, put a counting address here, e.g. 'https://example.com/hit?e={event}' */
+const SEND_EVENTS = ['visit','intro_done','intro_skip','level_2','level_3','level_4','level_5','finished','share','peek','mode_relaxed','mode_classic','mode_challenge'];
+let ST = (function(){
+  try{
+    const r = JSON.parse(localStorage.getItem(STATS_KEY));
+    if(r && typeof r === 'object' && r.counts && typeof r.counts === 'object'){
+      const counts = {}; Object.keys(r.counts).forEach(k=>{ const n = r.counts[k]; if(typeof n === 'number' && isFinite(n) && n>=0) counts[String(k).slice(0,40)] = Math.floor(n); });
+      return {v:1, first:(typeof r.first==='number'?r.first:Date.now()), visits:Math.floor(+r.visits||0), counts, optin:r.optin===true, maxLevel:Math.max(1,Math.floor(+r.maxLevel||1)), maxDay:Math.max(1,Math.floor(+r.maxDay||1)), last:(r.last && typeof r.last==='object') ? r.last : null};
+    }
+  }catch(e){}
+  return {v:1, first:Date.now(), visits:0, counts:{}, optin:false, maxLevel:1, maxDay:1, last:null};
+})();
+function saveStats(){ try{ localStorage.setItem(STATS_KEY, JSON.stringify(ST)); }catch(e){} }
+function track(name, n){
+  ST.counts[name] = (ST.counts[name]||0) + (n||1); saveStats();
+  if(ANALYTICS_URL && ST.optin && SEND_EVENTS.includes(name)){
+    try{ const u = ANALYTICS_URL.replace('{event}', encodeURIComponent(name)); if(navigator.sendBeacon) navigator.sendBeacon(u); else fetch(u, {method:'POST', mode:'no-cors', keepalive:true}); }catch(e){}
+  }
+}
+function statLevel(){
+  if(typeof S === 'undefined' || !S) return;
+  ST.maxLevel = Math.max(ST.maxLevel, S.level); ST.maxDay = Math.max(ST.maxDay, S.day);
+  ST.last = {level:S.level, day:S.day, score:S.score, finished:!!S.finished, mode:S.mode||'classic', at:Date.now()};   // where this player is now = where they stop, if they never come back
+  saveStats();
+}
+function statsReport(){
+  const c = k => ST.counts[k]||0, d = new Date(ST.first), ds = isFinite(d) ? d.toISOString().slice(0,10) : 'unknown';
+  const lines = [
+    'Kitchen garden play report',
+    `Visits: ${ST.visits} (first on ${ds})`,
+    `Level now: ${S.level}${S.finished?' (finished the game)':''} \u00b7 best level: ${ST.maxLevel} \u00b7 day: ${S.day} \u00b7 score: ${S.score}`,
+    `Planted: ${c('plant')} \u00b7 harvests: ${c('harvest')} \u00b7 plants lost: ${c('die')}`,
+    `Cow: seen ${c('cow_seen')}, shooed ${c('cow_shooed')}, ate a plant ${c('cow_ate')} times`,
+    `Intro tour: ${c('intro_done') ? 'finished' : c('intro_skip') ? 'skipped' : 'not seen'}`,
+    `Picture shares: ${c('share')}`
+  ];
+  if(c('peek') || S.mode) lines.push(`Peeks: ${c('peek')} \u00b7 mode: ${S.mode||'classic'}`);
+  lines.push('(No name or personal detail is in this report.)');
+  return lines.join('\n');
+}
 
 /* ---------- state ---------- */
 let S = load() || fresh();
@@ -489,6 +553,7 @@ function fresh(){
 }
 function save(){
   try{ S.lastSeen = Date.now(); if(typeof paused !== 'undefined') S.paused = paused; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+  statLevel();
 }
 /* a saved game is never trusted: anything odd is repaired or replaced, so a bad save can not break the page */
 function sanitize(s){
@@ -510,7 +575,7 @@ function sanitize(s){
   if(s.harvested && typeof s.harvested === 'object') Object.keys(PLANTS).forEach(k=>{ if(s.harvested[k]===true) harvested[k] = true; });
   else Object.keys(PLANTS).forEach(k=>{ if(basket[PLANTS[k].unit] > 0) harvested[k] = true; });   // older saves: the basket shows what you have picked
   const log = Array.isArray(s.log) ? s.log.filter(e=>e && typeof e.t==='string' && typeof e.d==='number' && isFinite(e.d)).slice(0,LOG_MAX).map(e=>({t:e.t.slice(0,200), d:Math.floor(e.d), day:false})) : [];
-  return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:num(s.sky,40,0,100), layout:LAYOUT, level:(s.level===2 ? 2 : 1), score:Math.round(num(s.score,0,-99999,99999)), harvested, finished:!!s.finished, plots, basket, paused:!!s.paused,
+  return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:num(s.sky,40,0,100), layout:LAYOUT, level:(Number.isInteger(s.level) && s.level>=1 && s.level<=MAX_LEVEL ? s.level : 1), score:Math.round(num(s.score,0,-99999,99999)), harvested, finished:!!s.finished, plots, basket, paused:!!s.paused,
           lastSeen:(typeof s.lastSeen === 'number' && isFinite(s.lastSeen)) ? s.lastSeen : null,
           log: log.length ? log : [{t:'Welcome back to your garden.', d:day, day:false}]};
 }
@@ -945,38 +1010,47 @@ function renderScore(){
   $('btnLevel').setAttribute('aria-label', `Level ${S.level}, ${S.score} points. Open your goals.`);
   if(!$('popGoals').hidden) renderGoals();
 }
+function goalTexts(lv){
+  const c = cropsGoal(lv), all = c >= Object.keys(PLANTS).length, pc = Math.round(LEVELS[lv].pct*100);
+  return {crops: all ? 'Harvest every crop once' : `Harvest any ${c} different crops`,
+          planted: lv===1 ? `Have ${pc}% of the plots planted` : `Have ${pc}% of the plots planted at the end of a day`};
+}
 function renderGoals(){
-  const keys = Object.keys(PLANTS), planted = plantedCount(), pct = Math.min(100, planted/PLANTED_GOAL*100);
+  const keys = Object.keys(PLANTS), planted = plantedCount(), PG = plantedGoal(), pct = Math.min(100, planted/PG*100), gt = goalTexts(S.level), last = S.level === MAX_LEVEL;
   const chips = keys.map(k=>`<span class="gchip ${S.harvested[k]?'done':''}">${S.harvested[k]?'\u2713 ':''}${esc(PLANTS[k].name)}</span>`).join('');
   const goal = S.finished ? '<p class="sub"><b>All levels complete!</b> Keep gardening and keep your score growing.</p>' : `
-    <p class="sub">${S.level===1 ? 'Move up to Level 2 when you do <b>either</b> of these:' : 'Finish the game when you do <b>either</b> of these (the harvests count again in Level 2):'}</p>
-    <div class="goal"><b>Harvest every crop once</b> <span class="gcount">${cropsDone()} / ${keys.length}</span><div class="gchips">${chips}</div></div>
-    <div class="goal"><b>${S.level===1 ? 'Have 80% of the plots planted' : 'Have 80% of the plots planted at the end of a day'}</b> <span class="gcount">${planted} / ${PLANTED_GOAL}</span><div class="gbar"><i style="width:${pct}%"></i></div></div>`;
+    <p class="sub">${last ? 'Finish the game when you do <b>either</b> of these (harvests count fresh in this level):' : `Move up to Level ${S.level+1} when you do <b>either</b> of these:`}</p>
+    <div class="goal"><b>${gt.crops}</b> <span class="gcount">${Math.min(cropsDone(), cropsGoal())} / ${cropsGoal()}</span><div class="gchips">${chips}</div></div>
+    <div class="goal"><b>${gt.planted}</b> <span class="gcount">${Math.min(planted,PG)} / ${PG}</span><div class="gbar"><i style="width:${pct}%"></i></div></div>`;
   $('goalsBody').innerHTML = `<h3>Level ${S.level} \u00b7 ${S.score<0?'\u2212'+Math.abs(S.score):S.score} points</h3>
-    <p class="sub">${S.level===1 ? 'Level 1: grow and harvest.' : 'Level 2: a cow may wander in at a random moment. Tap her to shoo her away.'}</p>
+    <p class="sub">${S.level===1 ? 'Level 1: grow and harvest.' : 'Level 2: a gentle cow may wander in now and then. Tap her to shoo her away.'}</p>
     <div class="pts"><span class="ptsrow"><b>${signed(POINTS.harvest)}</b> every successful harvest</span><span class="ptsrow"><b>${signed(POINTS.die)}</b> every plant that dies</span>${S.level>=2?`<span class="ptsrow"><b>${signed(POINTS.cow)}</b> every plant the cow eats</span>`:''}</div>${goal}`;
 }
 function levelUp(via){
-  S.level = 2; S.harvested = {};
-  addLog('Level 2 reached! A cow may now wander into your garden.'); planCow(); save(); renderScore(); renderCowUI();
-  openModal(`<h2 style="font-size:21px;color:var(--leaf-dark);margin-bottom:6px">Level 2!</h2>
-    <p style="margin:0 0 8px;line-height:1.45">${via==='crops' ? 'You harvested every crop.' : 'You planted 80% of your garden.'} Well done!</p>
-    <p style="margin:0 0 8px;line-height:1.45"><b>New in Level 2:</b> a cow may wander in at a random moment and eat your plants. Each plant she eats costs you <b>10 points</b>. Tap her, or press C, to shoo her away.</p>
+  const from = S.level, to = from + 1; S.level = to; S.harvested = {};
+  track('level_'+to); statLevel();
+  addLog(`Level ${to} reached!` + (LEVELS[to].cow ? ' A gentle cow may now visit your garden.' : '')); planCow(); save(); renderScore(); renderCowUI();
+  const gt = goalTexts(to);
+  openModal(`<h2 style="font-size:21px;color:var(--leaf-dark);margin-bottom:6px">Level ${to}!</h2>
+    <p style="margin:0 0 8px;line-height:1.45">${via==='crops' ? (cropsGoal(from) >= Object.keys(PLANTS).length ? 'You harvested every crop.' : `You harvested ${cropsGoal(from)} different crops.`) : `You planted ${Math.round(LEVELS[from].pct*100)}% of your garden.`} Well done!</p>
+    ${LEVELS[to].cow ? `<p style="margin:0 0 8px;line-height:1.45"><b>New in Level ${to}:</b> a cow may wander in now and then. She is slow, takes small bites and soon leaves, and a healthy plant survives a visit. A plant she does eat costs you <b>${Math.abs(POINTS.cow)} points</b>. Tap her, or press C, to shoo her away.</p>` : ''}
+    <p style="margin:0 0 8px;line-height:1.45"><b>Your goal now:</b> ${esc(gt.crops.toLowerCase())}, or ${esc(gt.planted.toLowerCase().replace(/^have /,''))}.</p>
     <p style="margin:0 0 14px;line-height:1.45">Your score of <b>${S.score}</b> carries over.</p>
-    <div class="btnrow"><button class="btn primary" id="btnLevelOk" type="button">Start Level 2</button></div>`, ()=> $('btnLevelOk').addEventListener('click', closeModal), true);
+    <div class="btnrow"><button class="btn primary" id="btnLevelOk" type="button">Start Level ${to}</button></div>`, ()=> $('btnLevelOk').addEventListener('click', closeModal), true);
 }
 function finishGame(via){
-  S.finished = true; addLog('All levels complete!'); save(); renderScore();
+  S.finished = true; track('finished'); statLevel(); addLog('All levels complete!'); save(); renderScore();
   openModal(`<h2 style="font-size:21px;color:var(--leaf-dark);margin-bottom:6px">You finished all levels!</h2>
-    <p style="margin:0 0 8px;line-height:1.45">${via==='crops' ? 'You harvested every crop again in Level 2.' : 'Your garden is 80% planted.'}</p>
+    <p style="margin:0 0 8px;line-height:1.45">${via==='crops' ? (cropsGoal() >= Object.keys(PLANTS).length ? 'You harvested every crop again.' : `You harvested ${cropsGoal()} different crops.`) : `Your garden is ${Math.round(LEVELS[S.level].pct*100)}% planted.`}</p>
     <p style="margin:0 0 14px;line-height:1.45">Final score: <b>${S.score} points</b>. Keep gardening as long as you like.</p>
     <div class="btnrow"><button class="btn primary" id="btnFinishOk" type="button">Keep playing</button></div>`, ()=> $('btnFinishOk').addEventListener('click', closeModal), true);
 }
 function checkLevel(moment){
   if(S.finished) return;
-  const allCrops = cropsDone() === Object.keys(PLANTS).length, planted = plantedCount() >= PLANTED_GOAL;
-  if(S.level === 1){ if(allCrops) levelUp('crops'); else if(planted) levelUp('planted'); }
-  else{ if(allCrops) finishGame('crops'); else if(planted && moment==='dayend') finishGame('planted'); }   // in Level 2 the planting route counts at the end of a day
+  const allCrops = cropsDone() >= cropsGoal(), planted = plantedCount() >= plantedGoal();
+  const doCrops = () => S.level >= MAX_LEVEL ? finishGame('crops') : levelUp('crops'), doPlanted = () => S.level >= MAX_LEVEL ? finishGame('planted') : levelUp('planted');
+  if(S.level === 1){ if(allCrops) doCrops(); else if(planted) doPlanted(); }                        // Level 1: the planting route counts at once
+  else{ if(allCrops) doCrops(); else if(planted && moment==='dayend') doPlanted(); }                // later levels: it counts at the end of a day
 }
 
 /* ---------- actions ---------- */
@@ -998,7 +1072,7 @@ function useTool(i){
     else{
       const k = tool.slice(5);
       S.plots[i] = {...blankPlot(), plant:k, weeds:p.weeds, water:Math.max(p.water,45), ph:p.ph, treated:p.treated};
-      toast(`Planted ${PLANTS[k].name.toLowerCase()}.`); fx3('plant', i);
+      track('plant'); toast(`Planted ${PLANTS[k].name.toLowerCase()}.`); fx3('plant', i);
     }
   }else if(tool==='water'){
     if(!P) toast('Nothing planted here yet.');
@@ -1024,7 +1098,7 @@ function useTool(i){
     else if(p.growth < P.days) toast('Not ready yet. Give it a little longer.');
     else{
       S.basket[P.unit] = (S.basket[P.unit]||0) + P.yield;
-      S.harvested[p.plant] = true; addScore(POINTS.harvest);
+      S.harvested[p.plant] = true; track('harvest'); addScore(POINTS.harvest);
       addLog(`Harvested ${P.yield} ${P.unit}. ${signed(POINTS.harvest)} points.`);
       toast(`Harvested ${P.yield} ${P.unit}. ${signed(POINTS.harvest)} points.`); fx3('harvest', i);
       if(P.regrow>0){ p.growth = P.days*P.regrow; p.fed=false; }
@@ -1061,7 +1135,7 @@ function endDay(opts={}){
     p.health = Math.min(100, p.health);
     if(away) p.health = Math.max(20, p.health);              // while you are away plants get thirsty, but never die
     if(p.health <= 0){
-      notes.push(`The ${P.name.toLowerCase()} didn't make it. The soil is resting, so plant something new. ${signed(POINTS.die)} points.`); addScore(POINTS.die);
+      notes.push(`The ${P.name.toLowerCase()} didn't make it. The soil is resting, so plant something new. ${signed(POINTS.die)} points.`); addScore(POINTS.die); track('die');
       S.plots[i] = {...blankPlot(), weeds:false, ph:p.ph}; return;
     }
     if(p.health >= 50){
@@ -1142,14 +1216,15 @@ function rest(){
 
 
 /* ---------- the cow: she turns up without warning, wanders in and eats your plants until you shoo her away ---------- */
-const COW = {speed:0.6, leaveSpeed:0.9, fleeSpeed:3.4, biteEvery:3.2, damage:30, maxBites:5, cooldown:60};
+const COW = {chance:0.45, speed:0.6, leaveSpeed:0.9, fleeSpeed:3.4, biteEvery:3.2, damage:30, maxBites:5, cooldown:60};   /* base values; each level can override them (see LEVELS) */
+const cowCfg = () => ({...COW, ...((LEVELS[S.level] && LEVELS[S.level].cow) || {})});
 const COW_SVG = `<svg viewBox="0 0 48 32" aria-hidden="true"><ellipse cx="22" cy="17" rx="14" ry="8" fill="#f6f3ec" stroke="#2b2724" stroke-width="1.5"/><ellipse cx="17" cy="15" rx="4" ry="3" fill="#2b2724"/><ellipse cx="27" cy="19" rx="3" ry="2.4" fill="#2b2724"/><rect x="12" y="22" width="3" height="7" rx="1.5" fill="#f6f3ec" stroke="#2b2724"/><rect x="29" y="22" width="3" height="7" rx="1.5" fill="#f6f3ec" stroke="#2b2724"/><circle cx="38" cy="13" r="6" fill="#f6f3ec" stroke="#2b2724" stroke-width="1.5"/><ellipse cx="41" cy="15" rx="3.5" ry="2.5" fill="#e9a8a0"/><circle cx="37" cy="11.5" r="1" fill="#2b2724"/><path d="M34 8l-2-4M42 8l2-4" stroke="#c9b98a" stroke-width="2" stroke-linecap="round"/></svg>`;
 let cow = null, cowAtT = null, cowCooldown = 0, cowAudio = null;
 const gridPos = i => ({x:i%COLS, y:Math.floor(i/COLS)});
 function planCow(){
-  /* from day 2, roughly 4 days in 10 a cow shows up at a random moment of the day */
-  const from = Math.max(12, S.t + 8);
-  cowAtT = (S.day >= 2 && S.level >= 2 && from < 78 && Math.random() < 0.45) ? from + Math.random()*(78 - from) : null;
+  /* from day 2, on some days (the chance depends on the level) a cow shows up at a random moment of the day */
+  const lv = LEVELS[S.level], from = Math.max(12, S.t + 8);
+  cowAtT = (lv && lv.cow && S.day >= 2 && from < 78 && Math.random() < cowCfg().chance) ? from + Math.random()*(78 - from) : null;
 }
 function cowCell(){
   if(!cow) return -1;
@@ -1186,14 +1261,14 @@ function moo(){
 }
 function spawnCow(force){
   if(cow) return false;
-  if(S.level < 2 && !force) return false;   // the cow belongs to Level 2
+  if(!(LEVELS[S.level] && LEVELS[S.level].cow) && !force) return false;   // the cow only visits levels that have one
   const target = pickCowTarget();
   if(target===null && !force) return false;
   const side = Math.floor(Math.random()*4), along = Math.random();
   const x = side===0 ? -2.8 : side===1 ? COLS+1.8 : along*(COLS-1), y = side===2 ? -2.8 : side===3 ? ROWS+1.8 : along*(ROWS-1);
   const t = target===null ? Math.floor(COLS*ROWS/2) : target, tp = gridPos(t);
   cow = {x, y, heading:Math.atan2(tp.x-x, tp.y-y), state:'in', target:t, bites:0, graze:0, eaten:[], nibbled:[], shooed:false};
-  renderCowUI(); syncCow(); moo();
+  track('cow_seen'); renderCowUI(); syncCow(); moo();
   toast('Moo! A cow is walking into your garden. Tap her to shoo her away.');
   return true;
 }
@@ -1210,20 +1285,20 @@ function cowBite(){
   const p = i>=0 ? S.plots[i] : null;
   if(p && p.plant){
     const P = PLANTS[p.plant], name = P.name.toLowerCase();
-    p.health -= COW.damage; fx3('munch', i);
-    if(p.health <= 0){ cow.eaten.push(name); S.plots[i] = {...blankPlot(), weeds:p.weeds, ph:p.ph, treated:p.treated}; addScore(POINTS.cow); addLog(`The cow ate the ${name}. ${signed(POINTS.cow)} points.`); toast(`The cow ate the ${name}! ${signed(POINTS.cow)} points.`); }
+    p.health -= cowCfg().damage; fx3('munch', i);
+    if(p.health <= 0){ track('cow_ate'); cow.eaten.push(name); S.plots[i] = {...blankPlot(), weeds:p.weeds, ph:p.ph, treated:p.treated}; addScore(POINTS.cow); addLog(`The cow ate the ${name}. ${signed(POINTS.cow)} points.`); toast(`The cow ate the ${name}! ${signed(POINTS.cow)} points.`); }
     else { cow.nibbled.push(name); toast(`The cow is munching your ${name}!`); }
     renderTile(i); renderInfo(); renderHint(); render3D(); save();
   }else if(p && p.weeds){
     p.weeds = false; fx3('munch', i); toast('The cow ate the weeds. Thanks, cow!'); renderTile(i); render3D(); save();
   }
-  if(cow.bites >= COW.maxBites){ cow.state = 'leave'; }
+  if(cow.bites >= cowCfg().maxBites){ cow.state = 'leave'; }
   else if(cow.bites % 2 === 0 || !(p && p.plant)){ const t = pickCowTarget(); if(t===null) cow.state = 'leave'; else { cow.target = t; cow.state = 'in'; } }
   renderCowUI();
 }
 function listAndNames(a){ return a.length<3 ? a.join(' and ') : a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
 function endCow(){
-  const c = cow; cow = null; cowCooldown = COW.cooldown;
+  const c = cow; cow = null; cowCooldown = cowCfg().cooldown;
   const lost = [...new Set(c.eaten)], hurt = [...new Set(c.nibbled)].filter(x=>!lost.includes(x));
   const cost = lost.length ? ` She ate the ${listAndNames(lost)}.` : hurt.length ? ` She nibbled the ${listAndNames(hurt)}.` : ' She did not touch a thing.';
   addLog((c.shooed ? 'You shooed a cow out of the garden.' : 'A cow wandered through the garden and left.') + cost);
@@ -1231,7 +1306,7 @@ function endCow(){
 }
 function shoo(){
   if(!cow || cow.state==='flee') return false;
-  cow.state = 'flee'; cow.shooed = true;
+  cow.state = 'flee'; cow.shooed = true; track('cow_shooed');
   const i = cowCell(); fx3('poof', i>=0 ? i : 0);
   toast('Shoo! The cow trots away.');
   renderCowUI(); syncCow();
@@ -1242,12 +1317,12 @@ function tickCow(dt){
   if(!cow){ if(cowAtT!==null && S.t>=cowAtT && cowCooldown<=0){ cowAtT = null; spawnCow(); } return; }
   const before = cowCell();
   if(cow.state==='in'){
-    const tp = gridPos(cow.target); moveCow(tp.x, tp.y, COW.speed*dt);
+    const tp = gridPos(cow.target); moveCow(tp.x, tp.y, cowCfg().speed*dt);
     if(Math.hypot(tp.x-cow.x, tp.y-cow.y) < 0.05){ cow.state = 'graze'; cow.graze = 0; renderCowUI(); }
   }else if(cow.state==='graze'){
-    cow.graze += dt; if(cow.graze >= COW.biteEvery){ cow.graze = 0; cowBite(); }
+    cow.graze += dt; if(cow.graze >= cowCfg().biteEvery){ cow.graze = 0; cowBite(); }
   }else{
-    const a = awayDir(), sp = cow.state==='flee' ? COW.fleeSpeed : COW.leaveSpeed;
+    const a = awayDir(), sp = cow.state==='flee' ? cowCfg().fleeSpeed : cowCfg().leaveSpeed;
     cow.x += a.x*sp*dt; cow.y += a.y*sp*dt; cow.heading = Math.atan2(a.x, a.y);
     if(cow.x < -3.2 || cow.x > COLS+2.2 || cow.y < -3.2 || cow.y > ROWS+2.2){ endCow(); return; }
   }
@@ -1352,7 +1427,7 @@ function openShare(){
   const canvas = buildShareCanvas();
   canvas.toBlob(blob=>{
     if(!blob){ toast('Could not make the picture on this device.'); return; }
-    closeModal(true); shareUrl = URL.createObjectURL(blob);
+    track('share'); closeModal(true); shareUrl = URL.createObjectURL(blob);
     const file = new File([blob], 'my-kitchen-garden.png', {type:'image/png'});
     const canShare = !!(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share);
     openModal(`<h2 style="font-size:19px;color:var(--leaf-dark);margin-bottom:10px">Share your garden</h2>
@@ -1392,7 +1467,7 @@ const INTRO_STEPS = () => [
   {title:'Time and weather', art:SKY_ICONS.sun.replace('<svg','<svg style="width:54px;height:54px"')+`<svg viewBox="0 0 24 24" aria-hidden="true" style="width:54px;height:54px"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#3f7a4a" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#3f7a4a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`+SKY_ICONS.rain.replace('<svg','<svg style="width:54px;height:54px"'),
    body:`<p>A day lasts <b>90 seconds</b>. Tap the <b>clock</b> at the top to pause or move through the day.</p><p>Tap the <b>sun or cloud</b> to choose tonight's weather. The sky you pick when the day ends decides what happens overnight, and plants like different weather.</p>`},
   {title:'Points and levels', art:`<span class="big">${signed(POINTS.harvest)}</span><span class="big neg">${signed(POINTS.die)}</span>`+COW_SVG.replace('<svg','<svg style="width:84px;height:56px"'),
-   body:`<p><b>${signed(POINTS.harvest)} points</b> for every successful harvest. <b>${signed(POINTS.die)} points</b> every time a plant dies.</p><p><b>Level 1:</b> harvest every crop once, <i>or</i> plant 80% of the garden, to reach <b>Level 2</b>. In Level 2 a cow may wander in and eat your plants (<b>${signed(POINTS.cow)}</b> each). Tap her to shoo her away.</p>`},
+   body:`<p><b>${signed(POINTS.harvest)} points</b> for every successful harvest. <b>${signed(POINTS.die)} points</b> every time a plant dies.</p><p><b>Level 1:</b> harvest every crop once, <i>or</i> plant 80% of the garden, to reach <b>Level 2</b>. In Level 2 a gentle cow may visit; a plant she eats costs <b>${signed(POINTS.cow)}</b>. Tap her to shoo her away.</p>`},
   {title:"You're ready!", art:plantArt('chilli',1)+plantArt('coriander',0.9),
    body:`<p>Need a reminder? Open the guide any time: tap <b>\u2630</b> then <b>Guide</b>, or press <b>?</b>.</p><p>Your garden saves on this device, and keeps growing a little while you are away.</p>`}
 ];
@@ -1403,7 +1478,7 @@ function renderIntro(){
     <div class="introart">${st.art}</div><h2>${esc(st.title)}</h2>${st.body}
     <div class="dots" aria-hidden="true">${steps.map((_,i)=>`<i class="${i===introStep?'on':''}"></i>`).join('')}</div>
     <div class="btnrow">${introStep>0?'<button class="btn" id="introBack" type="button">Back</button>':''}<button class="btn primary" id="introNext" type="button">${last?'Start growing':'Next'}</button></div></div>`;
-  $('introNext').addEventListener('click', ()=> last ? endIntro() : (introStep++, renderIntro()));
+  $('introNext').addEventListener('click', ()=> last ? endIntro('done') : (introStep++, renderIntro()));
   if($('introBack')) $('introBack').addEventListener('click', ()=>{ introStep--; renderIntro(); });
   if($('introSkip')) $('introSkip').addEventListener('click', endIntro);
   $('introNext').focus();
@@ -1412,8 +1487,8 @@ function showIntro(){
   introStep = 0; introOpen = true;
   openModal('', ()=>{ renderIntro(); }, true);
 }
-function endIntro(){
-  introOpen = false; markIntroSeen(); closeModal();
+function endIntro(how){
+  introOpen = false; markIntroSeen(); closeModal(); track(how==='done' ? 'intro_done' : 'intro_skip');
   showHint('Need help? Tap \u2630 then Guide, or press ?', 9000);
 }
 function maybeIntro(){ if(!introSeen() && !/[?&]intro=0\b/.test(location.search)) showIntro(); }
@@ -1426,7 +1501,7 @@ function renderHowTo(){
   <section class="howto" id="howto-tools"><h3>Tools and seeds</h3>${toolRows}<div class="trow"><svg viewBox="0 0 100 100" aria-hidden="true">${plantSVG('tomato',0.7)}</svg><div><b>Seeds</b><br>Tap a seed, then tap an empty plot to plant it. Planting needs no payment.</div></div></section>
   <section class="howto" id="howto-card"><h3>Reading a plant card</h3><ul><li><b>Health, Water, Growth</b> show how the plant is doing. Growth stops if health drops below 50%. At 0% the plant dies.</li><li>The <b>pH bar</b> shows your soil. The outlined band is what that plant likes. Outside it, roots cannot take up nutrients.</li><li><b>Needs right now</b> names the most urgent job. Tap <b>Why? Learn more</b> for the reason, details and a fact.</li><li>The <b>speaker</b> button reads the card aloud (or press <kbd>R</kbd>).</li></ul></section>
   <section class="howto" id="howto-time"><h3>Time and weather</h3><ul><li>Tap the <b>clock</b> to pause, or to look at other times of day. Dragging it back only peeks; dragging it forward moves the day on.</li><li>Tap the <b>sun or cloud</b> to choose tonight's weather. Plants like different weather, and rain waters them.</li><li>When the day ends, the weather you chose decides how thirsty the plants get and how they feel overnight.</li></ul></section>
-  <section class="howto" id="howto-points"><h3>Points and levels</h3><ul><li><b>${signed(POINTS.harvest)}</b> points for every successful harvest.</li><li><b>${signed(POINTS.die)}</b> points every time a plant dies.</li><li><b>Level 1 goal:</b> harvest every crop once, or have 80% of the plots planted (${PLANTED_GOAL} of ${COLS*ROWS}). Then you move to <b>Level 2</b>.</li><li><b>Level 2:</b> a cow may wander in at a random moment and eat your plants (<b>${signed(POINTS.cow)}</b> points each). Tap her, press the yellow banner, or press <kbd>C</kbd> to shoo her away. Finish the game with the same goal.</li><li>Tap the <b>level badge</b> at the top to see your score and goals.</li></ul></section>
+  <section class="howto" id="howto-points"><h3>Points and levels</h3><ul><li><b>${signed(POINTS.harvest)}</b> points for every successful harvest.</li><li><b>${signed(POINTS.die)}</b> points every time a plant dies.</li><li><b>Level 1 goal:</b> harvest every crop once, or have 80% of the plots planted (${plantedGoal(1)} of ${COLS*ROWS}). Then you move to <b>Level 2</b>.</li><li><b>Level 2:</b> a gentle cow may wander in now and then. She is slow and takes small bites, so a healthy plant survives a visit; one she does eat costs <b>${signed(POINTS.cow)}</b> points. Tap her, press the yellow banner, or press <kbd>C</kbd> to shoo her away. The goal is lighter: harvest any ${cropsGoal(2)} crops, or have half the plots (${plantedGoal(2)}) planted at the end of a day.</li><li>Tap the <b>level badge</b> at the top to see your score and goals.</li></ul></section>
   <section class="howto" id="howto-keys"><h3>Keyboard shortcuts</h3><div class="keys"><kbd>Arrows</kbd><span>Move the highlight</span><kbd>Enter</kbd><span>Use the tool</span><kbd>1 \u2013 9, 0</kbd><span>Choose a tool or seed</span><kbd>R</kbd><span>Read the plant card aloud</span><kbd>C</kbd><span>Shoo the cow (Level 2)</span><kbd>?</kbd><span>Open this guide</span><kbd>Esc</kbd><span>Close a card or stop reading</span></div></section>
   <section class="howto" id="howto-share"><h3>Saving and sharing</h3><p>Your garden saves automatically in this browser. Use the share button at the top to make a picture of your garden. Settings has voice options and a 2D view.</p></section>
   <div class="btnrow"><button class="btn" id="btnReplayIntro" type="button">Replay the intro tour</button></div>`;
@@ -1472,6 +1547,14 @@ $('voiceAuto').addEventListener('change', e=>{ VP.auto = e.target.checked; saveV
 $('voiceRate').addEventListener('input', e=>{ VP.rate = clamp(+e.target.value||0.95,0.7,1.3); saveVoicePrefs(); });
 $('voiceSel').addEventListener('change', e=>{ VP.voice = e.target.value; saveVoicePrefs(); });
 $('btnIntro').addEventListener('click', ()=>{ closeSheet(); showIntro(); });
+$('statsOptRow').hidden = !ANALYTICS_URL; $('statsOpt').checked = !!ST.optin;
+$('statsOpt').addEventListener('change', e=>{ ST.optin = e.target.checked; saveStats(); });
+$('statsShow').addEventListener('click', ()=>{ $('statsText').value = statsReport(); $('statsOut').hidden = false; $('statsText').focus(); $('statsText').select(); });
+$('statsCopy').addEventListener('click', async ()=>{
+  $('statsText').value = statsReport(); $('statsText').select();
+  try{ await navigator.clipboard.writeText($('statsText').value); toast('Copied. Paste it wherever you are collecting feedback.'); }
+  catch(e){ try{ document.execCommand('copy'); toast('Copied.'); }catch(e2){ toast('Select the text and copy it.'); } }
+});
 $('voiceTest').addEventListener('click', ()=> speakLines(['Hello! This is how I will read your plant details.']));
 renderVoiceSettings();
 
@@ -1540,6 +1623,7 @@ document.addEventListener('keydown', e=>{
   if(n>=1 && n<=HOTKEYS.length && !e.ctrlKey && !e.metaKey && !e.altKey){ chooseTool(HOTKEYS[n-1]); }
 });
 
+ST.visits++; track('visit');
 const awayOnLoad = S.lastSeen ? applyAway((Date.now() - S.lastSeen)/1000) : null;
 planCow();
 buildGrid(); renderAll(); save();
@@ -1553,7 +1637,7 @@ document.addEventListener('visibilitychange', ()=>{
 });
 window.addEventListener('pagehide', save);
 showHint('Drag to look around · scroll or pinch to zoom · tap a plot to use your tool', 8000);
-window.__garden = {get state(){return S;}, showIntro, get introOpen(){return introOpen;}, addScore, checkLevel, renderGoals, rest, useTool, select:(i)=>select(i,true), advance, spawnCow, shoo, tickCow, planCow, get cow(){return cow;}, get cowAtT(){return cowAtT;}, COW, applyAway, showWelcome, openShare, load, sanitize, get resting(){return resting;}, get paused(){return paused;}};
+window.__garden = {get state(){return S;}, get stats(){return ST;}, statsReport, track, LEVELS, cowCfg, plantedGoal, cropsGoal, showIntro, get introOpen(){return introOpen;}, addScore, checkLevel, renderGoals, rest, useTool, select:(i)=>select(i,true), advance, spawnCow, shoo, tickCow, planCow, get cow(){return cow;}, get cowAtT(){return cowAtT;}, COW, applyAway, showWelcome, openShare, load, sanitize, get resting(){return resting;}, get paused(){return paused;}};
 })();
 </script>
 </body>
