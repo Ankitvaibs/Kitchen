@@ -173,6 +173,41 @@
   .voicebox h3{font-size:16px;color:var(--leaf-dark);margin-bottom:4px}.voicebox p{margin:0 0 10px}
   .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:10px;line-height:1.35}.chk input{margin-top:3px;width:18px;height:18px}
   .fld{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:10px}.fld input[type=range]{flex:1}.fld select{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--edge);padding:0 8px;font:inherit;background:#fff}
+  .cowalert{position:absolute;z-index:11;left:8px;right:8px;margin:0 auto;width:fit-content;max-width:calc(100vw - 16px);top:calc(60px + var(--safe-t));display:flex;align-items:center;gap:8px;min-height:44px;
+    padding:6px 16px 6px 10px;background:#fff3c4;border:2px solid #e0b64d;border-radius:999px;font-weight:600;font-size:13.5px;line-height:1.25;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.28);animation:cowpulse 1s ease-in-out infinite}
+  .cowalert[hidden]{display:none}.cowalert svg{width:36px;height:24px;flex:none}
+  @keyframes cowpulse{50%{box-shadow:0 0 0 9px rgba(224,182,77,.38),0 4px 14px rgba(0,0,0,.28)}}
+  body.cow-on .infocard{top:calc(124px + var(--safe-t))}
+  @media (max-width:420px){ .cowalert{font-size:12.5px;padding:5px 12px 5px 8px} .cowalert svg{width:30px;height:20px} }
+  .cow2d{position:absolute;inset:6% 2%;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}.cow2d svg{width:100%;height:100%}
+  .sfxrow{margin:0 0 12px}
+  .pill.score.gain{background:#e5f1de;border-color:var(--leaf)}.pill.score.loss{background:#fde3d8;border-color:#e0a58f}
+  .pts{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px}.ptsrow{font-size:13.5px}.ptsrow b{display:inline-block;min-width:34px}
+  .goal{margin:8px 0;padding:8px 10px;border-radius:10px;background:#f3efe0;font-size:13.5px}.gcount{float:right;font-weight:700;color:var(--leaf-dark)}
+  .gchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.gchip{font-size:12px;padding:2px 9px;border-radius:999px;background:#fff;border:1px solid var(--edge)}.gchip.done{background:#e5f1de;border-color:var(--leaf);font-weight:700;color:var(--leaf-dark)}
+  .gbar{height:9px;border-radius:9px;background:#e6dfcb;margin-top:8px;overflow:hidden}.gbar i{display:block;height:100%;background:var(--leaf);border-radius:9px}
+  @media (max-width:820px){
+    #btnLevel{position:absolute;top:52px;left:0;min-height:40px}
+    .infocard{top:calc(104px + var(--safe-t))}
+    .cowalert{top:calc(104px + var(--safe-t))}
+    body.cow-on .infocard{top:calc(168px + var(--safe-t))}
+    .pop{top:calc(104px + var(--safe-t))}
+    .pop#popTime,.pop#popSky{top:calc(60px + var(--safe-t))}
+  }
+  .introcard h2{font-size:21px;color:var(--leaf-dark);margin:0 0 6px}.introcard p{margin:0 0 8px;line-height:1.5;font-size:14.5px}
+  .introart{display:flex;align-items:center;justify-content:center;gap:10px;min-height:104px;margin:0 0 12px;padding:10px;border-radius:16px;background:linear-gradient(#dcebd6,#eef4e4);flex-wrap:wrap}
+  .introart svg{width:72px;height:72px}.introart .tl{display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px;width:54px;text-align:center;line-height:1.15}.introart .tl svg{width:34px;height:34px}
+  .introart .big{font-size:26px;font-weight:700;color:var(--leaf-dark)}.introart .neg{color:#a33a1f}
+  .introtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.introtop .step{font-size:12.5px;color:var(--muted)}
+  .skipbtn{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:13px;min-height:36px;padding:0 6px}
+  .dots{display:flex;gap:6px;justify-content:center;margin:2px 0 12px}.dots i{width:8px;height:8px;border-radius:50%;background:#d9d3bd}.dots i.on{background:var(--leaf-dark);width:22px;border-radius:8px}
+  .minicard{width:200px;background:#fff;border:1px solid var(--edge);border-radius:12px;padding:8px 10px;font-size:11.5px;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+  .minicard .meter{grid-template-columns:44px 1fr;margin:3px 0 0;font-size:11px}.minicard b{font-family:Georgia,serif;font-size:14px}
+  .subswitch{display:flex;gap:6px;margin:0 0 12px}.subswitch .subtab{flex:1;min-height:40px;border:1px solid var(--edge);border-radius:999px;background:#f3efe0;font-weight:600;font-size:14px}.subswitch .subtab.on{background:#e5f1de;border-color:var(--leaf);color:var(--leaf-dark)}
+  .howto{margin:0 0 14px}.howto h3{font-size:16.5px;color:var(--leaf-dark);margin-bottom:4px}.howto p,.howto li{font-size:14px;line-height:1.5}.howto ul{margin:4px 0;padding-left:20px}
+  .trow{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-size:14px;line-height:1.4}.trow svg{width:30px;height:30px;flex:none}
+  .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.keys kbd{font:600 12.5px system-ui,sans-serif;background:#fff;border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;padding:1px 7px;white-space:nowrap}
+  .linkbtn{border:0;background:none;color:var(--leaf-dark);font-weight:600;font-size:13px;text-decoration:underline;padding:6px 0;min-height:36px;margin-top:4px;text-align:left}
   .details{margin-top:8px}
   .drow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--edge)}
   .drow span{color:var(--muted);flex:none}.drow b{font-weight:600;text-align:right}
@@ -233,6 +268,10 @@
     <button class="pill" id="btnSky" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="popSky" aria-label="Tonight's sky. Open the weather control.">
       <span id="skyIcon"></span><span class="skyname" id="chipWeather"></span>
     </button>
+    <button class="pill score" id="btnLevel" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="popGoals">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#f2c230" stroke="#b58a00" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <span id="levelText"></span>
+    </button>
     <span class="grow"></span>
     <button class="ibtn" id="btnPause" type="button" aria-label="Pause the clock"></button>
     <button class="ibtn" id="btnBasket" type="button" aria-label="Open the basket">
@@ -247,6 +286,11 @@
     </button>
   </div>
 
+  <button class="cowalert" id="cowAlert" type="button" hidden role="alert">
+    <svg viewBox="0 0 48 32" aria-hidden="true"><ellipse cx="22" cy="17" rx="14" ry="8" fill="#f6f3ec" stroke="#2b2724" stroke-width="1.5"/><ellipse cx="17" cy="15" rx="4" ry="3" fill="#2b2724"/><ellipse cx="27" cy="19" rx="3" ry="2.4" fill="#2b2724"/><rect x="12" y="22" width="3" height="7" rx="1.5" fill="#f6f3ec" stroke="#2b2724"/><rect x="29" y="22" width="3" height="7" rx="1.5" fill="#f6f3ec" stroke="#2b2724"/><circle cx="38" cy="13" r="6" fill="#f6f3ec" stroke="#2b2724" stroke-width="1.5"/><ellipse cx="41" cy="15" rx="3.5" ry="2.5" fill="#e9a8a0"/><circle cx="37" cy="11.5" r="1" fill="#2b2724"/><path d="M34 8l-2-4M42 8l2-4" stroke="#c9b98a" stroke-width="2" stroke-linecap="round"/></svg>
+    <span id="cowAlertText"></span>
+  </button>
+
   <section class="pop" id="popTime" hidden aria-label="Time of day">
     <h3 id="clockLabel"></h3>
     <p class="sub"><span id="timeLeft"></span> · A day lasts 90 seconds. When it ends, the sky you chose decides how your plants fare.</p>
@@ -259,7 +303,10 @@
       <button class="btn" id="btnPause2" type="button">Pause</button>
       <button class="btn primary" id="btnNight" type="button">Skip to morning</button>
     </div>
+    <button class="linkbtn" type="button" data-help="howto-time">How time and weather work</button>
   </section>
+
+  <section class="pop" id="popGoals" hidden aria-label="Your level, points and goals"><div id="goalsBody"></div><button class="linkbtn" type="button" data-help="howto-points">How points and levels work</button></section>
 
   <section class="pop" id="popSky" hidden aria-label="Tonight's sky">
     <h3>Tonight's sky: <span id="skyName"></span></h3>
@@ -270,6 +317,7 @@
       <span class="end r">Heavy rain</span>
     </div>
     <p class="fxline" id="skyFx"></p>
+    <button class="linkbtn" type="button" data-help="howto-time">How time and weather work</button>
   </section>
 
   <div class="infocard" id="info" aria-live="polite"></div>
@@ -289,7 +337,7 @@
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="basket">Basket</button>
         <button class="tab" role="tab" data-tab="journal">Journal</button>
-        <button class="tab" role="tab" data-tab="learn">Learn</button>
+        <button class="tab" role="tab" data-tab="learn">Guide</button>
         <button class="tab" role="tab" data-tab="settings">Settings</button>
       </div>
       <button class="ibtn" id="btnCloseSheet" type="button" aria-label="Close" style="box-shadow:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#3b3a33" stroke-width="2.4" stroke-linecap="round"/></svg></button>
@@ -300,6 +348,7 @@
       <div id="tabLearn" class="learn" hidden></div>
       <div id="tabSettings" class="settings" hidden>
         <p>Your garden saves on this device, in this browser.</p>
+        <label class="chk sfxrow"><input type="checkbox" id="sfxCow"> Play a moo when a cow arrives (Level 2)</label>
         <div id="voiceBox" class="voicebox">
           <h3>Read aloud</h3>
           <p>The plant card has a speaker button, or press R. It uses your device's own voice, so it costs nothing. Some browsers use online voices.</p>
@@ -308,9 +357,10 @@
           <label class="fld">Voice <select id="voiceSel" aria-label="Voice"></select></label>
           <button class="btn" id="voiceTest" type="button">Test the voice</button>
         </div>
+        <button class="btn" id="btnIntro" type="button">Show the intro guide again</button>
         <button class="btn" id="btnView" type="button">Switch to simple 2D view</button>
         <button class="btn" id="btnReset" type="button">Start a new garden</button>
-        <p style="margin-top:6px">Controls: drag to look around, scroll or pinch to zoom, tap a plot to use your tool. Keys: arrows move, Enter uses the tool, 1 to 9 and 0 pick a tool or seed. "No action" (key 1) lets you look at plants without changing anything.</p>
+        <p style="margin-top:6px">Controls: drag to look around, scroll or pinch to zoom, tap a plot to use your tool. Keys: arrows move, Enter uses the tool, 1 to 9 and 0 pick a tool or seed, ? opens the guide. "No action" (key 1) lets you look at plants without changing anything.</p>
       </div>
     </div>
   </div>
@@ -405,6 +455,9 @@ const defaultPh = i => +(5.4 + ((i*7+3)%23)/10).toFixed(1);   /* varied starting
 const SAVE_KEY = 'kitchen-garden-v2';
 const DAY_SECONDS = 90;   /* one in-game day = 90 real seconds */
 const LOG_MAX = 90;
+const POINTS = {harvest:20, die:-5, cow:-10};   /* Level 1: +20 a harvest, -5 a plant that dies. Level 2: -10 when the cow eats a plant */
+const PLANTED_GOAL = Math.ceil(COLS*ROWS*0.8);   /* 80% of the plots: 29 of 36 */
+const signed = n => (n>0 ? '+' : '\u2212') + Math.abs(n);
 const AWAY_SECONDS_PER_DAY = 3*3600;   /* while you are away, one day passes per 3 real hours... */
 const AWAY_MAX_DAYS = 3;               /* ...and never more than 3 days, so nothing is ruined */
 const AWAY_SKY = 45;                   /* soft clouds: calm weather while nobody is watching */
@@ -432,7 +485,7 @@ function fresh(){
   old[6] = {...blankPlot(), plant:'carrot',    growth:1, water:22, ph:5.3};   // too acidic for carrots
   [[3,5.6],[4,7.4],[7,6.3],[8,6.6],[9,7.8],[10,6.0],[11,6.9]].forEach(([i,v])=>{ old[i].ph = v; });
   const plots = placeOld(old).map((pl,i)=> pl || {...blankPlot(), ph:defaultPh(i)});
-  return {day:1, t:0, sky:40, layout:LAYOUT, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
+  return {day:1, t:0, sky:40, layout:LAYOUT, level:1, score:0, harvested:{}, finished:false, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
 }
 function save(){
   try{ S.lastSeen = Date.now(); if(typeof paused !== 'undefined') S.paused = paused; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
@@ -453,8 +506,11 @@ function sanitize(s){
   const basket = {};
   if(s.basket && typeof s.basket === 'object') Object.values(PLANTS).forEach(P=>{ const n = s.basket[P.unit]; if(typeof n === 'number' && isFinite(n) && n>0) basket[P.unit] = Math.floor(Math.min(n,99999)); });
   const day = Math.floor(num(s.day,1,1,1e6));
+  const harvested = {};
+  if(s.harvested && typeof s.harvested === 'object') Object.keys(PLANTS).forEach(k=>{ if(s.harvested[k]===true) harvested[k] = true; });
+  else Object.keys(PLANTS).forEach(k=>{ if(basket[PLANTS[k].unit] > 0) harvested[k] = true; });   // older saves: the basket shows what you have picked
   const log = Array.isArray(s.log) ? s.log.filter(e=>e && typeof e.t==='string' && typeof e.d==='number' && isFinite(e.d)).slice(0,LOG_MAX).map(e=>({t:e.t.slice(0,200), d:Math.floor(e.d), day:false})) : [];
-  return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:num(s.sky,40,0,100), layout:LAYOUT, plots, basket, paused:!!s.paused,
+  return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:num(s.sky,40,0,100), layout:LAYOUT, level:(s.level===2 ? 2 : 1), score:Math.round(num(s.score,0,-99999,99999)), harvested, finished:!!s.finished, plots, basket, paused:!!s.paused,
           lastSeen:(typeof s.lastSeen === 'number' && isFinite(s.lastSeen)) ? s.lastSeen : null,
           log: log.length ? log : [{t:'Welcome back to your garden.', d:day, day:false}]};
 }
@@ -576,6 +632,7 @@ function renderTile(i){
     html += `<div class="empty-hint">${tool.startsWith('seed:')?'Tap to plant':'Empty'}</div><span class="phchip">pH ${p.ph.toFixed(1)}</span>`;
   }
   if(p.weeds) html += weedsSVG();
+  if(cow && i===cowCell()) html += `<div class="cow2d">${COW_SVG}</div>`;
   t.innerHTML = html;
   t.setAttribute('aria-label', P ? `${P.name}, ${ready?'ready to harvest':'growing'}${p.weeds?', weedy':''}` : 'Empty soil');
 }
@@ -674,8 +731,8 @@ function renderInfo(){
 /* ---------- read aloud (uses the speech built into the browser: free, no accounts) ---------- */
 const VOICE_KEY = 'kitchen-garden-voice';
 const canSpeak = (()=>{ try{ return 'speechSynthesis' in window && !!window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined' && !!SpeechSynthesisUtterance; }catch(e){ return false; } })();
-let VP = {auto:false, rate:0.95, voice:''};
-try{ const v = JSON.parse(localStorage.getItem(VOICE_KEY)||'null'); if(v && typeof v==='object') VP = {auto:!!v.auto, rate:clamp(+v.rate||0.95,0.7,1.3), voice:typeof v.voice==='string'?v.voice:''}; }catch(e){}
+let VP = {auto:false, rate:0.95, voice:'', sfx:true};
+try{ const v = JSON.parse(localStorage.getItem(VOICE_KEY)||'null'); if(v && typeof v==='object') VP = {auto:!!v.auto, rate:clamp(+v.rate||0.95,0.7,1.3), voice:typeof v.voice==='string'?v.voice:'', sfx:v.sfx!==false}; }catch(e){}
 function saveVoicePrefs(){ try{ localStorage.setItem(VOICE_KEY, JSON.stringify(VP)); }catch(e){} }
 let speaking = false, speakId = 0, speakTimer;
 const ICON_SPEAK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#3f7a4a"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" stroke="#3f7a4a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
@@ -872,7 +929,55 @@ function renderHint(){
   const text = parts.length ? parts.join(' ') : 'Everything looks well cared for.';
   if(text !== lastHint){ lastHint = text; showHint(text); }
 }
-function renderAll(){ renderTime(); renderSky(); renderAllTiles(); renderInfo(); renderTools(); renderBasket(); renderJournal(); renderHint(); render3D(); }
+function renderAll(){ renderScore(); renderTime(); renderSky(); renderAllTiles(); renderInfo(); renderTools(); renderBasket(); renderJournal(); renderHint(); render3D(); }
+
+
+/* ---------- points and levels ---------- */
+function cropsDone(){ return Object.keys(PLANTS).filter(k=>S.harvested[k]).length; }
+function plantedCount(){ return S.plots.filter(p=>p.plant).length; }
+function addScore(n){
+  S.score += n; renderScore();
+  const el = $('btnLevel'); el.classList.remove('gain','loss'); void el.offsetWidth; el.classList.add(n>0 ? 'gain' : 'loss');
+  setTimeout(()=> el.classList.remove('gain','loss'), 1300);
+}
+function renderScore(){
+  $('levelText').textContent = `Level ${S.level} \u00b7 ${S.score<0 ? '\u2212'+Math.abs(S.score) : S.score} pts`;
+  $('btnLevel').setAttribute('aria-label', `Level ${S.level}, ${S.score} points. Open your goals.`);
+  if(!$('popGoals').hidden) renderGoals();
+}
+function renderGoals(){
+  const keys = Object.keys(PLANTS), planted = plantedCount(), pct = Math.min(100, planted/PLANTED_GOAL*100);
+  const chips = keys.map(k=>`<span class="gchip ${S.harvested[k]?'done':''}">${S.harvested[k]?'\u2713 ':''}${esc(PLANTS[k].name)}</span>`).join('');
+  const goal = S.finished ? '<p class="sub"><b>All levels complete!</b> Keep gardening and keep your score growing.</p>' : `
+    <p class="sub">${S.level===1 ? 'Move up to Level 2 when you do <b>either</b> of these:' : 'Finish the game when you do <b>either</b> of these (the harvests count again in Level 2):'}</p>
+    <div class="goal"><b>Harvest every crop once</b> <span class="gcount">${cropsDone()} / ${keys.length}</span><div class="gchips">${chips}</div></div>
+    <div class="goal"><b>${S.level===1 ? 'Have 80% of the plots planted' : 'Have 80% of the plots planted at the end of a day'}</b> <span class="gcount">${planted} / ${PLANTED_GOAL}</span><div class="gbar"><i style="width:${pct}%"></i></div></div>`;
+  $('goalsBody').innerHTML = `<h3>Level ${S.level} \u00b7 ${S.score<0?'\u2212'+Math.abs(S.score):S.score} points</h3>
+    <p class="sub">${S.level===1 ? 'Level 1: grow and harvest.' : 'Level 2: a cow may wander in at a random moment. Tap her to shoo her away.'}</p>
+    <div class="pts"><span class="ptsrow"><b>${signed(POINTS.harvest)}</b> every successful harvest</span><span class="ptsrow"><b>${signed(POINTS.die)}</b> every plant that dies</span>${S.level>=2?`<span class="ptsrow"><b>${signed(POINTS.cow)}</b> every plant the cow eats</span>`:''}</div>${goal}`;
+}
+function levelUp(via){
+  S.level = 2; S.harvested = {};
+  addLog('Level 2 reached! A cow may now wander into your garden.'); planCow(); save(); renderScore(); renderCowUI();
+  openModal(`<h2 style="font-size:21px;color:var(--leaf-dark);margin-bottom:6px">Level 2!</h2>
+    <p style="margin:0 0 8px;line-height:1.45">${via==='crops' ? 'You harvested every crop.' : 'You planted 80% of your garden.'} Well done!</p>
+    <p style="margin:0 0 8px;line-height:1.45"><b>New in Level 2:</b> a cow may wander in at a random moment and eat your plants. Each plant she eats costs you <b>10 points</b>. Tap her, or press C, to shoo her away.</p>
+    <p style="margin:0 0 14px;line-height:1.45">Your score of <b>${S.score}</b> carries over.</p>
+    <div class="btnrow"><button class="btn primary" id="btnLevelOk" type="button">Start Level 2</button></div>`, ()=> $('btnLevelOk').addEventListener('click', closeModal), true);
+}
+function finishGame(via){
+  S.finished = true; addLog('All levels complete!'); save(); renderScore();
+  openModal(`<h2 style="font-size:21px;color:var(--leaf-dark);margin-bottom:6px">You finished all levels!</h2>
+    <p style="margin:0 0 8px;line-height:1.45">${via==='crops' ? 'You harvested every crop again in Level 2.' : 'Your garden is 80% planted.'}</p>
+    <p style="margin:0 0 14px;line-height:1.45">Final score: <b>${S.score} points</b>. Keep gardening as long as you like.</p>
+    <div class="btnrow"><button class="btn primary" id="btnFinishOk" type="button">Keep playing</button></div>`, ()=> $('btnFinishOk').addEventListener('click', closeModal), true);
+}
+function checkLevel(moment){
+  if(S.finished) return;
+  const allCrops = cropsDone() === Object.keys(PLANTS).length, planted = plantedCount() >= PLANTED_GOAL;
+  if(S.level === 1){ if(allCrops) levelUp('crops'); else if(planted) levelUp('planted'); }
+  else{ if(allCrops) finishGame('crops'); else if(planted && moment==='dayend') finishGame('planted'); }   // in Level 2 the planting route counts at the end of a day
+}
 
 /* ---------- actions ---------- */
 let toastTimer;
@@ -883,6 +988,7 @@ function toast(msg){
 function addLog(t, d){ S.log.unshift({t, d:d||S.day, day:false}); if(S.log.length > LOG_MAX) S.log.length = LOG_MAX; }
 
 function useTool(i){
+  if(cow && cow.state!=='flee' && i===cowCell()){ shoo(); return; }
   selected = i; lockSel = Date.now()+8000;
   if(tool==='inspect'){ infoOpen = true; renderInfo(); markSel(); showInfo(); if(VP.auto) speakLines(speechLines()); else if(speaking) stopSpeech(); return; }   // look only: no change, no save
   showInfo();
@@ -918,13 +1024,15 @@ function useTool(i){
     else if(p.growth < P.days) toast('Not ready yet. Give it a little longer.');
     else{
       S.basket[P.unit] = (S.basket[P.unit]||0) + P.yield;
-      addLog(`Harvested ${P.yield} ${P.unit}.`);
-      toast(`Harvested ${P.yield} ${P.unit}.`); fx3('harvest', i);
+      S.harvested[p.plant] = true; addScore(POINTS.harvest);
+      addLog(`Harvested ${P.yield} ${P.unit}. ${signed(POINTS.harvest)} points.`);
+      toast(`Harvested ${P.yield} ${P.unit}. ${signed(POINTS.harvest)} points.`); fx3('harvest', i);
       if(P.regrow>0){ p.growth = P.days*P.regrow; p.fed=false; }
       else S.plots[i] = {...blankPlot(), weeds:p.weeds, ph:p.ph, treated:p.treated};
     }
   }
   save(); renderTile(i); renderInfo(); renderBasket(); renderJournal(); renderHint(); markSel(); render3D();
+  checkLevel('action');
 }
 
 function endDay(opts={}){
@@ -953,7 +1061,7 @@ function endDay(opts={}){
     p.health = Math.min(100, p.health);
     if(away) p.health = Math.max(20, p.health);              // while you are away plants get thirsty, but never die
     if(p.health <= 0){
-      notes.push(`The ${P.name.toLowerCase()} didn't make it. The soil is resting, so plant something new.`);
+      notes.push(`The ${P.name.toLowerCase()} didn't make it. The soil is resting, so plant something new. ${signed(POINTS.die)} points.`); addScore(POINTS.die);
       S.plots[i] = {...blankPlot(), weeds:false, ph:p.ph}; return;
     }
     if(p.health >= 50){
@@ -966,6 +1074,8 @@ function endDay(opts={}){
     if(Math.random() < 0.10 + rainAmt*0.25) p.weeds = true;  // rain wakes the weeds
   });
   S.day += 1; S.t = 0;
+  if(cow){ cow = null; renderCowUI(); syncCow(); }
+  planCow();
   const ready = S.plots.filter(p=>p.plant && p.growth>=PLANTS[p.plant].days).length;
   addLog(`${away ? 'While you were away' : 'Overnight'}: ${skyName(v).toLowerCase()}.`, S.day);
   if(rainWater>0) addLog('The beds drank in the rain.', S.day);
@@ -973,6 +1083,7 @@ function endDay(opts={}){
   if(stormHurt) addLog('The downpour battered the leaves.', S.day);
   notes.forEach(t=>addLog(t, S.day));
   if(ready) addLog(`${ready} ${ready>1?'plants are':'plant is'} ready to harvest.`, S.day);
+  checkLevel('dayend');
   save();
 }
 
@@ -999,18 +1110,22 @@ function showWelcome(info){
   openModal(`<h2 style="font-size:20px;color:var(--leaf-dark);margin-bottom:6px">Welcome back!</h2>
     <p style="margin:0 0 8px;line-height:1.45">${info.days} day${info.days>1?'s':''} passed in your garden while you were away${info.capped?' (the most that can pass)':''}. The weather stayed calm, and your plants are safe.</p>
     <ul style="margin:0 0 14px;padding-left:20px;line-height:1.5">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
-    <div class="btnrow"><button class="btn primary" id="btnWelcomeOk" type="button">Back to the garden</button></div>`);
-  $('btnWelcomeOk').addEventListener('click', closeModal);
+    <div class="btnrow"><button class="btn primary" id="btnWelcomeOk" type="button">Back to the garden</button></div>`, ()=> $('btnWelcomeOk').addEventListener('click', closeModal), true);
 }
 
 /* ---------- pop-up card (welcome back, share) ---------- */
-function openModal(html){ closePops(); $('modalBody').innerHTML = html; $('modal').classList.add('open'); }
-function closeModal(){
+let modalQueue = [];
+function openModal(html, bind, auto){
+  if(auto && $('modal').classList.contains('open')){ modalQueue.push([html, bind]); return; }   // wait for the card that is open
+  closePops(); $('modalBody').innerHTML = html; $('modal').classList.add('open'); if(bind) bind();
+}
+function closeModal(skipQueue){
   $('modal').classList.remove('open');
   if(shareUrl){ URL.revokeObjectURL(shareUrl); shareUrl = null; }
+  if(!skipQueue && modalQueue.length){ const [h,b] = modalQueue.shift(); setTimeout(()=> openModal(h,b), 150); }
 }
 let shareUrl = null;
-$('modal').addEventListener('pointerdown', e=>{ if(e.target===$('modal')) closeModal(); });
+$('modal').addEventListener('pointerdown', e=>{ if(e.target===$('modal')){ if(introOpen) endIntro(); else closeModal(); } });
 
 function rest(){
   if(resting) return; resting = true; closePops();
@@ -1025,11 +1140,128 @@ function rest(){
   }, 700);
 }
 
+
+/* ---------- the cow: she turns up without warning, wanders in and eats your plants until you shoo her away ---------- */
+const COW = {speed:0.6, leaveSpeed:0.9, fleeSpeed:3.4, biteEvery:3.2, damage:30, maxBites:5, cooldown:60};
+const COW_SVG = `<svg viewBox="0 0 48 32" aria-hidden="true"><ellipse cx="22" cy="17" rx="14" ry="8" fill="#f6f3ec" stroke="#2b2724" stroke-width="1.5"/><ellipse cx="17" cy="15" rx="4" ry="3" fill="#2b2724"/><ellipse cx="27" cy="19" rx="3" ry="2.4" fill="#2b2724"/><rect x="12" y="22" width="3" height="7" rx="1.5" fill="#f6f3ec" stroke="#2b2724"/><rect x="29" y="22" width="3" height="7" rx="1.5" fill="#f6f3ec" stroke="#2b2724"/><circle cx="38" cy="13" r="6" fill="#f6f3ec" stroke="#2b2724" stroke-width="1.5"/><ellipse cx="41" cy="15" rx="3.5" ry="2.5" fill="#e9a8a0"/><circle cx="37" cy="11.5" r="1" fill="#2b2724"/><path d="M34 8l-2-4M42 8l2-4" stroke="#c9b98a" stroke-width="2" stroke-linecap="round"/></svg>`;
+let cow = null, cowAtT = null, cowCooldown = 0, cowAudio = null;
+const gridPos = i => ({x:i%COLS, y:Math.floor(i/COLS)});
+function planCow(){
+  /* from day 2, roughly 4 days in 10 a cow shows up at a random moment of the day */
+  const from = Math.max(12, S.t + 8);
+  cowAtT = (S.day >= 2 && S.level >= 2 && from < 78 && Math.random() < 0.45) ? from + Math.random()*(78 - from) : null;
+}
+function cowCell(){
+  if(!cow) return -1;
+  const c = Math.round(cow.x), r = Math.round(cow.y);
+  return (c>=0 && c<COLS && r>=0 && r<ROWS) ? r*COLS + c : -1;
+}
+function pickCowTarget(){
+  const planted = S.plots.map((p,i)=>p.plant ? i : -1).filter(i=>i>=0);
+  if(!planted.length) return null;
+  const cx = cow ? cow.x : (COLS-1)/2, cy = cow ? cow.y : (ROWS-1)/2;
+  const score = i => { const g = gridPos(i); return Math.hypot(g.x-cx, g.y-cy) + Math.random()*2.5; };   // usually something close, not always
+  return planted.map(i=>[score(i),i]).sort((a,b)=>a[0]-b[0])[0][1];
+}
+function syncCow(){
+  if(!mode3d) return;
+  Garden3D.setCow(cow ? {x:cow.x, y:cow.y, heading:cow.heading, moving: !paused && cow.state!=='graze', grazing: cow.state==='graze', flee: cow.state==='flee', alert: cow.state==='in' || cow.state==='graze'} : null);
+}
+function renderCowUI(){
+  const on = !!cow && cow.state!=='flee' && cow.state!=='leave';
+  $('cowAlert').hidden = !on; document.body.classList.toggle('cow-on', on);
+  if(on) $('cowAlertText').textContent = cow.state==='graze' ? 'The cow is eating your plants! Tap her to shoo.' : 'A cow is coming in! Tap her to shoo.';
+}
+function moo(){
+  if(!VP.sfx) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    cowAudio = cowAudio || new AC(); if(cowAudio.state==='suspended') cowAudio.resume();
+    const t = cowAudio.currentTime, o = cowAudio.createOscillator(), g = cowAudio.createGain(), f = cowAudio.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(150,t); o.frequency.linearRampToValueAtTime(108,t+0.35); o.frequency.linearRampToValueAtTime(84,t+0.95);
+    f.type = 'lowpass'; f.frequency.value = 650;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.08); g.gain.exponentialRampToValueAtTime(0.0001,t+1.05);
+    o.connect(f); f.connect(g); g.connect(cowAudio.destination); o.start(t); o.stop(t+1.1);
+  }catch(e){}
+}
+function spawnCow(force){
+  if(cow) return false;
+  if(S.level < 2 && !force) return false;   // the cow belongs to Level 2
+  const target = pickCowTarget();
+  if(target===null && !force) return false;
+  const side = Math.floor(Math.random()*4), along = Math.random();
+  const x = side===0 ? -2.8 : side===1 ? COLS+1.8 : along*(COLS-1), y = side===2 ? -2.8 : side===3 ? ROWS+1.8 : along*(ROWS-1);
+  const t = target===null ? Math.floor(COLS*ROWS/2) : target, tp = gridPos(t);
+  cow = {x, y, heading:Math.atan2(tp.x-x, tp.y-y), state:'in', target:t, bites:0, graze:0, eaten:[], nibbled:[], shooed:false};
+  renderCowUI(); syncCow(); moo();
+  toast('Moo! A cow is walking into your garden. Tap her to shoo her away.');
+  return true;
+}
+function awayDir(){
+  const dx = cow.x - (COLS-1)/2, dy = cow.y - (ROWS-1)/2, d = Math.hypot(dx,dy);
+  return d < 0.2 ? {x:1,y:0} : {x:dx/d, y:dy/d};
+}
+function moveCow(tx,ty,step){
+  const dx = tx-cow.x, dy = ty-cow.y, d = Math.hypot(dx,dy);
+  if(d > 0.001){ cow.heading = Math.atan2(dx,dy); const k = Math.min(1, step/d); cow.x += dx*k; cow.y += dy*k; }
+}
+function cowBite(){
+  const i = cowCell(); cow.bites++;
+  const p = i>=0 ? S.plots[i] : null;
+  if(p && p.plant){
+    const P = PLANTS[p.plant], name = P.name.toLowerCase();
+    p.health -= COW.damage; fx3('munch', i);
+    if(p.health <= 0){ cow.eaten.push(name); S.plots[i] = {...blankPlot(), weeds:p.weeds, ph:p.ph, treated:p.treated}; addScore(POINTS.cow); addLog(`The cow ate the ${name}. ${signed(POINTS.cow)} points.`); toast(`The cow ate the ${name}! ${signed(POINTS.cow)} points.`); }
+    else { cow.nibbled.push(name); toast(`The cow is munching your ${name}!`); }
+    renderTile(i); renderInfo(); renderHint(); render3D(); save();
+  }else if(p && p.weeds){
+    p.weeds = false; fx3('munch', i); toast('The cow ate the weeds. Thanks, cow!'); renderTile(i); render3D(); save();
+  }
+  if(cow.bites >= COW.maxBites){ cow.state = 'leave'; }
+  else if(cow.bites % 2 === 0 || !(p && p.plant)){ const t = pickCowTarget(); if(t===null) cow.state = 'leave'; else { cow.target = t; cow.state = 'in'; } }
+  renderCowUI();
+}
+function listAndNames(a){ return a.length<3 ? a.join(' and ') : a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function endCow(){
+  const c = cow; cow = null; cowCooldown = COW.cooldown;
+  const lost = [...new Set(c.eaten)], hurt = [...new Set(c.nibbled)].filter(x=>!lost.includes(x));
+  const cost = lost.length ? ` She ate the ${listAndNames(lost)}.` : hurt.length ? ` She nibbled the ${listAndNames(hurt)}.` : ' She did not touch a thing.';
+  addLog((c.shooed ? 'You shooed a cow out of the garden.' : 'A cow wandered through the garden and left.') + cost);
+  renderCowUI(); syncCow(); renderJournal(); renderHint(); save();
+}
+function shoo(){
+  if(!cow || cow.state==='flee') return false;
+  cow.state = 'flee'; cow.shooed = true;
+  const i = cowCell(); fx3('poof', i>=0 ? i : 0);
+  toast('Shoo! The cow trots away.');
+  renderCowUI(); syncCow();
+  return true;
+}
+function tickCow(dt){
+  cowCooldown = Math.max(0, cowCooldown - dt);
+  if(!cow){ if(cowAtT!==null && S.t>=cowAtT && cowCooldown<=0){ cowAtT = null; spawnCow(); } return; }
+  const before = cowCell();
+  if(cow.state==='in'){
+    const tp = gridPos(cow.target); moveCow(tp.x, tp.y, COW.speed*dt);
+    if(Math.hypot(tp.x-cow.x, tp.y-cow.y) < 0.05){ cow.state = 'graze'; cow.graze = 0; renderCowUI(); }
+  }else if(cow.state==='graze'){
+    cow.graze += dt; if(cow.graze >= COW.biteEvery){ cow.graze = 0; cowBite(); }
+  }else{
+    const a = awayDir(), sp = cow.state==='flee' ? COW.fleeSpeed : COW.leaveSpeed;
+    cow.x += a.x*sp*dt; cow.y += a.y*sp*dt; cow.heading = Math.atan2(a.x, a.y);
+    if(cow.x < -3.2 || cow.x > COLS+2.2 || cow.y < -3.2 || cow.y > ROWS+2.2){ endCow(); return; }
+  }
+  syncCow();
+  if(!mode3d && cowCell() !== before) renderAllTiles();
+}
+$('cowAlert').addEventListener('click', shoo);
+
 /* the clock: 90 real seconds per day, paused while the tab is hidden */
 let lastTick = performance.now(), saveCounter = 0;
 function advance(dt){
-  if(paused || resting || dragging) return;
+  if(paused || resting || dragging || introOpen) return;
   S.t = Math.min(DAY_SECONDS, S.t + dt);
+  tickCow(dt);
   if(S.t >= DAY_SECONDS){ rest(); return; }
   renderTime();
   if(++saveCounter % 50 === 0) save();
@@ -1041,7 +1273,7 @@ setInterval(()=>{
 }, 100);
 
 /* ---------- on-screen controls ---------- */
-const POPS = {popTime:'btnDay', popSky:'btnSky'};
+const POPS = {popTime:'btnDay', popSky:'btnSky', popGoals:'btnLevel'};
 function closePops(except){
   Object.keys(POPS).forEach(id=>{
     if(id===except) return;
@@ -1054,11 +1286,13 @@ function togglePop(id){
 }
 $('btnDay').addEventListener('click', e=>{ e.stopPropagation(); togglePop('popTime'); });
 $('btnSky').addEventListener('click', e=>{ e.stopPropagation(); togglePop('popSky'); });
+$('btnLevel').addEventListener('click', e=>{ e.stopPropagation(); renderGoals(); togglePop('popGoals'); });
 document.addEventListener('pointerdown', e=>{
-  if(!e.target.closest('.pop, #btnDay, #btnSky')) closePops();
+  if(!e.target.closest('.pop, #btnDay, #btnSky, #btnLevel')) closePops();
 });
+document.querySelectorAll('[data-help]').forEach(b=> b.addEventListener('click', ()=> openSheet('learn', b.dataset.help)));
 
-const togglePause = ()=>{ paused = !paused; renderTime(); save(); };
+const togglePause = ()=>{ paused = !paused; renderTime(); syncCow(); save(); };
 $('btnPause').addEventListener('click', togglePause);
 $('btnPause2').addEventListener('click', togglePause);
 $('btnNight').addEventListener('click', rest);
@@ -1103,7 +1337,7 @@ function buildShareCanvas(){
   g.restore();
   g.textBaseline = 'alphabetic';
   g.fillStyle = '#3f7a4a'; g.font = '700 76px Georgia, "Times New Roman", serif'; g.fillText('Kitchen Garden', 60, 1010);
-  g.fillStyle = '#3b3a33'; g.font = '600 40px system-ui, sans-serif'; g.fillText(`Day ${S.day} · ${skyName(S.sky)}`, 60, 1070);
+  g.fillStyle = '#3b3a33'; g.font = '600 40px system-ui, sans-serif'; g.fillText(`Day ${S.day} · Level ${S.level} · ${S.score} points`, 60, 1070);
   const planted = S.plots.filter(p=>p.plant).length, ready = S.plots.filter(p=>p.plant && p.growth>=PLANTS[p.plant].days).length;
   g.fillStyle = '#6b6859'; g.font = '400 34px system-ui, sans-serif';
   g.fillText(`${planted} plants growing${ready ? ` · ${ready} ready to harvest` : ''}`, 60, 1125);
@@ -1118,7 +1352,7 @@ function openShare(){
   const canvas = buildShareCanvas();
   canvas.toBlob(blob=>{
     if(!blob){ toast('Could not make the picture on this device.'); return; }
-    closeModal(); shareUrl = URL.createObjectURL(blob);
+    closeModal(true); shareUrl = URL.createObjectURL(blob);
     const file = new File([blob], 'my-kitchen-garden.png', {type:'image/png'});
     const canShare = !!(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share);
     openModal(`<h2 style="font-size:19px;color:var(--leaf-dark);margin-bottom:10px">Share your garden</h2>
@@ -1138,6 +1372,66 @@ function openShare(){
 $('btnShare').addEventListener('click', openShare);
 
 
+
+/* ---------- the first-time guide, and the How to play reference ---------- */
+const INTRO_KEY = 'kitchen-garden-intro';
+let introOpen = false, introStep = 0;
+const introSeen = () => { try{ return localStorage.getItem(INTRO_KEY)==='1'; }catch(e){ return false; } };
+const markIntroSeen = () => { try{ localStorage.setItem(INTRO_KEY,'1'); }catch(e){} };
+const plantArt = (k,g) => `<svg viewBox="0 0 100 100" aria-hidden="true">${plantSVG(k,g)}</svg>`;
+const toolArt = ids => ids.map(id=>{ const t = TOOLS.find(x=>x.id===id); return `<span class="tl">${ICONS[id]}${esc(t.label)}</span>`; }).join('');
+const INTRO_STEPS = () => [
+  {title:'Welcome to Kitchen Garden', art:plantArt('tomato',1)+plantArt('spinach',0.8)+plantArt('carrot',0.9),
+   body:`<p>Grow vegetables, keep them healthy and learn real gardening while you play.</p><p>This quick tour takes about a minute. Your garden waits while you read.</p>`},
+  {title:'Look around and pick a plot', art:`<svg viewBox="0 0 120 80" aria-hidden="true" style="width:150px;height:100px"><g fill="#7b5b3f">${[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${6+c*28}" y="${6+r*23}" width="25" height="20" rx="4"/>`).join('')).join('')}</g><rect x="62" y="29" width="25" height="20" rx="4" fill="none" stroke="#fff" stroke-width="3"/><path d="M80 62l-6-14 6 4 4-7 4 17z" fill="#fff" stroke="#3b3a33" stroke-width="1.5"/></svg>`,
+   body:`<p><b>Drag</b> to look around. <b>Scroll or pinch</b> to zoom. <b>Tap a plot</b> to use your tool on it.</p><p>On a keyboard, use the arrow keys to move and Enter to use the tool.</p>`},
+  {title:'Tools and seeds', art:toolArt(['inspect','water','weed','feed','harvest','lime','sulphur']),
+   body:`<p>The bar at the bottom holds your tools and seeds. <b>Pick one, then tap a plot.</b></p><p><b>No action</b> only looks. <b>Water, Weed, Compost</b> and <b>Harvest</b> care for plants. <b>Lime</b> raises soil pH and <b>Sulphur</b> lowers it. To plant, tap a seed, then an empty plot.</p>`},
+  {title:'Look after every plant', art:`<div class="minicard"><b>Tomato</b> <span class="chip warn" style="float:right">Needs care</span>${['Health','Water','Growth'].map((l,i)=>`<div class="meter ${['m-health','m-water','m-grow'][i]}"><span>${l}</span><div class="bar"><i style="width:${[100,22,38][i]}%"></i></div></div>`).join('')}<div class="meter m-ph"><span>pH 6.4</span>${phBar(6.4,'tomato')}</div><div class="need hi" style="margin-top:6px"><b>Thirsty: water it now</b></div></div>`,
+   body:`<p>With <b>No action</b> selected, tap a plant to see how it is doing. The card says what it needs <b>right now and why</b>. Tap the speaker to hear it read aloud.</p><p>Plants that run dry or get the wrong soil pH slowly weaken, and can die.</p>`},
+  {title:'Time and weather', art:SKY_ICONS.sun.replace('<svg','<svg style="width:54px;height:54px"')+`<svg viewBox="0 0 24 24" aria-hidden="true" style="width:54px;height:54px"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#3f7a4a" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#3f7a4a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`+SKY_ICONS.rain.replace('<svg','<svg style="width:54px;height:54px"'),
+   body:`<p>A day lasts <b>90 seconds</b>. Tap the <b>clock</b> at the top to pause or move through the day.</p><p>Tap the <b>sun or cloud</b> to choose tonight's weather. The sky you pick when the day ends decides what happens overnight, and plants like different weather.</p>`},
+  {title:'Points and levels', art:`<span class="big">${signed(POINTS.harvest)}</span><span class="big neg">${signed(POINTS.die)}</span>`+COW_SVG.replace('<svg','<svg style="width:84px;height:56px"'),
+   body:`<p><b>${signed(POINTS.harvest)} points</b> for every successful harvest. <b>${signed(POINTS.die)} points</b> every time a plant dies.</p><p><b>Level 1:</b> harvest every crop once, <i>or</i> plant 80% of the garden, to reach <b>Level 2</b>. In Level 2 a cow may wander in and eat your plants (<b>${signed(POINTS.cow)}</b> each). Tap her to shoo her away.</p>`},
+  {title:"You're ready!", art:plantArt('chilli',1)+plantArt('coriander',0.9),
+   body:`<p>Need a reminder? Open the guide any time: tap <b>\u2630</b> then <b>Guide</b>, or press <b>?</b>.</p><p>Your garden saves on this device, and keeps growing a little while you are away.</p>`}
+];
+function renderIntro(){
+  const steps = INTRO_STEPS(), st = steps[introStep], last = introStep === steps.length-1;
+  $('modalBody').innerHTML = `<div class="introcard">
+    <div class="introtop"><span class="step">Step ${introStep+1} of ${steps.length}</span>${last?'':'<button class="skipbtn" id="introSkip" type="button">Skip the tour</button>'}</div>
+    <div class="introart">${st.art}</div><h2>${esc(st.title)}</h2>${st.body}
+    <div class="dots" aria-hidden="true">${steps.map((_,i)=>`<i class="${i===introStep?'on':''}"></i>`).join('')}</div>
+    <div class="btnrow">${introStep>0?'<button class="btn" id="introBack" type="button">Back</button>':''}<button class="btn primary" id="introNext" type="button">${last?'Start growing':'Next'}</button></div></div>`;
+  $('introNext').addEventListener('click', ()=> last ? endIntro() : (introStep++, renderIntro()));
+  if($('introBack')) $('introBack').addEventListener('click', ()=>{ introStep--; renderIntro(); });
+  if($('introSkip')) $('introSkip').addEventListener('click', endIntro);
+  $('introNext').focus();
+}
+function showIntro(){
+  introStep = 0; introOpen = true;
+  openModal('', ()=>{ renderIntro(); }, true);
+}
+function endIntro(){
+  introOpen = false; markIntroSeen(); closeModal();
+  showHint('Need help? Tap \u2630 then Guide, or press ?', 9000);
+}
+function maybeIntro(){ if(!introSeen() && !/[?&]intro=0\b/.test(location.search)) showIntro(); }
+
+function renderHowTo(){
+  const toolRows = TOOLS.map(t=>`<div class="trow">${ICONS[t.id]}<div><b>${esc(t.label)}</b><br>${esc(t.help.replace(/^[^:]+:\s*/,''))}</div></div>`).join('');
+  return `
+  <section class="howto" id="howto-basics"><h3>The basics</h3><p>Grow plants, keep them healthy and harvest them. A day lasts <b>90 seconds</b> of real time. Your garden has 36 plots, and it saves on this device. While you are away, a day passes for every 3 hours, up to 3 days, and plants stay safe.</p></section>
+  <section class="howto" id="howto-controls"><h3>Looking around</h3><ul><li><b>Drag</b> to turn the view, <b>scroll or pinch</b> to zoom.</li><li><b>Tap a plot</b> to use your selected tool on it.</li><li>On a keyboard: arrow keys move the highlight, <kbd>Enter</kbd> uses the tool.</li></ul></section>
+  <section class="howto" id="howto-tools"><h3>Tools and seeds</h3>${toolRows}<div class="trow"><svg viewBox="0 0 100 100" aria-hidden="true">${plantSVG('tomato',0.7)}</svg><div><b>Seeds</b><br>Tap a seed, then tap an empty plot to plant it. Planting needs no payment.</div></div></section>
+  <section class="howto" id="howto-card"><h3>Reading a plant card</h3><ul><li><b>Health, Water, Growth</b> show how the plant is doing. Growth stops if health drops below 50%. At 0% the plant dies.</li><li>The <b>pH bar</b> shows your soil. The outlined band is what that plant likes. Outside it, roots cannot take up nutrients.</li><li><b>Needs right now</b> names the most urgent job. Tap <b>Why? Learn more</b> for the reason, details and a fact.</li><li>The <b>speaker</b> button reads the card aloud (or press <kbd>R</kbd>).</li></ul></section>
+  <section class="howto" id="howto-time"><h3>Time and weather</h3><ul><li>Tap the <b>clock</b> to pause, or to look at other times of day. Dragging it back only peeks; dragging it forward moves the day on.</li><li>Tap the <b>sun or cloud</b> to choose tonight's weather. Plants like different weather, and rain waters them.</li><li>When the day ends, the weather you chose decides how thirsty the plants get and how they feel overnight.</li></ul></section>
+  <section class="howto" id="howto-points"><h3>Points and levels</h3><ul><li><b>${signed(POINTS.harvest)}</b> points for every successful harvest.</li><li><b>${signed(POINTS.die)}</b> points every time a plant dies.</li><li><b>Level 1 goal:</b> harvest every crop once, or have 80% of the plots planted (${PLANTED_GOAL} of ${COLS*ROWS}). Then you move to <b>Level 2</b>.</li><li><b>Level 2:</b> a cow may wander in at a random moment and eat your plants (<b>${signed(POINTS.cow)}</b> points each). Tap her, press the yellow banner, or press <kbd>C</kbd> to shoo her away. Finish the game with the same goal.</li><li>Tap the <b>level badge</b> at the top to see your score and goals.</li></ul></section>
+  <section class="howto" id="howto-keys"><h3>Keyboard shortcuts</h3><div class="keys"><kbd>Arrows</kbd><span>Move the highlight</span><kbd>Enter</kbd><span>Use the tool</span><kbd>1 \u2013 9, 0</kbd><span>Choose a tool or seed</span><kbd>R</kbd><span>Read the plant card aloud</span><kbd>C</kbd><span>Shoo the cow (Level 2)</span><kbd>?</kbd><span>Open this guide</span><kbd>Esc</kbd><span>Close a card or stop reading</span></div></section>
+  <section class="howto" id="howto-share"><h3>Saving and sharing</h3><p>Your garden saves automatically in this browser. Use the share button at the top to make a picture of your garden. Settings has voice options and a 2D view.</p></section>
+  <div class="btnrow"><button class="btn" id="btnReplayIntro" type="button">Replay the intro tour</button></div>`;
+}
+
 /* ---------- the garden school (Learn tab) ---------- */
 function renderLearn(){
   const crop = k => {
@@ -1149,7 +1443,7 @@ function renderLearn(){
       <p><b>Picking:</b> ${esc(L.harvest)}</p>
       <p><b>Growing time:</b> about ${P.days} days${P.regrow>0?', and it grows back after picking':''}.</p></section>`;
   };
-  $('tabLearn').innerHTML = `
+  const school = `
     <section class="guide" id="guide-soil"><h3>Soil pH: the secret number</h3>
       <p>pH tells you how acidic or alkaline soil is. <b>7 is neutral</b>, below 7 is acidic and above 7 is alkaline. Most vegetables like soil that is slightly acidic, around 6.0 to 7.0.</p>
       <div class="phscale" aria-hidden="true"><i></i><span>4 acidic</span><span>7 neutral</span><span>9 alkaline</span></div>
@@ -1163,11 +1457,21 @@ function renderLearn(){
     <h2 class="guidetitle">Crop guides</h2>
     ${Object.keys(PLANTS).map(crop).join('')}
     <p class="tiny">These are simple rules of thumb from common gardening advice. Your local soil and climate may differ.</p>`;
+  $('tabLearn').innerHTML = `<div class="subswitch" role="tablist"><button class="subtab on" data-sub="play" type="button">How to play</button><button class="subtab" data-sub="school" type="button">Garden school</button></div><div id="learnPlay">${renderHowTo()}</div><div id="learnSchool" hidden>${school}</div>`;
+  $('tabLearn').querySelectorAll('.subtab').forEach(b=> b.addEventListener('click', ()=> showSub(b.dataset.sub)));
+  $('btnReplayIntro').addEventListener('click', ()=>{ closeSheet(); showIntro(); });
+}
+function showSub(sub){
+  const play = sub !== 'school';
+  $('learnPlay').hidden = !play; $('learnSchool').hidden = play;
+  document.querySelectorAll('#tabLearn .subtab').forEach(b=> b.classList.toggle('on', b.dataset.sub === (play?'play':'school')));
 }
 
+$('sfxCow').checked = VP.sfx; $('sfxCow').addEventListener('change', e=>{ VP.sfx = e.target.checked; saveVoicePrefs(); });
 $('voiceAuto').addEventListener('change', e=>{ VP.auto = e.target.checked; saveVoicePrefs(); });
 $('voiceRate').addEventListener('input', e=>{ VP.rate = clamp(+e.target.value||0.95,0.7,1.3); saveVoicePrefs(); });
 $('voiceSel').addEventListener('change', e=>{ VP.voice = e.target.value; saveVoicePrefs(); });
+$('btnIntro').addEventListener('click', ()=>{ closeSheet(); showIntro(); });
 $('voiceTest').addEventListener('click', ()=> speakLines(['Hello! This is how I will read your plant details.']));
 renderVoiceSettings();
 
@@ -1182,7 +1486,7 @@ function openSheet(tab, focus){
     document.querySelector(`.tab[data-tab="${k}"]`).classList.toggle('on', on);
     document.querySelector(`.tab[data-tab="${k}"]`).setAttribute('aria-selected', String(on));
   });
-  if(tab==='learn' && focus){ const t = $('guide-'+focus); if(t) setTimeout(()=> t.scrollIntoView({block:'start', behavior:'smooth'}), 30); }
+  if(tab==='learn'){ const howto = !!focus && String(focus).startsWith('howto-'); showSub(howto || !focus ? 'play' : 'school'); const t = $(howto ? focus : 'guide-'+focus); if(focus && t) setTimeout(()=> t.scrollIntoView({block:'start', behavior:'smooth'}), 30); }
 }
 function closeSheet(){ $('sheet').classList.remove('open'); }
 $('btnBasket').addEventListener('click', ()=> openSheet('basket'));
@@ -1192,8 +1496,8 @@ $('sheet').addEventListener('pointerdown', e=>{ if(e.target===$('sheet')) closeS
 document.querySelectorAll('.tab').forEach(b=> b.addEventListener('click', ()=> openSheet(b.dataset.tab)));
 $('btnReset').addEventListener('click', ()=>{
   if(confirm('Start a new garden? Your current garden will be cleared.')){
-    restId++; resting = false; $('night').classList.remove('on'); paused = false; previewT = null;
-    S = fresh(); save(); closeSheet(); renderAll();
+    restId++; resting = false; $('night').classList.remove('on'); paused = false; previewT = null; cow = null; cowCooldown = 0;
+    S = fresh(); planCow(); save(); closeSheet(); renderAll();
   }
 });
 
@@ -1202,7 +1506,8 @@ const VIEW_KEY = 'kitchen-garden-view';
 const wantSimple = (()=>{ try{ return localStorage.getItem(VIEW_KEY)==='2d'; }catch(e){ return false; } })();
 if(!wantSimple && window.Garden3D && Garden3D.init($('stage3d'), {
   onPick: i => useTool(i),
-  onHover: i => { if(i>=0 && i!==selected) select(i); }
+  onHover: i => { if(i>=0 && i!==selected) select(i); },
+  onCow: () => shoo()
 }, {cols:COLS, rows:ROWS})){
   mode3d = true; document.body.classList.add('mode3d');
 }
@@ -1225,15 +1530,20 @@ $('stage').addEventListener('keydown', e=>{
   e.preventDefault(); select(n, true);
 });
 document.addEventListener('keydown', e=>{
+  if(introOpen){ if(e.key==='Escape') endIntro(); else if(e.key==='ArrowRight' && introStep < INTRO_STEPS().length-1){ introStep++; renderIntro(); } else if(e.key==='ArrowLeft' && introStep>0){ introStep--; renderIntro(); } return; }
   if(e.key==='Escape'){ closePops(); closeSheet(); closeModal(); stopSpeech(); return; }
   if(e.target.closest('input, textarea, select')) return;
+  if((e.key==='?' || ((e.key==='h' || e.key==='H') && !e.ctrlKey && !e.metaKey && !e.altKey)) && !introOpen){ e.preventDefault(); openSheet('learn','howto-basics'); return; }
+  if((e.key==='c' || e.key==='C') && !e.ctrlKey && !e.metaKey && !e.altKey){ if(cow){ e.preventDefault(); shoo(); } return; }
   if((e.key==='r' || e.key==='R') && !e.ctrlKey && !e.metaKey && !e.altKey){ if(canSpeak){ e.preventDefault(); toggleSpeech(); } return; }
   const n = e.key==='0' ? 10 : parseInt(e.key,10);
   if(n>=1 && n<=HOTKEYS.length && !e.ctrlKey && !e.metaKey && !e.altKey){ chooseTool(HOTKEYS[n-1]); }
 });
 
 const awayOnLoad = S.lastSeen ? applyAway((Date.now() - S.lastSeen)/1000) : null;
+planCow();
 buildGrid(); renderAll(); save();
+maybeIntro();
 if(awayOnLoad) showWelcome(awayOnLoad);
 document.addEventListener('visibilitychange', ()=>{
   if(document.hidden){ save(); return; }
@@ -1243,7 +1553,7 @@ document.addEventListener('visibilitychange', ()=>{
 });
 window.addEventListener('pagehide', save);
 showHint('Drag to look around · scroll or pinch to zoom · tap a plot to use your tool', 8000);
-window.__garden = {get state(){return S;}, rest, useTool, select:(i)=>select(i,true), advance, applyAway, showWelcome, openShare, load, sanitize, get resting(){return resting;}, get paused(){return paused;}};
+window.__garden = {get state(){return S;}, showIntro, get introOpen(){return introOpen;}, addScore, checkLevel, renderGoals, rest, useTool, select:(i)=>select(i,true), advance, spawnCow, shoo, tickCow, planCow, get cow(){return cow;}, get cowAtT(){return cowAtT;}, COW, applyAway, showWelcome, openShare, load, sanitize, get resting(){return resting;}, get paused(){return paused;}};
 })();
 </script>
 </body>
