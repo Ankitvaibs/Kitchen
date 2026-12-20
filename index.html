@@ -480,7 +480,7 @@ const defaultPh = i => +(5.4 + ((i*7+3)%23)/10).toFixed(1);   /* varied starting
 const SAVE_KEY = 'kitchen-garden-v2';
 const DAY_SECONDS = 90;   /* one in-game day = 90 real seconds */
 const LOG_MAX = 90;
-const POINTS = {harvest:20, die:-5, cow:-10};   /* Level 1: +20 a harvest, -5 a plant that dies. Level 2: -10 when the cow eats a plant */
+const POINTS = {harvest:20, die:-5, cow:-10, weed:-2};   /* Level 1: +20 a harvest, -5 a plant that dies. Level 2: -10 when the cow eats a plant */
 /* what each level asks for. "crops" = different crops harvested, "pct" = share of plots planted (at the end of a day from Level 2).
    cow = how the cow behaves in that level (null = no cow). Level 2 is deliberately gentle: she is rare, slow, soft-biting and soon gone. */
 const LEVELS = [null,
@@ -496,6 +496,9 @@ const nGoalUnits = lv => LEVELS[lv].unit === 'varieties' ? Object.keys(PLANTS).l
 const MAX_LEVEL = LEVELS.length - 1;
 const cropsGoal = (lv = S.level) => Math.min(LEVELS[lv].crops, nGoalUnits(lv));
 const plantedGoal = (lv = S.level) => Math.ceil(COLS*ROWS*LEVELS[lv].pct);   /* Level 1: 29 of 36, Level 2: 18 of 36 */
+/* weeds grow a little every night. Past the length limit a weed is "big": it costs 2 points, once, if you have not pulled it. */
+const WEED_START_CM = 5, WEED_CM_PER_DAY = 5, WEED_BIG_CM = 20;
+const weedCm = p => p.weeds ? WEED_START_CM + WEED_CM_PER_DAY*(p.weedAge||0) : 0;
 const signed = n => (n>0 ? '+' : '\u2212') + Math.abs(n);
 const AWAY_SECONDS_PER_DAY = 3*3600;   /* while you are away, one day passes per 3 real hours... */
 const AWAY_MAX_DAYS = 3;               /* ...and never more than 3 days, so nothing is ruined */
@@ -606,7 +609,7 @@ let tool = 'water';        // water | weed | feed | harvest | seed:<key>
 let selected = 0;
 let mode3d = false;
 
-function blankPlot(){ return {plant:null, variety:0, growth:0, water:50, health:100, weeds:false, fed:false, ph:6.5, treated:false}; }
+function blankPlot(){ return {plant:null, variety:0, growth:0, water:50, health:100, weeds:false, weedAge:0, fed:false, ph:6.5, treated:false}; }
 /* an older 4 x 3 bed goes into the middle of the new 6 x 6 bed */
 function placeOld(list){
   const out = Array(COLS*ROWS).fill(null);
@@ -622,7 +625,7 @@ function fresh(){
   old[6] = {...blankPlot(), plant:'carrot',    growth:1, water:22, ph:5.3};   // too acidic for carrots
   [[3,5.6],[4,7.4],[7,6.3],[8,6.6],[9,7.8],[10,6.0],[11,6.9]].forEach(([i,v])=>{ old[i].ph = v; });
   const plots = placeOld(old).map((pl,i)=> pl || {...blankPlot(), ph:defaultPh(i)});
-  return {day:1, t:0, sky:40, layout:LAYOUT, level:1, score:0, harvested:{}, harvestedV:{}, mode:'classic', known:{}, tally:{harvest:0, die:0, peek:0, plant:0, recall:0}, sugg:{}, finished:false, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
+  return {day:1, t:0, sky:40, layout:LAYOUT, level:1, score:0, harvested:{}, harvestedV:{}, mode:'classic', known:{}, tally:{harvest:0, die:0, peek:0, plant:0, recall:0, weed:0}, sugg:{}, finished:false, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
 }
 function save(){
   try{ S.lastSeen = Date.now(); if(typeof paused !== 'undefined') S.paused = paused; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
@@ -637,9 +640,9 @@ function sanitize(s){
   const plots = Array.from({length:COLS*ROWS}, (_,i)=>{
     const r = raw[i];
     if(!r || typeof r !== 'object') return {...blankPlot(), ph:defaultPh(i)};
-    const water = num(r.water,50,0,100), weeds = !!r.weeds, ph = num(r.ph,6.5,PH_MIN,PH_MAX), treated = !!r.treated;
-    if(!r.plant || !PLANTS[r.plant]) return {...blankPlot(), water, weeds, ph, treated};
-    return {plant:r.plant, variety:(r.variety===1?1:0), growth:num(r.growth,0,0,maxDays(r.plant)), water, health:num(r.health,100,1,100), weeds, fed:!!r.fed, ph, treated};
+    const water = num(r.water,50,0,100), weeds = !!r.weeds, weedAge = weeds ? Math.floor(num(r.weedAge,0,0,9)) : 0, ph = num(r.ph,6.5,PH_MIN,PH_MAX), treated = !!r.treated;
+    if(!r.plant || !PLANTS[r.plant]) return {...blankPlot(), water, weeds, weedAge, ph, treated};
+    return {plant:r.plant, variety:(r.variety===1?1:0), growth:num(r.growth,0,0,maxDays(r.plant)), water, health:num(r.health,100,1,100), weeds, weedAge, fed:!!r.fed, ph, treated};
   });
   const basket = {};
   if(s.basket && typeof s.basket === 'object') Object.values(PLANTS).forEach(P=>{ const n = s.basket[P.unit]; if(typeof n === 'number' && isFinite(n) && n>0) basket[P.unit] = Math.floor(Math.min(n,99999)); });
@@ -652,7 +655,7 @@ function sanitize(s){
   const known = {};
   if(s.known && typeof s.known === 'object') Object.keys(s.known).slice(0,200).forEach(k=>{ if(s.known[k]===true && /^[a-z]{3,12}(:v[01])?:f\d$/.test(k)) known[k] = true; });
   const tl = (s.tally && typeof s.tally === 'object') ? s.tally : {}, tally = {};
-  ['harvest','die','peek','plant','recall'].forEach(k=>{ tally[k] = Math.floor(num(tl[k],0,0,1e6)); });
+  ['harvest','die','peek','plant','recall','weed'].forEach(k=>{ tally[k] = Math.floor(num(tl[k],0,0,1e6)); });
   const sugg = {ch:!!(s.sugg && s.sugg.ch), rl:!!(s.sugg && s.sugg.rl)};
   const log = Array.isArray(s.log) ? s.log.filter(e=>e && typeof e.t==='string' && typeof e.d==='number' && isFinite(e.d)).slice(0,LOG_MAX).map(e=>({t:e.t.slice(0,200), d:Math.floor(e.d), day:false})) : [];
   return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:num(s.sky,40,0,100), layout:LAYOUT, level:(Number.isInteger(s.level) && s.level>=1 && s.level<=MAX_LEVEL ? s.level : 1), score:Math.round(num(s.score,0,-99999,99999)), harvested, harvestedV, mode:(MODES[s.mode] ? s.mode : 'classic'), known, tally, sugg, finished:!!s.finished, plots, basket, paused:!!s.paused,
@@ -708,8 +711,8 @@ function plantSVG(key, g){
   }
   return s;
 }
-function weedsSVG(){
-  return `<svg class="weeds" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+function weedsSVG(age){
+  return `<svg class="weeds" style="height:${Math.min(80, 36 + (age||0)*14)}%" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
     <path d="M8 40 q2 -22 8 -26 q-1 14 4 26z M22 40 q-1 -16 -8 -20 q9 2 12 20z M70 40 q3 -24 10 -28 q-2 14 3 28z M84 40 q-2 -14 -9 -17 q10 1 13 17z M44 40 q1 -14 7 -18 q-1 10 3 18z" fill="#8bbf4f" opacity=".95"/></svg>`;
 }
 const ICONS = {
@@ -776,7 +779,7 @@ function renderTile(i){
   }else{
     html += `<div class="empty-hint">${tool.startsWith('seed:')?'Tap to plant':'Empty'}</div><span class="phchip">pH ${p.ph.toFixed(1)}</span>`;
   }
-  if(p.weeds) html += weedsSVG();
+  if(p.weeds) html += weedsSVG(p.weedAge);
   if(cow && i===cowCell()) html += `<div class="cow2d">${COW_SVG}</div>`;
   t.innerHTML = html;
   t.setAttribute('aria-label', P ? `${P.name}, ${ready?'ready to harvest':'growing'}${p.weeds?', weedy':''}` : 'Empty soil');
@@ -803,7 +806,8 @@ function needsFor(p, i){
       acid ? 'lime' : 'sulphur', acid ? 'Add lime' : 'Add sulphur');
     else add(pri, `The soil may not suit it (pH ${p.ph.toFixed(1)})`, 'Peek to see the pH range this plant likes.', null);
   }
-  if(p.weeds) add(75, 'Weeds are crowding it', 'Weeds steal water, light and nutrients. Pull them while they are small.', 'weed', 'Weed');
+  if(p.weeds){ const cm = weedCm(p), big = cm >= WEED_BIG_CM, soon = !big && cm + WEED_CM_PER_DAY >= WEED_BIG_CM;
+    add(big ? 92 : soon ? 85 : 75, `Weeds are crowding it (${cm} cm)${big ? ': a big weed' : ''}`, `Weeds steal water, light and nutrients. Pull them while they are small: a weed over ${WEED_BIG_CM} cm costs ${Math.abs(POINTS.weed)} points.`, 'weed', 'Weed'); }
   const sd = skyDist(P, S.sky);
   if(sd > 25){
     if(hints){ const tooSunny = S.sky < P.sky[0]; add(50, tooSunny ? 'Tonight is too hot and sunny for it' : 'Tonight is too cloudy and wet for it', tooSunny ? L.sunny : L.wet, '__sky', 'Change sky'); }
@@ -846,7 +850,7 @@ function detailRows(p,P){
     ['Soil pH', `${p.ph.toFixed(1)} (${phNote}); likes ${lo.toFixed(1)} to ${hi.toFixed(1)}`],
     ['Weather it likes', skyName(a+1) + ' to ' + skyName(b-1)],
     ['Yield', `${P.yield} ${P.unit}${P.regrow>0?', grows back':', one harvest'}`],
-    ['Right now', [p.weeds?'weedy':'no weeds', p.fed?'fed with compost':'not fed'].join(', ')]
+    ['Right now', [p.weeds?`weeds ${weedCm(p)} cm`:'no weeds', p.fed?'fed with compost':'not fed'].join(', ')]
   ];
   if(hasVarieties()){   // Level 3: more detail
     const o = spec(p.plant, 1 - P.v), use = P.thirst <= 11 ? 'low' : P.thirst <= 15 ? 'medium' : 'high';
@@ -896,7 +900,7 @@ function renderInfo(){
     const suits = suitsFor(p);
     el.innerHTML = `<div class="ihead"><h3>Empty soil</h3>${speakBtn()}</div>
       <div class="meter m-ph"><span>pH ${p.ph.toFixed(1)}</span>${phBar(p.ph)}</div>
-      ${hints ? `<p>${suits.length ? `This soil suits: <b>${esc(listAnd(suits))}</b>.` : 'No crop here likes this pH yet. Lime raises it, sulphur lowers it.'}${p.weeds?' It has weeds.':''}</p>` : `<p>${p.weeds?'It has weeds. ':''}Which plant suits this soil? Remember what you learned, or peek.</p>`}
+      ${hints ? `<p>${suits.length ? `This soil suits: <b>${esc(listAnd(suits))}</b>.` : 'No crop here likes this pH yet. Lime raises it, sulphur lowers it.'}${p.weeds?` It has weeds (${weedCm(p)} cm).`:''}</p>` : `<p>${p.weeds?`It has weeds (${weedCm(p)} cm). `:''}Which plant suits this soil? Remember what you learned, or peek.</p>`}
       <p>Pick a seed below, then tap here to plant it.</p>
       <div class="needrow">${hints ? '<button class="needbtn" data-learn="soil" type="button">About soil pH</button>' : `<button class="peekbtn" data-peek="1" type="button">${esc(peekLabel())}</button>`}</div>`;
     return;
@@ -977,7 +981,7 @@ function speechLines(){
   if(!P){
     L.push('Empty soil.', `Soil pH ${p.ph.toFixed(1)}.`);
     if(hints){ const suits = suitsFor(p); L.push(suits.length ? `This soil suits ${listAnd(suits)}.` : 'No crop here likes this pH yet. Lime raises it, sulphur lowers it.'); }
-    if(p.weeds) L.push('It has weeds.');
+    if(p.weeds) L.push(`It has weeds, ${weedCm(p)} centimetres.`);
     L.push('Pick a seed, then tap here to plant it.');
     return L;
   }
@@ -1117,6 +1121,9 @@ function renderHint(){
   else if(thirstyNow.length) parts.push('Tonight\'s rain will water the thirsty plants, so you can skip the can.');
   if(ready.length) parts.push(`Ready to harvest: ${list(nm(ready))}.`);
   if(weedy) parts.push(`${weedy} plot${weedy>1?'s have':' has'} weeds.`);
+  const soonBig = S.plots.filter(p=>p.weeds && weedCm(p) < WEED_BIG_CM && weedCm(p)+WEED_CM_PER_DAY >= WEED_BIG_CM).length, bigNow = S.plots.filter(p=>p.weeds && weedCm(p) >= WEED_BIG_CM).length;
+  if(bigNow) parts.push(`${bigNow} big weed${bigNow>1?'s are':' is'} over ${WEED_BIG_CM} cm.`);
+  if(soonBig) parts.push(`${soonBig} weed${soonBig>1?'s':''} will pass ${WEED_BIG_CM} cm tonight (${signed(POINTS.weed)} each).`);
   const text = parts.length ? parts.join(' ') : 'Everything looks well cared for.';
   if(text !== lastHint){ lastHint = text; showHint(text); }
 }
@@ -1160,7 +1167,7 @@ function renderGoals(){
   const n = knowCount(), tot = factTotal();
   $('goalsBody').innerHTML = `<h3>Level ${S.level} \u00b7 ${S.score<0?'\u2212'+Math.abs(S.score):S.score} points</h3>
     <p class="sub">${levelBlurb(S.level)}</p>
-    <div class="pts"><span class="ptsrow"><b>${signed(POINTS.harvest)}</b> every successful harvest</span><span class="ptsrow"><b>${signed(POINTS.die)}</b> every plant that dies</span>${S.level>=2?`<span class="ptsrow"><b>${signed(POINTS.cow)}</b> every plant the cow eats</span>`:''}${hasVarieties()?`<span class="ptsrow"><b>+${BONUS.hints} to +${BONUS.hidden}</b> for choosing the variety that suits the soil and sky</span>`:''}${!hintsBase()?`<span class="ptsrow"><b>${modeOf().peek?signed(-modeOf().peek):'free'}</b> a peek at the hints</span>`:''}</div>${goal}
+    <div class="pts"><span class="ptsrow"><b>${signed(POINTS.harvest)}</b> every successful harvest</span><span class="ptsrow"><b>${signed(POINTS.die)}</b> every plant that dies</span>${S.level>=2?`<span class="ptsrow"><b>${signed(POINTS.cow)}</b> every plant the cow eats</span>`:''}<span class="ptsrow"><b>${signed(POINTS.weed)}</b> every weed left to grow past ${WEED_BIG_CM} cm</span>${hasVarieties()?`<span class="ptsrow"><b>+${BONUS.hints} to +${BONUS.hidden}</b> for choosing the variety that suits the soil and sky</span>`:''}${!hintsBase()?`<span class="ptsrow"><b>${modeOf().peek?signed(-modeOf().peek):'free'}</b> a peek at the hints</span>`:''}</div>${goal}
     <p class="know" id="knowLine">You know <b>${n}</b> plant fact${n===1?'':'s'}${tot?` (of ${tot})`:''}. ${n ? '' : 'Open "Why? Learn more" on a plant card to learn some.'}</p>
     <p class="sub" style="margin-top:6px">Mode: <b>${esc(modeOf().label)}</b>. ${esc(modeOf().blurb)} Change it in the menu, under Settings.</p>`;
 }
@@ -1245,7 +1252,7 @@ function useTool(i){
     else if(p.water>=95) toast('Already well watered.');
     else { p.water = Math.min(100, p.water+45); toast(`Watered the ${P.name.toLowerCase()}.`); fx3('water', i); }
   }else if(tool==='weed'){
-    if(p.weeds){ p.weeds=false; toast('Weeds cleared.'); fx3('weed', i); } else toast('No weeds here.');
+    if(p.weeds){ const cm = weedCm(p); p.weeds=false; p.weedAge=0; toast(`Weeds cleared${cm>=WEED_BIG_CM?' (that one was big!)':''}.`); fx3('weed', i); } else toast('No weeds here.');
   }else if(tool==='feed'){
     if(!P) toast('Nothing planted here yet.');
     else if(p.fed) toast('Already fed for tonight.');
@@ -1268,7 +1275,7 @@ function useTool(i){
       addLog(`Harvested ${P.yield} ${P.unit}. ${signed(POINTS.harvest)} points.`);
       toast(`Harvested ${P.yield} ${P.unit}. ${signed(POINTS.harvest)} points.`); fx3('harvest', i);
       if(P.regrow>0){ p.growth = P.days*P.regrow; p.fed=false; }
-      else S.plots[i] = {...blankPlot(), weeds:p.weeds, ph:p.ph, treated:p.treated};
+      else S.plots[i] = {...blankPlot(), weeds:p.weeds, weedAge:p.weedAge||0, ph:p.ph, treated:p.treated};
     }
   }
   commit(i);
@@ -1281,7 +1288,7 @@ function commit(i){
 }
 function plantAt(i, k, v){
   const p = S.plots[i], hadHints = hintsOn(i) || Date.now() < peek.picker;
-  S.plots[i] = {...blankPlot(), plant:k, variety:v, weeds:p.weeds, water:Math.max(p.water,45), ph:p.ph, treated:p.treated};
+  S.plots[i] = {...blankPlot(), plant:k, variety:v, weeds:p.weeds, weedAge:p.weedAge||0, water:Math.max(p.water,45), ph:p.ph, treated:p.treated};
   track('plant'); S.tally.plant++; toast(`Planted ${spec(k,v).name.toLowerCase()}.`); fx3('plant', i);
   if(hasVarieties()) recallCheck(i, k, v, hadHints);
 }
@@ -1327,9 +1334,11 @@ function askVariety(i, k){
 function endDay(opts={}){
   const away = !!opts.away, v = (typeof opts.sky === 'number') ? opts.sky : S.sky;
   const rainWater = skyRain(v), thirstMult = skyThirst(v), rainAmt = clamp((v-50)/50,0,1);
-  const notes = []; let heatHurt = 0, stormHurt = 0;
+  const notes = []; let heatHurt = 0, stormHurt = 0, bigWeeds = 0;
+  const growWeed = p => { if(!p.weeds || away) return; const before = weedCm(p); p.weedAge = Math.min(9, (p.weedAge||0) + 1); if(before < WEED_BIG_CM && weedCm(p) >= WEED_BIG_CM) bigWeeds++; };   // while you are away weeds wait
   S.plots.forEach((p,i)=>{
-    if(!p.plant){ if(!p.weeds && Math.random()<0.06) p.weeds = true; p.treated = false; return; }
+    growWeed(p);
+    if(!p.plant){ if(!p.weeds && Math.random()<0.06){ p.weeds = true; p.weedAge = 0; } p.treated = false; return; }
     const P = plantOf(p);
     const phd = phDist(p), phFactor = phd<=0 ? 1 : phd<=0.5 ? 0.85 : phd<=1 ? 0.6 : 0.3;   // wrong pH locks nutrients away from the roots
     p.water = Math.min(100, p.water + rainWater);
@@ -1360,8 +1369,9 @@ function endDay(opts={}){
     p.ph = clamp(p.ph - 0.02 - rainAmt*0.05 + (p.fed ? (6.5 - p.ph)*0.3 : 0), PH_MIN, PH_MAX);   // rain slowly acidifies soil; compost steadies it
     p.treated = false;
     p.fed = false;
-    if(Math.random() < 0.10 + rainAmt*0.25) p.weeds = true;  // rain wakes the weeds
+    if(!p.weeds && Math.random() < 0.10 + rainAmt*0.25){ p.weeds = true; p.weedAge = 0; }  // rain wakes the weeds
   });
+  if(bigWeeds){ addScore(POINTS.weed*bigWeeds); S.tally.weed += bigWeeds; track('big_weed', bigWeeds); notes.push(`${bigWeeds} weed${bigWeeds>1?'s grew':' grew'} past ${WEED_BIG_CM} cm. ${signed(POINTS.weed*bigWeeds)} points.`); }
   S.day += 1; S.t = 0;
   if(cow){ cow = null; renderCowUI(); syncCow(); }
   planCow();
@@ -1502,11 +1512,11 @@ function cowBite(){
   if(p && p.plant){
     const P = plantOf(p), name = P.name.toLowerCase();
     p.health -= cowCfg().damage; fx3('munch', i);
-    if(p.health <= 0){ track('cow_ate'); cow.eaten.push(name); S.plots[i] = {...blankPlot(), weeds:p.weeds, ph:p.ph, treated:p.treated}; addScore(POINTS.cow); addLog(`The cow ate the ${name}. ${signed(POINTS.cow)} points.`); toast(`The cow ate the ${name}! ${signed(POINTS.cow)} points.`); }
+    if(p.health <= 0){ track('cow_ate'); cow.eaten.push(name); S.plots[i] = {...blankPlot(), weeds:p.weeds, weedAge:p.weedAge||0, ph:p.ph, treated:p.treated}; addScore(POINTS.cow); addLog(`The cow ate the ${name}. ${signed(POINTS.cow)} points.`); toast(`The cow ate the ${name}! ${signed(POINTS.cow)} points.`); }
     else { cow.nibbled.push(name); toast(`The cow is munching your ${name}!`); }
     renderTile(i); renderInfo(); renderHint(); render3D(); save();
   }else if(p && p.weeds){
-    p.weeds = false; fx3('munch', i); toast('The cow ate the weeds. Thanks, cow!'); renderTile(i); render3D(); save();
+    p.weeds = false; p.weedAge = 0; fx3('munch', i); toast('The cow ate the weeds. Thanks, cow!'); renderTile(i); render3D(); save();
   }
   if(cow.bites >= cowCfg().maxBites){ cow.state = 'leave'; }
   else if(cow.bites % 2 === 0 || !(p && p.plant)){ const t = pickCowTarget(); if(t===null) cow.state = 'leave'; else { cow.target = t; cow.state = 'in'; } }
@@ -1718,7 +1728,7 @@ function renderHowTo(){
   <section class="howto" id="howto-tools"><h3>Tools and seeds</h3>${toolRows}<div class="trow"><svg viewBox="0 0 100 100" aria-hidden="true">${plantSVG('tomato',0.7)}</svg><div><b>Seeds</b><br>Tap a seed, then tap an empty plot to plant it. Planting needs no payment.</div></div></section>
   <section class="howto" id="howto-card"><h3>Reading a plant card</h3><ul><li><b>Health, Water, Growth</b> show how the plant is doing. Growth stops if health drops below 50%. At 0% the plant dies.</li><li>The <b>pH bar</b> shows your soil. The outlined band is what that plant likes. Outside it, roots cannot take up nutrients.</li><li><b>Needs right now</b> names the most urgent job. Tap <b>Why? Learn more</b> for the reason, details and a fact.</li><li>The <b>speaker</b> button reads the card aloud (or press <kbd>R</kbd>).</li></ul></section>
   <section class="howto" id="howto-time"><h3>Time and weather</h3><ul><li>Tap the <b>clock</b> to pause, or to look at other times of day. Dragging it back only peeks; dragging it forward moves the day on.</li><li>Tap the <b>sun or cloud</b> to choose tonight's weather. Plants like different weather, and rain waters them.</li><li>When the day ends, the weather you chose decides how thirsty the plants get and how they feel overnight.</li></ul></section>
-  <section class="howto" id="howto-points"><h3>Points and levels</h3><ul><li><b>${signed(POINTS.harvest)}</b> points for every successful harvest.</li><li><b>${signed(POINTS.die)}</b> points every time a plant dies.</li><li><b>Level 1 goal:</b> harvest every crop once, or have 80% of the plots planted (${plantedGoal(1)} of ${COLS*ROWS}). Then you move to <b>Level 2</b>.</li><li><b>Level 2:</b> a gentle cow may wander in now and then. She is slow and takes small bites, so a healthy plant survives a visit; one she does eat costs <b>${signed(POINTS.cow)}</b> points. Tap her, press the yellow banner, or press <kbd>C</kbd> to shoo her away. The goal is lighter: harvest any ${cropsGoal(2)} crops, or have half the plots (${plantedGoal(2)}) planted at the end of a day.</li><li>Tap the <b>level badge</b> at the top to see your score, goals and how many plant facts you know.</li></ul></section>
+  <section class="howto" id="howto-points"><h3>Points and levels</h3><ul><li><b>${signed(POINTS.harvest)}</b> points for every successful harvest.</li><li><b>${signed(POINTS.die)}</b> points every time a plant dies.</li><li><b>${signed(POINTS.weed)}</b> points for every weed you leave until it is over <b>${WEED_BIG_CM} cm</b>. Weeds grow about ${WEED_CM_PER_DAY} cm a night, so pull them early. The plant card shows how long a weed is.</li><li><b>Level 1 goal:</b> harvest every crop once, or have 80% of the plots planted (${plantedGoal(1)} of ${COLS*ROWS}). Then you move to <b>Level 2</b>.</li><li><b>Level 2:</b> a gentle cow may wander in now and then. She is slow and takes small bites, so a healthy plant survives a visit; one she does eat costs <b>${signed(POINTS.cow)}</b> points. Tap her, press the yellow banner, or press <kbd>C</kbd> to shoo her away. The goal is lighter: harvest any ${cropsGoal(2)} crops, or have half the plots (${plantedGoal(2)}) planted at the end of a day.</li><li>Tap the <b>level badge</b> at the top to see your score, goals and how many plant facts you know.</li></ul></section>
   <section class="howto" id="howto-memory"><h3>Varieties, memory and difficulty</h3><ul><li><b>Level 3:</b> every crop has <b>two varieties</b> (for example cherry and beefsteak tomato) with slightly different needs. When you plant, you choose one. Pick the variety that suits the <b>soil pH</b> and tonight's <b>sky</b> and you earn a bonus of <b>+${BONUS.hints}</b>. The plant card shows more detail, and <b>Why? Learn more</b> teaches you a new fact each time.</li><li><b>Memory levels:</b> in <b>Challenge</b> mode the hints are hidden from Level 3, and in <b>Classic</b> mode from Level 4. Choose the right variety without seeing the hints and the bonus is <b>+${BONUS.hidden}</b>.</li><li><b>Peek:</b> press the <b>Peek</b> button on the card to see the hints for a few seconds. It costs a few points (free in <b>Relaxed</b>). A peek never blocks you, and there is no game over.</li><li>Change the mode any time in <b>Settings</b>. The <b>Guide</b> tab is always open, so you can always look something up.</li></ul></section>
   <section class="howto" id="howto-keys"><h3>Keyboard shortcuts</h3><div class="keys"><kbd>Arrows</kbd><span>Move the highlight</span><kbd>Enter</kbd><span>Use the tool</span><kbd>1 \u2013 9, 0</kbd><span>Choose a tool or seed</span><kbd>R</kbd><span>Read the plant card aloud</span><kbd>C</kbd><span>Shoo the cow (Level 2)</span><kbd>?</kbd><span>Open this guide</span><kbd>Esc</kbd><span>Close a card or stop reading</span></div></section>
   <section class="howto" id="howto-share"><h3>Saving and sharing</h3><p>Your garden saves automatically in this browser. Use the share button at the top to make a picture of your garden. Settings has voice options and a 2D view.</p></section>
@@ -1745,7 +1755,7 @@ function renderLearn(){
       <p><b>Lime</b> (calcium carbonate) raises the pH. <b>Elemental sulphur</b> lowers it. Compost helps keep the pH steady. In a real garden these changes take weeks, so test first and add a little at a time. In the game they work faster.</p>
       <p><b>Rain</b> slowly makes soil more acidic over time, so check your soil every few days.</p></section>
     <section class="guide"><h3>Watering</h3><p>Water deeply and evenly. Soggy soil has no air for the roots and can rot them. Very dry soil stops growth. Hot, sunny days dry the soil faster, rainy days water it for you.</p></section>
-    <section class="guide"><h3>Weeds</h3><p>Weeds compete with your crops for water, light and nutrients. Pull them while they are small. Rain wakes them up.</p></section>
+    <section class="guide"><h3>Weeds</h3><p>Weeds compete with your crops for water, light and nutrients. Pull them while they are small. Rain wakes them up. In the game a weed grows about ${WEED_CM_PER_DAY} cm a night, and one that passes ${WEED_BIG_CM} cm costs ${Math.abs(POINTS.weed)} points.</p></section>
     <section class="guide"><h3>Compost</h3><p>Compost feeds plants slowly, helps soil hold water and keeps the pH steady. A little goes a long way.</p></section>
     <section class="guide"><h3>Weather</h3><p>Tomatoes and chillies love sun and warmth. Coriander and spinach prefer cooler, cloudier days and run to seed in heat. Mix crops in one bed and you will need to balance them.</p></section>
     <h2 class="guidetitle">Crop guides</h2>

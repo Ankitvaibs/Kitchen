@@ -299,12 +299,12 @@
     if (key === 'spinach') return buildRosette('spinach', g, wilt, r, { n0: 3, n1: 14, s0: 0.12, s1: 0.4, aspect: 0.85, a0: 0.15, a1: 0.65 });
     return buildCarrot(g, wilt, r);
   }
-  function buildWeeds(seed) {
+  function buildWeeds(seed, age) {
     var grp = new T.Group(), r = rng(seed), mat = leafMat('blade', false);
     [[0.3, 0.3], [-0.32, 0.26]].forEach(function (c) {
       for (var i = 0; i < 12; i++) {
         var h = 0.16 + r() * 0.16;
-        addLeaf(grp, mat, 0.06 + r() * 0.03, h, c[0] + (r() - 0.5) * 0.14, 0, c[1] + (r() - 0.5) * 0.14, r() * 6.283, 1.0 + r() * 0.5);
+        addLeaf(grp, mat, 0.06 + r() * 0.03, h * (1 + (age || 0) * 0.55), c[0] + (r() - 0.5) * 0.14, 0, c[1] + (r() - 0.5) * 0.14, r() * 6.283, 1.0 + r() * 0.5);
       }
     });
     return grp;
@@ -694,7 +694,7 @@
     S.plots.forEach(function (p, i) {
       var pl = W.plots[i], P = p.plant && (typeof PLANTS === 'function' ? PLANTS(p) : PLANTS[p.plant]);
       var g = P ? clamp(p.growth / P.days, 0.02, 1) : 0, wilt = !!P && (p.health < 55 || p.water < 25);
-      var sig = (P ? p.plant + '|' + Math.round(g * 14) + '|' + (wilt ? 1 : 0) : 'none') + '|' + (p.weeds ? 1 : 0);
+      var sig = (P ? p.plant + '|' + Math.round(g * 14) + '|' + (wilt ? 1 : 0) : 'none') + '|' + (p.weeds ? 1 + Math.min(9, p.weedAge || 0) : 0);
       if (sig !== pl.sig) {
         var prevKey = pl.sig.split('|')[0], newKey = P ? p.plant : 'none';
         if (pl.plantGroup) { pl.holder.remove(pl.plantGroup); disposeGroup(pl.plantGroup); pl.plantGroup = null; }
@@ -705,7 +705,7 @@
           built.group.userData.plot = i; pl.plantGroup = built.group; pl.height = built.height; pl.holder.add(built.group);
           if (prevKey !== newKey) { pl.born = performance.now(); pl.fresh = true; }
         }
-        if (p.weeds) { pl.weedGroup = buildWeeds(500 + i); pl.weedGroup.userData.plot = i; pl.holder.add(pl.weedGroup); }
+        if (p.weeds) { pl.weedGroup = buildWeeds(500 + i, p.weedAge || 0); pl.weedGroup.userData.plot = i; pl.holder.add(pl.weedGroup); }
         pl.sig = sig;
       }
       /* wetter soil looks darker */
