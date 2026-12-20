@@ -329,25 +329,50 @@
     }
     return stops[stops.length - 1][1];
   }
+  var smooth = function (x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  var NIGHT_TOP = new T.Color('#071026'), NIGHT_HOR = new T.Color('#1b2a4a'), WARM_HOR = new T.Color('#ff9a62');
+  /* f = fraction of the 90-second day. The day starts at 07:00 and runs 24 hours. */
+  function dayState(f) {
+    var h = (7 + 24 * f) % 24, u = (h - 6) / 14, out = { hour: h };
+    if (u >= 0 && u <= 1) {
+      out.dayAmt = smooth(u / 0.14) * smooth((1 - u) / 0.14);
+      out.elev = 6 + 64 * Math.sin(Math.PI * u); out.az = lerp(-1.25, 2.25, u);
+    } else {
+      var m = clamp(((h - 20 + 24) % 24) / 10, 0, 1);
+      out.dayAmt = 0; out.elev = 8 + 52 * Math.sin(Math.PI * m); out.az = lerp(-1.25, 2.25, m);
+    }
+    return out;
+  }
+  function dirFrom(elevDeg, az) {
+    var e = elevDeg * Math.PI / 180; return new T.Vector3(Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az));
+  }
   function applyLighting(v) {
     var sunAmt = clamp(1 - (v - 30) / 40, 0, 1), rain = clamp((v - 52) / 48, 0, 1), hot = clamp((12 - v) / 12, 0, 1);
-    var top = sampleStops(SKY_TOP, v), hor = sampleStops(SKY_HOR, v);
+    var ds = dayState(W.fCur), dayAmt = ds.dayAmt, night = 1 - dayAmt, moonMode = dayAmt < 0.35;
+    var lowSun = clamp(1 - ds.elev / 32, 0, 1) * dayAmt;
+    var top = sampleStops(SKY_TOP, v).lerp(new T.Color('#c9748a'), lowSun * 0.35).lerp(NIGHT_TOP, night);
+    var hor = sampleStops(SKY_HOR, v).lerp(WARM_HOR, lowSun * 0.85).lerp(NIGHT_HOR, night);
     W.skyMat.uniforms.top.value.copy(top); W.skyMat.uniforms.hor.value.copy(hor);
     W.scene.fog.color.copy(hor); W.scene.fog.near = lerp(14, 8, rain); W.scene.fog.far = lerp(44, 26, rain);
-    W.sun.color.copy(sampleStops(SUN_COL, v));
-    W.sun.intensity = 0.45 + 2.0 * sunAmt;
-    W.hemi.color.copy(top); W.hemi.groundColor.set(0x5a4a38); W.hemi.intensity = 0.7 + 0.35 * rain;
-    var elev = sampleNum(SUN_ELEV, v) * Math.PI / 180, az = 0.7;
-    W.sun.position.set(Math.cos(elev) * Math.sin(az) * 22, Math.sin(elev) * 22, Math.cos(elev) * Math.cos(az) * 22);
-    W.sunSprite.position.copy(W.sun.position).normalize().multiplyScalar(70);
-    W.sunSprite.material.opacity = clamp(sunAmt * 1.1, 0, 1); W.sunSprite.scale.setScalar(lerp(18, 30, hot));
-    W.sunSprite.material.color.set(hot > 0.4 ? 0xffb35a : 0xfff1c4);
+    /* sun by day, moon by night: the one directional light is whichever is up */
+    var dayI = (0.45 + 2.0 * sunAmt) * dayAmt, moonI = 0.9 * (1 - 0.5 * rain) * night;
+    var sunElev = clamp(ds.elev + (sampleNum(SUN_ELEV, v) - 52) * 0.35 * dayAmt, 8, 80);
+    var sunDir = dirFrom(sunElev, ds.az), moonDir = dirFrom(ds.elev, ds.az + Math.PI);
+    if (moonMode) { W.sun.color.set(0xa9bcff); W.sun.intensity = moonI + dayI; W.sun.position.copy(moonDir).multiplyScalar(22); }
+    else { W.sun.color.copy(sampleStops(SUN_COL, v)).lerp(new T.Color(0xff9a55), lowSun * 0.7); W.sun.intensity = dayI; W.sun.position.copy(sunDir).multiplyScalar(22); }
+    W.hemi.color.copy(top); W.hemi.groundColor.set(0x5a4a38).lerp(new T.Color(0x14141e), night);
+    W.hemi.intensity = lerp(0.34, 0.7 + 0.35 * rain, dayAmt);
+    W.sunSprite.position.copy(sunDir).multiplyScalar(70);
+    W.sunSprite.material.opacity = clamp(sunAmt * 1.1, 0, 1) * dayAmt; W.sunSprite.scale.setScalar(lerp(18, 30, hot));
+    W.sunSprite.material.color.set(hot > 0.4 ? 0xffb35a : 0xfff1c4).lerp(new T.Color(0xff8a4a), lowSun * 0.6);
+    W.moonSprite.position.copy(moonDir).multiplyScalar(70); W.moonSprite.material.opacity = clamp(night * (1 - 0.8 * rain), 0, 1);
+    W.stars.material.opacity = clamp(night * 1.3 - rain - 0.15, 0, 0.95);
     W.rainAmt = rain; W.wind = 0.5 + rain * 1.4 + hot * 0.3;
-    W.renderer.toneMappingExposure = lerp(0.95, 0.85, rain);
-    var dark = 1 - v * 0.0034;
+    W.renderer.toneMappingExposure = lerp(0.95, 0.85, rain) * (1 + 0.3 * night);
+    var dark = (1 - v * 0.0034) * (0.3 + 0.7 * dayAmt);
     W.clouds.forEach(function (c) {
       c.material.opacity = clamp((v - c.userData.start) / 35, 0, 1) * 0.92;
-      c.material.color.setRGB(dark, dark, dark * 1.02);
+      c.material.color.setRGB(dark, dark, dark * 1.04);
     });
     var n = Math.floor(rain * W.rainN);
     W.rain.geometry.setDrawRange(0, n * 2);
@@ -361,7 +386,7 @@
     } catch (e) { return false; }
     if (!renderer || !renderer.getContext()) return false;
     var scene = new T.Scene();
-    W = { renderer: renderer, scene: scene, cb: cb || {}, container: container, plots: [], selected: -1, vCur: 40, vTarget: 40, fx: [], t0: performance.now() };
+    W = { renderer: renderer, scene: scene, cb: cb || {}, container: container, plots: [], selected: -1, vCur: 40, vTarget: 40, fCur: 0, fTarget: 0, fx: [], t0: performance.now() };
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -384,6 +409,16 @@
     var dome = new T.Mesh(new T.SphereGeometry(100, 32, 16), W.skyMat); scene.add(dome);
     W.sunSprite = new T.Sprite(new T.SpriteMaterial({ map: glowTexture('rgba(255,250,220,1)', 'rgba(255,220,120,0)'), transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending }));
     scene.add(W.sunSprite);
+    W.moonSprite = new T.Sprite(new T.SpriteMaterial({ map: glowTexture('rgba(240,246,255,1)', 'rgba(170,195,255,0)'), transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending }));
+    W.moonSprite.scale.setScalar(9); scene.add(W.moonSprite);
+    var sr = rng(77), sp = new Float32Array(600 * 3);
+    for (var si = 0; si < 600; si++) {
+      var sa = sr() * 6.283, sy = 0.06 + sr() * 0.94, sq = Math.sqrt(1 - sy * sy);
+      sp.set([Math.cos(sa) * sq * 92, sy * 92, Math.sin(sa) * sq * 92], si * 3);
+    }
+    var sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3));
+    W.stars = new T.Points(sg, new T.PointsMaterial({ color: 0xffffff, size: 1.8, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+    scene.add(W.stars);
     var cloudMap = cloudTexture(); W.clouds = [];
     for (var i = 0; i < 8; i++) {
       var c = new T.Sprite(new T.SpriteMaterial({ map: cloudMap, transparent: true, depthWrite: false, fog: false }));
@@ -622,6 +657,7 @@
     W.ring.visible = i >= 0;
   }
   function setSky(v) { if (W) W.vTarget = v; }
+  function setTime(f) { if (W) W.fTarget = clamp(f, 0, 0.9999); }
 
   function burst(i, kind) {
     var pl = W.plots[i], n = kind === 'water' ? 22 : 16, used = 0;
@@ -650,7 +686,14 @@
     if (!W || document.hidden) return;
     var dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now; var t = now / 1000;
     /* smooth sky + camera */
-    if (Math.abs(W.vCur - W.vTarget) > 0.02) { W.vCur += (W.vTarget - W.vCur) * Math.min(1, dt * 6); applyLighting(W.vCur); }
+    var changed = false;
+    if (Math.abs(W.vCur - W.vTarget) > 0.02) { W.vCur += (W.vTarget - W.vCur) * Math.min(1, dt * 6); changed = true; }
+    if (W.fCur !== W.fTarget) {
+      var df = W.fTarget - W.fCur;
+      W.fCur = (Math.abs(df) > 0.5 || Math.abs(df) < 0.0004) ? W.fTarget : W.fCur + df * Math.min(1, dt * 10);
+      changed = true;
+    }
+    if (changed || W.needsLight) { applyLighting(W.vCur); W.needsLight = false; }
     var c = W.cam, k = Math.min(1, dt * 8);
     c.az += (c.tAz - c.az) * k; c.pol += (c.tPol - c.pol) * k; c.dist += (c.tDist - c.dist) * k;
     var d = c.dist * (W.fitDist || 1);
@@ -693,7 +736,7 @@
   }
 
   window.Garden3D = {
-    init: init, sync: sync, setSelected: setSelected, setSky: setSky,
+    init: init, sync: sync, setSelected: setSelected, setSky: setSky, setTime: setTime,
     fx: function (kind, i) { if (W) burst(i, kind); },
     pickedAt: function () { return -1; },
     _debug: function () { return W; }

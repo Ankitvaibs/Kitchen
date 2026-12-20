@@ -96,6 +96,14 @@
   input[type=range].slider::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--leaf-dark);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:grab}
   input[type=range].slider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--leaf-dark);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:grab}
   input[type=range].slider:focus-visible{outline:3px solid var(--leaf);outline-offset:4px}
+  .timerow{margin-top:14px;padding-top:12px;border-top:1px dashed #e6dfcb}
+  .timehead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:14px}
+  .timehead b{font-family:Georgia,serif;font-weight:600;font-size:15px}
+  .timehead .left{color:var(--muted);font-size:13px;flex:1;text-align:right}
+  .mini{background:#f3efe0;border:1px solid #e6dfcb;border-radius:999px;padding:5px 14px;font-size:13px}
+  .mini:hover{background:#e9e4d0}
+  input[type=range].timeslider{background:linear-gradient(90deg,#ffd88a 0,#bfe0f5 12%,#6fb3e8 25%,#8cbfe6 42%,#f4a766 50%,#34476e 58%,#0f1a33 70%,#0f1a33 92%,#ffd8a0 100%)}
+  .bed{filter:brightness(var(--dim,1));transition:filter .4s}
   .skyfx{font-size:13.5px;color:var(--muted);margin:9px 0 0;text-align:center;line-height:1.4}
   .skyfx b{color:var(--ink);font-weight:600}
   .bed{position:relative}
@@ -192,12 +200,21 @@
             <span class="end r">Heavy rain</span>
           </div>
           <p class="skyfx" id="skyFx"></p>
+          <div class="timerow">
+            <div class="timehead"><b id="clockLabel"></b><span class="left" id="timeLeft"></span><button class="mini" id="btnPause" type="button">Pause</button></div>
+            <div class="skyrow">
+              <span class="end">Morning</span>
+              <input class="slider timeslider" id="timeSlider" type="range" min="0" max="900" step="1" aria-label="Time of day. One day lasts 90 seconds. Drag to move through the day.">
+              <span class="end r">Night</span>
+            </div>
+            <p class="skyfx">A day lasts 90 seconds. When it ends, the sky you chose decides how your plants fare.</p>
+          </div>
         </div>
       </section>
       <div class="bed"><div class="grid" id="grid" role="grid" aria-label="Your garden bed"></div><div class="fx sun" id="fxSun"></div><div class="fx rain" id="fxRain"></div></div>
       <div class="bedfoot">
         <div class="hint" id="hint"></div>
-        <button class="btn-night" id="btnNight">Rest for the night</button>
+        <button class="btn-night" id="btnNight">Skip to morning</button>
       </div>
     </main>
 
@@ -255,6 +272,7 @@ const SEASONS = ['Spring','Summer','Autumn','Winter'];
 const DAYS_PER_SEASON = 24;
 const COLS = 4, ROWS = 3;
 const SAVE_KEY = 'kitchen-garden-v2';
+const DAY_SECONDS = 90;   /* one in-game day = 90 real seconds */
 
 /* ---------- state ---------- */
 let S = load() || fresh();
@@ -271,13 +289,14 @@ function fresh(){
   plots[2] = {...blankPlot(), plant:'spinach',   growth:5, water:60};
   plots[5] = {...blankPlot(), plant:'chilli',    growth:2, water:40, weeds:true};
   plots[6] = {...blankPlot(), plant:'carrot',    growth:1, water:22};
-  return {day:1, sky:40, plots, basket:{}, log:[{t:'Welcome. Water what looks thirsty, choose tonight\'s sky, then rest.', day:true}]};
+  return {day:1, t:0, sky:40, plots, basket:{}, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', day:true}]};
 }
 function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
 function load(){
   try{
     const r = localStorage.getItem(SAVE_KEY); if(!r) return null;
     const s = JSON.parse(r);
+    if(s && typeof s.t !== 'number') s.t = 0;
     return (s && Array.isArray(s.plots) && typeof s.sky === 'number') ? s : null;
   }catch(e){ return null; }
 }
@@ -415,9 +434,25 @@ function renderTools(){
   $('toolCaption').textContent = t ? t.help : `Planting ${PLANTS[tool.slice(5)].name.toLowerCase()}. ${PLANTS[tool.slice(5)].tip} Tap an empty plot.`;
 }
 
+const pad2 = x => String(x).padStart(2,'0');
+function hourNow(){ return (7 + 24 * (S.t/DAY_SECONDS)) % 24; }
+function clockText(){ const h = hourNow(), hh = Math.floor(h); return pad2(hh)+':'+pad2(Math.floor((h-hh)*60)); }
+function phaseName(h){ return h>=6&&h<11 ? 'Morning' : h>=11&&h<14 ? 'Midday' : h>=14&&h<18 ? 'Afternoon' : h>=18&&h<21 ? 'Evening' : 'Night'; }
+function dayAmt(h){ const u=(h-6)/14; if(u<0||u>1) return 0; const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}; return sm(u/0.14)*sm((1-u)/0.14); }
+let paused = false, resting = false, dragging = false;
+function renderTime(){
+  const h = hourNow();
+  const c = $('chipClock'); if(c) c.textContent = clockText();
+  $('clockLabel').textContent = `${phaseName(h)} · ${clockText()}`;
+  $('timeLeft').textContent = paused ? 'Paused' : `${Math.max(0,Math.ceil(DAY_SECONDS - S.t))} s left today`;
+  $('btnPause').textContent = paused ? 'Resume' : 'Pause';
+  if(!dragging) $('timeSlider').value = Math.round(S.t*10);
+  document.documentElement.style.setProperty('--dim', (1 - 0.5*(1-dayAmt(h))).toFixed(2));
+  if(mode3d) Garden3D.setTime(S.t/DAY_SECONDS);
+}
 function season(){ return SEASONS[Math.floor(((S.day-1)/DAYS_PER_SEASON)%4)]; }
 function renderHeader(){
-  $('chipDay').innerHTML = `<b>Day ${S.day}</b> · ${season()}`;
+  $('chipDay').innerHTML = `<b>Day ${S.day}</b> · ${season()} · <span id="chipClock">${clockText()}</span>`;
   $('chipWeather').innerHTML = `Tonight's sky: <b>${skyName(S.sky)}</b>`;
 }
 
@@ -477,7 +512,7 @@ function renderHint(){
   if(weedy)   parts.push(`${weedy} plot${weedy>1?'s have':' has'} weeds.`);
   $('hint').textContent = parts.length ? parts.join(' ') : 'Everything looks well cared for. Rest whenever you are ready.';
 }
-function renderAll(){ renderHeader(); renderSky(); renderAllTiles(); renderInfo(); renderTools(); renderBasket(); renderJournal(); renderHint(); render3D(); }
+function renderAll(){ renderHeader(); renderTime(); renderSky(); renderAllTiles(); renderInfo(); renderTools(); renderBasket(); renderJournal(); renderHint(); render3D(); }
 
 /* ---------- actions ---------- */
 let toastTimer;
@@ -553,7 +588,7 @@ function endDay(){
     p.fed = false;
     if(Math.random() < 0.10 + rainAmt*0.25) p.weeds = true;  // rain wakes the weeds
   });
-  S.day += 1;
+  S.day += 1; S.t = 0;
   const ready = S.plots.filter(p=>p.plant && p.growth>=PLANTS[p.plant].days).length;
   addLog(`Day ${S.day}: ${season()}. Overnight: ${skyName(v).toLowerCase()}.`, true);
   if(rainWater>0) addLog('The beds drank in the rain.');
@@ -564,14 +599,36 @@ function endDay(){
   save();
 }
 function rest(){
-  const n = $('night'); $('nightText').textContent = 'Resting…';
+  if(resting) return; resting = true;
+  const n = $('night'); $('nightText').textContent = 'Night falls…';
   n.classList.add('on');
   setTimeout(()=>{
     endDay(); renderAll();
     $('nightText').textContent = `Good morning. Day ${S.day}.`;
-    setTimeout(()=> n.classList.remove('on'), 900);
-  }, 800);
+    setTimeout(()=>{ n.classList.remove('on'); resting = false; }, 800);
+  }, 700);
 }
+
+/* the clock: 90 real seconds per day, paused while the tab is hidden */
+let lastTick = performance.now(), saveCounter = 0;
+function advance(dt){
+  if(paused || resting || dragging) return;
+  S.t = Math.min(DAY_SECONDS, S.t + dt);
+  if(S.t >= DAY_SECONDS){ rest(); return; }
+  renderTime();
+  if(++saveCounter % 50 === 0) save();
+}
+setInterval(()=>{
+  const now = performance.now(), dt = (now - lastTick)/1000; lastTick = now;
+  if(document.hidden) return;
+  advance(Math.min(dt, 1));
+}, 100);
+$('btnPause').addEventListener('click', ()=>{ paused = !paused; renderTime(); });
+$('timeSlider').addEventListener('input', e=>{ dragging = true; S.t = (+e.target.value)/10; renderTime(); });
+$('timeSlider').addEventListener('change', e=>{
+  dragging = false;
+  if((+e.target.value) >= 899){ rest(); } else { save(); renderTime(); }
+});
 
 $('btnNight').addEventListener('click', rest);
 $('btnReset').addEventListener('click', ()=>{
@@ -609,7 +666,7 @@ $('stage').addEventListener('keydown', e=>{
 });
 
 buildGrid(); renderAll(); save();
-window.__garden = {get state(){return S;}, rest, useTool};
+window.__garden = {get state(){return S;}, rest, useTool, advance, get resting(){return resting;}, get paused(){return paused;}};
 })();
 </script>
 </body>
