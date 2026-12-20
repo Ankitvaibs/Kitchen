@@ -146,6 +146,8 @@
   .night{position:fixed;inset:0;background:#1d2b3a;color:#e9eef4;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .6s;z-index:50;text-align:center;font-family:Georgia,serif;font-size:22px}
   .night.on{opacity:.96}
 
+  .shareimg{width:100%;max-height:52dvh;object-fit:contain;border-radius:14px;background:#e9efe2;display:block;margin:0 auto 12px}
+  @media (max-width:420px){ #btnPause{display:none} }
   @media (max-width:520px){
     .pill{padding:0 11px}
     .pill .skyname{display:none}
@@ -192,6 +194,9 @@
     <button class="ibtn" id="btnBasket" type="button" aria-label="Open the basket">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14h24l-3 13H7z" fill="#d1a56a"/><path d="M8 14 q8 -13 16 0" stroke="#b88a5a" stroke-width="2.5" fill="none"/><path d="M10 18v7M16 18v7M22 18v7" stroke="#b88a5a" stroke-width="1.6"/></svg>
       <span class="count" id="basketCount"></span>
+    </button>
+    <button class="ibtn" id="btnShare" type="button" aria-label="Share a picture of your garden">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4" stroke="#3b3a33" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v7h14v-7" stroke="#3b3a33" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <button class="ibtn" id="btnMenu" type="button" aria-label="Open the journal and settings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#3b3a33" stroke-width="2.4" stroke-linecap="round"/></svg>
@@ -257,6 +262,8 @@
   </div>
 </div>
 
+<div class="sheet" id="modal" role="dialog" aria-modal="true"><div class="sheetcard"><div class="sheetbody" id="modalBody"></div></div></div>
+
 <script src="vendor/three.min.js"></script>
 <script src="garden3d.js"></script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -291,6 +298,11 @@ const DAYS_PER_SEASON = 24;
 const COLS = 4, ROWS = 3;
 const SAVE_KEY = 'kitchen-garden-v2';
 const DAY_SECONDS = 90;   /* one in-game day = 90 real seconds */
+const LOG_MAX = 90;
+const AWAY_SECONDS_PER_DAY = 3*3600;   /* while you are away, one day passes per 3 real hours... */
+const AWAY_MAX_DAYS = 3;               /* ...and never more than 3 days, so nothing is ruined */
+const AWAY_SKY = 45;                   /* soft clouds: calm weather while nobody is watching */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- state ---------- */
 let S = load() || fresh();
@@ -306,16 +318,33 @@ function fresh(){
   plots[2] = {...blankPlot(), plant:'spinach',   growth:5, water:60};
   plots[5] = {...blankPlot(), plant:'chilli',    growth:2, water:40, weeds:true};
   plots[6] = {...blankPlot(), plant:'carrot',    growth:1, water:22};
-  return {day:1, t:0, sky:40, plots, basket:{}, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', day:true}]};
+  return {day:1, t:0, sky:40, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
 }
-function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function save(){
+  try{ S.lastSeen = Date.now(); if(typeof paused !== 'undefined') S.paused = paused; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+}
+/* a saved game is never trusted: anything odd is repaired or replaced, so a bad save can not break the page */
+function sanitize(s){
+  if(!s || typeof s !== 'object') return null;
+  const num = (v,d,lo,hi) => (typeof v === 'number' && isFinite(v)) ? clamp(v,lo,hi) : d;
+  const raw = Array.isArray(s.plots) ? s.plots : [];
+  const plots = Array.from({length:COLS*ROWS}, (_,i)=>{
+    const r = raw[i];
+    if(!r || typeof r !== 'object') return blankPlot();
+    const water = num(r.water,50,0,100), weeds = !!r.weeds;
+    if(!r.plant || !PLANTS[r.plant]) return {...blankPlot(), water, weeds};
+    return {plant:r.plant, growth:num(r.growth,0,0,PLANTS[r.plant].days), water, health:num(r.health,100,1,100), weeds, fed:!!r.fed};
+  });
+  const basket = {};
+  if(s.basket && typeof s.basket === 'object') Object.values(PLANTS).forEach(P=>{ const n = s.basket[P.unit]; if(typeof n === 'number' && isFinite(n) && n>0) basket[P.unit] = Math.floor(Math.min(n,99999)); });
+  const day = Math.floor(num(s.day,1,1,1e6));
+  const log = Array.isArray(s.log) ? s.log.filter(e=>e && typeof e.t==='string' && typeof e.d==='number' && isFinite(e.d)).slice(0,LOG_MAX).map(e=>({t:e.t.slice(0,200), d:Math.floor(e.d), day:false})) : [];
+  return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:num(s.sky,40,0,100), plots, basket, paused:!!s.paused,
+          lastSeen:(typeof s.lastSeen === 'number' && isFinite(s.lastSeen)) ? s.lastSeen : null,
+          log: log.length ? log : [{t:'Welcome back to your garden.', d:day, day:false}]};
+}
 function load(){
-  try{
-    const r = localStorage.getItem(SAVE_KEY); if(!r) return null;
-    const s = JSON.parse(r);
-    if(s && typeof s.t !== 'number') s.t = 0;
-    return (s && Array.isArray(s.plots) && typeof s.sky === 'number') ? s : null;
-  }catch(e){ return null; }
+  try{ const r = localStorage.getItem(SAVE_KEY); return r ? sanitize(JSON.parse(r)) : null; }catch(e){ return null; }
 }
 
 /* ---------- drawing (2D view and icons) ---------- */
@@ -467,27 +496,28 @@ function renderTools(){
 function chooseTool(id){ tool = id; renderTools(); renderAllTiles(); }
 
 const pad2 = x => String(x).padStart(2,'0');
-function hourNow(){ return (7 + 24 * (S.t/DAY_SECONDS)) % 24; }
+const shownT = () => previewT !== null ? previewT : S.t;
+function hourNow(){ return (7 + 24 * (shownT()/DAY_SECONDS)) % 24; }
 function clockText(){ const h = hourNow(), hh = Math.floor(h); return pad2(hh)+':'+pad2(Math.floor((h-hh)*60)); }
 function phaseName(h){ return h>=6&&h<11 ? 'Morning' : h>=11&&h<14 ? 'Midday' : h>=14&&h<18 ? 'Afternoon' : h>=18&&h<21 ? 'Evening' : 'Night'; }
 function dayAmt(h){ const u=(h-6)/14; if(u<0||u>1) return 0; const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}; return sm(u/0.14)*sm((1-u)/0.14); }
-let paused = false, resting = false, dragging = false;
+let paused = !!S.paused, resting = false, dragging = false, previewT = null, restId = 0;
 const ICON_PAUSE = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="#3b3a33"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="#3b3a33"/></svg>`;
 const ICON_PLAY  = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="#3b3a33"/></svg>`;
 function renderTime(){
   const h = hourNow();
   $('chipDay').textContent = `Day ${S.day} · ${clockText()}`;
-  $('btnDay').style.setProperty('--p', (S.t/DAY_SECONDS*100).toFixed(1)+'%');
+  $('btnDay').style.setProperty('--p', (shownT()/DAY_SECONDS*100).toFixed(1)+'%');
   $('clockLabel').textContent = `Day ${S.day} · ${season()} · ${phaseName(h)} ${clockText()}`;
-  $('timeLeft').textContent = paused ? 'Paused' : `${Math.max(0,Math.ceil(DAY_SECONDS - S.t))} s left today`;
+  $('timeLeft').textContent = paused ? 'Paused' : `${Math.max(0,Math.ceil(DAY_SECONDS - shownT()))} s left today`;
   $('btnPause').innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
   $('btnPause').setAttribute('aria-label', paused ? 'Resume the clock' : 'Pause the clock');
   $('btnPause2').textContent = paused ? 'Resume' : 'Pause';
-  if(!dragging) $('timeSlider').value = Math.round(S.t*10);
+  if(!dragging) $('timeSlider').value = Math.round(shownT()*10);
   const dim = 1 - 0.5*(1-dayAmt(h));
   document.documentElement.style.setProperty('--dim', dim.toFixed(2));
   document.documentElement.style.setProperty('--night', (0.5*(1-dayAmt(h))).toFixed(2));
-  if(mode3d) Garden3D.setTime(S.t/DAY_SECONDS);
+  if(mode3d) Garden3D.setTime(shownT()/DAY_SECONDS);
 }
 function season(){ return SEASONS[Math.floor(((S.day-1)/DAYS_PER_SEASON)%4)]; }
 
@@ -513,7 +543,10 @@ function renderBasket(){
   $('basketCount').textContent = total ? String(total) : '';
 }
 function renderJournal(){
-  $('journal').innerHTML = S.log.slice(0,40).map(e=>`<li class="${e.day?'day':''}">${e.t}</li>`).join('');
+  const groups = [];
+  S.log.forEach(e=>{ let g = groups.find(x=>x.d===e.d); if(!g){ g = {d:e.d, lines:[]}; groups.push(g); } g.lines.push(e); });
+  groups.sort((a,b)=>b.d-a.d);
+  $('journal').innerHTML = groups.slice(0,14).map(g=>`<li class="day">Day ${g.d}</li>` + g.lines.slice().reverse().map(e=>`<li>${esc(e.t)}</li>`).join('')).join('');
 }
 
 /* a short tip that appears over the hotbar when something changes */
@@ -524,19 +557,22 @@ function showHint(text, ms=7000){
 }
 function renderHint(){
   const planted = S.plots.filter(p=>p.plant);
-  const thirsty = planted.filter(p=>p.water<35).length;
-  const ready = planted.filter(p=>p.growth>=PLANTS[p.plant].days).length;
-  const weedy = S.plots.filter(p=>p.weeds).length;
-  const parts = [];
-  const names = (f) => [...new Set(planted.filter(p=>f(skyDist(p.plant,S.sky))).map(p=>PLANTS[p.plant].name.toLowerCase()))];
+  const rainW = skyRain(S.sky), mult = skyThirst(S.sky);
+  const projected = p => clamp(p.water + rainW - PLANTS[p.plant].thirst*mult, 0, 100);   // water left after tonight
+  const nm = a => [...new Set(a.map(p=>PLANTS[p.plant].name.toLowerCase()))];
   const list = a => a.length<3 ? a.join(' and ') : a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-  const happy = names(d=>d===0), sad = names(d=>d>25);
+  const thirstyNow = planted.filter(p=>p.water<35);
+  const stillDry = planted.filter(p=>projected(p)<35);
+  const ready = planted.filter(p=>p.growth>=PLANTS[p.plant].days);
+  const weedy = S.plots.filter(p=>p.weeds).length;
+  const happy = nm(planted.filter(p=>skyDist(p.plant,S.sky)===0)), sad = nm(planted.filter(p=>skyDist(p.plant,S.sky)>25));
+  const parts = [];
   if(happy.length) parts.push(`Tonight's sky suits the ${list(happy)}.`);
   if(sad.length)   parts.push(`The ${list(sad)} would prefer a different sky.`);
-  if(S.sky>60 && thirsty) parts.push('Rain will water them, so you can skip the can.');
-  else if(thirsty) parts.push(`${thirsty} plant${thirsty>1?'s':''} would like a drink.`);
-  if(ready)   parts.push(`${ready} ${ready>1?'are':'is'} ready to harvest.`);
-  if(weedy)   parts.push(`${weedy} plot${weedy>1?'s have':' has'} weeds.`);
+  if(stillDry.length) parts.push(`The ${list(nm(stillDry))} would like a drink.`);
+  else if(thirstyNow.length) parts.push('Tonight\'s rain will water the thirsty plants, so you can skip the can.');
+  if(ready.length) parts.push(`Ready to harvest: ${list(nm(ready))}.`);
+  if(weedy) parts.push(`${weedy} plot${weedy>1?'s have':' has'} weeds.`);
   const text = parts.length ? parts.join(' ') : 'Everything looks well cared for.';
   if(text !== lastHint){ lastHint = text; showHint(text); }
 }
@@ -548,7 +584,7 @@ function toast(msg){
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
 }
-function addLog(t, day){ S.log.unshift({t, day:!!day}); }
+function addLog(t, d){ S.log.unshift({t, d:d||S.day, day:false}); if(S.log.length > LOG_MAX) S.log.length = LOG_MAX; }
 
 function useTool(i){
   selected = i; showInfo();
@@ -584,9 +620,10 @@ function useTool(i){
   save(); renderTile(i); renderInfo(); renderBasket(); renderJournal(); renderHint(); markSel(); render3D();
 }
 
-function endDay(){
-  const v = S.sky, rainWater = skyRain(v), thirstMult = skyThirst(v), rainAmt = clamp((v-50)/50,0,1);
-  const notes = [];
+function endDay(opts={}){
+  const away = !!opts.away, v = (typeof opts.sky === 'number') ? opts.sky : S.sky;
+  const rainWater = skyRain(v), thirstMult = skyThirst(v), rainAmt = clamp((v-50)/50,0,1);
+  const notes = []; let heatHurt = 0, stormHurt = 0;
   S.plots.forEach((p,i)=>{
     if(!p.plant){ if(!p.weeds && Math.random()<0.06) p.weeds = true; return; }
     const P = PLANTS[p.plant];
@@ -595,8 +632,8 @@ function endDay(){
     if(p.water < 20){ p.health -= 14; }
     else if(p.water < 35){ p.health -= 5; }
     if(p.water > 95){ p.health -= 4; }
-    if(v < 12 && p.water < 60){ p.health -= 5; }            // scorching heat
-    if(v > 90){ p.health -= 3; }                              // battering downpour
+    if(v < 12 && p.water < 60){ p.health -= 5; heatHurt++; }            // scorching heat
+    if(v > 90){ p.health -= 3; stormHurt++; }                            // battering downpour
     const dist = skyDist(p.plant, v);
     if(dist === 0){ p.health += 3; p.sky = 1; }               // happy sky
     else if(dist > 25){ p.health -= 4; p.sky = -1; }          // unhappy sky
@@ -605,6 +642,7 @@ function endDay(){
     if(p.water>=35 && p.water<=92 && !p.weeds){ p.health += 10; }
     if(p.fed){ p.health += 6; }
     p.health = Math.min(100, p.health);
+    if(away) p.health = Math.max(20, p.health);              // while you are away plants get thirsty, but never die
     if(p.health <= 0){
       notes.push(`The ${P.name.toLowerCase()} didn't make it. The soil is resting, so plant something new.`);
       S.plots[i] = {...blankPlot(), weeds:false}; return;
@@ -618,22 +656,61 @@ function endDay(){
   });
   S.day += 1; S.t = 0;
   const ready = S.plots.filter(p=>p.plant && p.growth>=PLANTS[p.plant].days).length;
-  addLog(`Day ${S.day}: ${season()}. Overnight: ${skyName(v).toLowerCase()}.`, true);
-  if(rainWater>0) addLog('The beds drank in the rain.');
-  if(v<12) addLog('The heat was fierce. Thirsty plants suffered.');
-  if(v>90) addLog('The downpour battered the leaves.');
-  notes.forEach(n=>addLog(n));
-  if(ready) addLog(`${ready} ${ready>1?'plants are':'plant is'} ready to harvest.`);
+  addLog(`${away ? 'While you were away' : 'Overnight'}: ${skyName(v).toLowerCase()}.`, S.day);
+  if(rainWater>0) addLog('The beds drank in the rain.', S.day);
+  if(heatHurt) addLog('The heat was fierce. Thirsty plants suffered.', S.day);
+  if(stormHurt) addLog('The downpour battered the leaves.', S.day);
+  notes.forEach(t=>addLog(t, S.day));
+  if(ready) addLog(`${ready} ${ready>1?'plants are':'plant is'} ready to harvest.`, S.day);
   save();
 }
+
+/* ---------- while you are away ---------- */
+function applyAway(seconds){
+  if(paused || resting || !(seconds > 0)) return null;
+  const days = Math.min(AWAY_MAX_DAYS, Math.floor(seconds / AWAY_SECONDS_PER_DAY));
+  if(days < 1) return null;
+  for(let k=0;k<days;k++) endDay({sky:AWAY_SKY, away:true});
+  const planted = S.plots.filter(p=>p.plant);
+  const nm = a => [...new Set(a.map(p=>PLANTS[p.plant].name.toLowerCase()))];
+  return {days, capped: seconds/AWAY_SECONDS_PER_DAY > AWAY_MAX_DAYS,
+          ready: nm(planted.filter(p=>p.growth>=PLANTS[p.plant].days)),
+          thirsty: nm(planted.filter(p=>p.water<35)),
+          weedy: S.plots.filter(p=>p.weeds).length};
+}
+function showWelcome(info){
+  const list = a => a.length<3 ? a.join(' and ') : a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  const lines = [];
+  if(info.ready.length) lines.push(`Ready to harvest: <b>${esc(list(info.ready))}</b>.`);
+  if(info.thirsty.length) lines.push(`Thirsty: <b>${esc(list(info.thirsty))}</b>.`);
+  if(info.weedy) lines.push(`${info.weedy} plot${info.weedy>1?'s have':' has'} weeds.`);
+  if(!lines.length) lines.push('Everything is growing nicely.');
+  openModal(`<h2 style="font-size:20px;color:var(--leaf-dark);margin-bottom:6px">Welcome back!</h2>
+    <p style="margin:0 0 8px;line-height:1.45">${info.days} day${info.days>1?'s':''} passed in your garden while you were away${info.capped?' (the most that can pass)':''}. The weather stayed calm, and your plants are safe.</p>
+    <ul style="margin:0 0 14px;padding-left:20px;line-height:1.5">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
+    <div class="btnrow"><button class="btn primary" id="btnWelcomeOk" type="button">Back to the garden</button></div>`);
+  $('btnWelcomeOk').addEventListener('click', closeModal);
+}
+
+/* ---------- pop-up card (welcome back, share) ---------- */
+function openModal(html){ closePops(); $('modalBody').innerHTML = html; $('modal').classList.add('open'); }
+function closeModal(){
+  $('modal').classList.remove('open');
+  if(shareUrl){ URL.revokeObjectURL(shareUrl); shareUrl = null; }
+}
+let shareUrl = null;
+$('modal').addEventListener('pointerdown', e=>{ if(e.target===$('modal')) closeModal(); });
+
 function rest(){
   if(resting) return; resting = true; closePops();
+  const id = ++restId;
   const n = $('night'); $('nightText').textContent = 'Night falls…';
   n.classList.add('on');
   setTimeout(()=>{
+    if(id !== restId) return;                       // the garden was replaced meanwhile
     endDay(); renderAll();
     $('nightText').textContent = `Good morning. Day ${S.day}.`;
-    setTimeout(()=>{ n.classList.remove('on'); resting = false; }, 800);
+    setTimeout(()=>{ if(id !== restId) return; n.classList.remove('on'); resting = false; }, 800);
   }, 700);
 }
 
@@ -670,17 +747,84 @@ document.addEventListener('pointerdown', e=>{
   if(!e.target.closest('.pop, #btnDay, #btnSky')) closePops();
 });
 
-$('btnPause').addEventListener('click', ()=>{ paused = !paused; renderTime(); });
-$('btnPause2').addEventListener('click', ()=>{ paused = !paused; renderTime(); });
+const togglePause = ()=>{ paused = !paused; renderTime(); save(); };
+$('btnPause').addEventListener('click', togglePause);
+$('btnPause2').addEventListener('click', togglePause);
 $('btnNight').addEventListener('click', rest);
-$('timeSlider').addEventListener('input', e=>{ dragging = true; S.t = (+e.target.value)/10; renderTime(); });
+/* dragging the clock lets you peek at any time of day; letting go only moves the day FORWARD */
+$('timeSlider').addEventListener('input', e=>{ dragging = true; previewT = (+e.target.value)/10; renderTime(); });
 $('timeSlider').addEventListener('change', e=>{
-  dragging = false;
-  if((+e.target.value) >= 899){ rest(); } else { save(); renderTime(); }
+  const v = (+e.target.value)/10; dragging = false; previewT = null;
+  if(v >= 89.9){ rest(); return; }
+  if(v > S.t) S.t = v;
+  save(); renderTime();
 });
 $('skySlider').addEventListener('input', e=>{
   S.sky = +e.target.value; renderSky(); renderInfo(); renderHint(); save();
 });
+
+
+/* ---------- share a picture of the garden ---------- */
+function roundRect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function drawFlatGarden(g,x,y,w,h){
+  g.fillStyle = '#5c9346'; g.fillRect(x,y,w,h);
+  const pad = 40, bw = w-pad*2, bh = h-pad*2, cw = bw/COLS, ch = bh/ROWS;
+  g.fillStyle = '#b88a5a'; roundRect(g,x+pad-14,y+pad-14,bw+28,bh+28,20); g.fill();
+  S.plots.forEach((p,i)=>{
+    const cx = x+pad+(i%COLS)*cw, cy = y+pad+Math.floor(i/COLS)*ch;
+    g.fillStyle = '#6b4a33'; roundRect(g,cx+5,cy+5,cw-10,ch-10,12); g.fill();
+    const P = p.plant && PLANTS[p.plant]; if(!P) return;
+    const gr = clamp(p.growth/P.days,0.1,1), r = (Math.min(cw,ch)/2-14)*(0.35+0.65*gr);
+    g.fillStyle = P.leaf; g.beginPath(); g.arc(cx+cw/2, cy+ch/2, r, 0, 6.283); g.fill();
+    if(p.growth>=P.days){ g.fillStyle = P.fruit || '#ffd45a'; g.beginPath(); g.arc(cx+cw/2, cy+ch/2, r*0.4, 0, 6.283); g.fill(); }
+  });
+}
+function buildShareCanvas(){
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#dcebd6'); bg.addColorStop(1,'#f6f1e4'); g.fillStyle = bg; g.fillRect(0,0,W,H);
+  const px=40, py=40, pw=W-80, ph=860;
+  g.save(); roundRect(g,px,py,pw,ph,36); g.clip();
+  const snap = mode3d ? Garden3D.snapshot() : null;
+  if(snap){
+    const sc = Math.max(pw/snap.width, ph/snap.height), sw = pw/sc, sh = ph/sc;
+    g.drawImage(snap, (snap.width-sw)/2, (snap.height-sh)*0.55, sw, sh, px, py, pw, ph);   // centre crop, a little low where the bed sits
+  } else drawFlatGarden(g,px,py,pw,ph);
+  g.restore();
+  g.textBaseline = 'alphabetic';
+  g.fillStyle = '#3f7a4a'; g.font = '700 76px Georgia, "Times New Roman", serif'; g.fillText('Kitchen Garden', 60, 1010);
+  g.fillStyle = '#3b3a33'; g.font = '600 40px system-ui, sans-serif'; g.fillText(`Day ${S.day} · ${skyName(S.sky)}`, 60, 1070);
+  const planted = S.plots.filter(p=>p.plant).length, ready = S.plots.filter(p=>p.plant && p.growth>=PLANTS[p.plant].days).length;
+  g.fillStyle = '#6b6859'; g.font = '400 34px system-ui, sans-serif';
+  g.fillText(`${planted} plants growing${ready ? ` · ${ready} ready to harvest` : ''}`, 60, 1125);
+  const basket = Object.keys(S.basket).filter(k=>S.basket[k]>0).sort((a,b)=>S.basket[b]-S.basket[a]).slice(0,3).map(k=>`${S.basket[k]} ${k}`);
+  if(basket.length) g.fillText('Harvested: ' + basket.join(' · '), 60, 1180);
+  g.fillStyle = '#3f7a4a'; g.font = '600 32px system-ui, sans-serif';
+  const link = /^https?:$/.test(location.protocol) ? (location.host + location.pathname.replace(/index\.html$/,'')) : 'Kitchen Garden';
+  g.fillText('Grow yours: ' + link, 60, 1290);
+  return c;
+}
+function openShare(){
+  const canvas = buildShareCanvas();
+  canvas.toBlob(blob=>{
+    if(!blob){ toast('Could not make the picture on this device.'); return; }
+    closeModal(); shareUrl = URL.createObjectURL(blob);
+    const file = new File([blob], 'my-kitchen-garden.png', {type:'image/png'});
+    const canShare = !!(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share);
+    openModal(`<h2 style="font-size:19px;color:var(--leaf-dark);margin-bottom:10px">Share your garden</h2>
+      <img class="shareimg" id="shareImg" alt="A picture of your garden, ready to share" src="${shareUrl}">
+      <div class="btnrow">
+        ${canShare ? '<button class="btn primary" id="btnShareNow" type="button">Share…</button>' : ''}
+        <a class="btn ${canShare?'':'primary'}" id="btnSavePic" href="${shareUrl}" download="my-kitchen-garden.png" style="display:grid;place-items:center;text-decoration:none">Save picture</a>
+        <button class="btn" id="btnShareClose" type="button">Close</button>
+      </div>`);
+    $('btnShareClose').addEventListener('click', closeModal);
+    if(canShare) $('btnShareNow').addEventListener('click', ()=>{
+      const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : undefined;
+      navigator.share({files:[file], title:'My Kitchen Garden', text:`My kitchen garden is on day ${S.day}! Come grow yours.`, ...(url?{url}:{})}).catch(()=>{});
+    });
+  }, 'image/png');
+}
+$('btnShare').addEventListener('click', openShare);
 
 /* the sheet: basket, journal, settings */
 function openSheet(tab){
@@ -701,6 +845,7 @@ $('sheet').addEventListener('pointerdown', e=>{ if(e.target===$('sheet')) closeS
 document.querySelectorAll('.tab').forEach(b=> b.addEventListener('click', ()=> openSheet(b.dataset.tab)));
 $('btnReset').addEventListener('click', ()=>{
   if(confirm('Start a new garden? Your current garden will be cleared.')){
+    restId++; resting = false; $('night').classList.remove('on'); paused = false; previewT = null;
     S = fresh(); save(); closeSheet(); renderAll();
   }
 });
@@ -724,8 +869,8 @@ $('btnView').addEventListener('click', ()=>{
 const HOTKEYS = ['water','weed','feed','harvest', ...Object.keys(PLANTS).map(k=>'seed:'+k)];
 $('stage').addEventListener('keydown', e=>{
   const k = e.key; let n = selected;
-  if(k==='ArrowRight') n = Math.min(COLS*ROWS-1, selected+1);
-  else if(k==='ArrowLeft') n = Math.max(0, selected-1);
+  if(k==='ArrowRight') n = (selected % COLS === COLS-1) ? selected : selected+1;
+  else if(k==='ArrowLeft') n = (selected % COLS === 0) ? selected : selected-1;
   else if(k==='ArrowDown') n = Math.min(COLS*ROWS-1, selected+COLS);
   else if(k==='ArrowUp') n = Math.max(0, selected-COLS);
   else if(k==='Enter' || k===' '){ e.preventDefault(); useTool(selected); return; }
@@ -733,15 +878,24 @@ $('stage').addEventListener('keydown', e=>{
   e.preventDefault(); select(n);
 });
 document.addEventListener('keydown', e=>{
-  if(e.key==='Escape'){ closePops(); closeSheet(); return; }
+  if(e.key==='Escape'){ closePops(); closeSheet(); closeModal(); return; }
   if(e.target.closest('input, textarea')) return;
   const n = parseInt(e.key,10);
   if(n>=1 && n<=HOTKEYS.length && !e.ctrlKey && !e.metaKey && !e.altKey){ chooseTool(HOTKEYS[n-1]); }
 });
 
+const awayOnLoad = S.lastSeen ? applyAway((Date.now() - S.lastSeen)/1000) : null;
 buildGrid(); renderAll(); save();
+if(awayOnLoad) showWelcome(awayOnLoad);
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ save(); return; }
+  lastTick = performance.now();
+  const info = S.lastSeen ? applyAway((Date.now() - S.lastSeen)/1000) : null;
+  if(info){ renderAll(); save(); showWelcome(info); }
+});
+window.addEventListener('pagehide', save);
 showHint('Drag to look around · scroll or pinch to zoom · tap a plot to use your tool', 8000);
-window.__garden = {get state(){return S;}, rest, useTool, advance, get resting(){return resting;}, get paused(){return paused;}};
+window.__garden = {get state(){return S;}, rest, useTool, advance, applyAway, showWelcome, openShare, load, sanitize, get resting(){return resting;}, get paused(){return paused;}};
 })();
 </script>
 </body>

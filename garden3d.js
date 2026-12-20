@@ -355,20 +355,20 @@
     W.skyMat.uniforms.top.value.copy(top); W.skyMat.uniforms.hor.value.copy(hor);
     W.scene.fog.color.copy(hor); W.scene.fog.near = lerp(14, 8, rain); W.scene.fog.far = lerp(44, 26, rain);
     /* sun by day, moon by night: the one directional light is whichever is up */
-    var dayI = (0.45 + 2.0 * sunAmt) * dayAmt, moonI = 0.9 * (1 - 0.5 * rain) * night;
+    var dayI = (0.45 + 2.0 * sunAmt) * dayAmt, moonI = 1.5 * (1 - 0.4 * rain) * night;
     var sunElev = clamp(ds.elev + (sampleNum(SUN_ELEV, v) - 52) * 0.35 * dayAmt, 8, 80);
     var sunDir = dirFrom(sunElev, ds.az), moonDir = dirFrom(ds.elev, ds.az + Math.PI);
     if (moonMode) { W.sun.color.set(0xa9bcff); W.sun.intensity = moonI + dayI; W.sun.position.copy(moonDir).multiplyScalar(22); }
     else { W.sun.color.copy(sampleStops(SUN_COL, v)).lerp(new T.Color(0xff9a55), lowSun * 0.7); W.sun.intensity = dayI; W.sun.position.copy(sunDir).multiplyScalar(22); }
-    W.hemi.color.copy(top); W.hemi.groundColor.set(0x5a4a38).lerp(new T.Color(0x14141e), night);
-    W.hemi.intensity = lerp(0.34, 0.7 + 0.35 * rain, dayAmt);
+    W.hemi.color.copy(top); W.hemi.groundColor.set(0x5a4a38).lerp(new T.Color(0x2a2c3a), night);
+    W.hemi.intensity = lerp(0.62, 0.7 + 0.35 * rain, dayAmt);
     W.sunSprite.position.copy(sunDir).multiplyScalar(70);
     W.sunSprite.material.opacity = clamp(sunAmt * 1.1, 0, 1) * dayAmt; W.sunSprite.scale.setScalar(lerp(18, 30, hot));
     W.sunSprite.material.color.set(hot > 0.4 ? 0xffb35a : 0xfff1c4).lerp(new T.Color(0xff8a4a), lowSun * 0.6);
     W.moonSprite.position.copy(moonDir).multiplyScalar(70); W.moonSprite.material.opacity = clamp(night * (1 - 0.8 * rain), 0, 1);
     W.stars.material.opacity = clamp(night * 1.3 - rain - 0.15, 0, 0.95);
     W.rainAmt = rain; W.wind = 0.5 + rain * 1.4 + hot * 0.3;
-    W.renderer.toneMappingExposure = lerp(0.95, 0.85, rain) * (1 + 0.3 * night);
+    W.renderer.toneMappingExposure = lerp(0.95, 0.85, rain) * (1 + 0.45 * night);
     var dark = (1 - v * 0.0034) * (0.3 + 0.7 * dayAmt);
     W.clouds.forEach(function (c) {
       c.material.opacity = clamp((v - c.userData.start) / 35, 0, 1) * 0.92;
@@ -396,7 +396,7 @@
     scene.fog = new T.Fog(0xcfe8f7, 14, 44);
 
     W.camera = new T.PerspectiveCamera(38, 4 / 3, 0.1, 200);
-    W.cam = { az: 0.5, pol: 1.3, dist: 9.4, tAz: 0.5, tPol: 1.3, tDist: 9.4 };
+    W.cam = { az: 0.5, pol: 1.26, dist: 9.4, tAz: 0.5, tPol: 1.26, tDist: 9.4 };
     W.target = new T.Vector3(0, 0.7, 0.3);
 
     /* sky dome + sun + clouds */
@@ -562,7 +562,7 @@
     /* keep the whole bed in view: move the camera back on tall, narrow screens, and look down more steeply there */
     var need = 6.8 / (2 * Math.tan(19 * Math.PI / 180) * (w / h));
     W.fitDist = Math.max(0.92, need / 9.4);
-    if (!W.userMoved) { var pol = w / h < 0.9 ? 1.0 : 1.3; W.cam.pol = W.cam.tPol = pol; }
+    if (!W.userMoved) { var pol = w / h < 0.9 ? 1.0 : 1.26; W.cam.pol = W.cam.tPol = pol; }
     W.camera.updateProjectionMatrix();
   }
 
@@ -571,7 +571,7 @@
     var el = W.renderer.domElement, ptrs = {}, down = null, pinch = 0;
     el.addEventListener('pointerdown', function (e) {
       el.setPointerCapture(e.pointerId); ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
-      down = { x: e.clientX, y: e.clientY, moved: 0, n: Object.keys(ptrs).length };
+      down = { x: e.clientX, y: e.clientY, moved: 0, n: Object.keys(ptrs).length, button: e.button };
       pinch = pinchDist(ptrs);
     });
     el.addEventListener('pointermove', function (e) {
@@ -580,17 +580,17 @@
       var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
       var n = Object.keys(ptrs).length;
       if (down) down.moved += Math.abs(dx) + Math.abs(dy);
-      if (n === 1) { W.userMoved = true; W.cam.tAz -= dx * 0.006; W.cam.tPol = clamp(W.cam.tPol - dy * 0.005, 0.35, 1.4); }
-      else if (n === 2) { var d = pinchDist(ptrs); if (pinch) W.cam.tDist = clamp(W.cam.tDist * (pinch / d), 5.5, 14); pinch = d; }
+      if (n === 1) { W.userMoved = true; W.cam.tAz -= dx * 0.006; W.cam.tPol = clamp(W.cam.tPol - dy * 0.005, 0.35, 1.28); }
+      else if (n === 2) { var d = pinchDist(ptrs); if (pinch) W.cam.tDist = clamp(W.cam.tDist * (pinch / d), 6, 14); pinch = d; }
     });
     function end(e) {
-      var wasClick = down && down.moved < 6 && down.n === 1 && e.type === 'pointerup';
+      var wasClick = down && down.button === 0 && down.moved < 6 && down.n === 1 && e.type === 'pointerup';
       delete ptrs[e.pointerId];
       if (wasClick) { var i = pick(e); if (i >= 0 && W.cb.onPick) W.cb.onPick(i); }
       down = null; pinch = 0;
     }
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-    el.addEventListener('wheel', function (e) { e.preventDefault(); W.cam.tDist = clamp(W.cam.tDist * (1 + e.deltaY * 0.0012), 5.5, 14); }, { passive: false });
+    el.addEventListener('wheel', function (e) { e.preventDefault(); W.cam.tDist = clamp(W.cam.tDist * (1 + e.deltaY * 0.0012), 6, 14); }, { passive: false });
     el.addEventListener('pointerleave', function () { if (W.cb.onHover) W.cb.onHover(-1); });
   }
   function pinchDist(p) {
@@ -649,7 +649,7 @@
       var wet = P ? clamp(p.water / 100, 0, 1) : 0.35;
       pl.tint.copy(W.soilBase).lerp(new T.Color(0x6a5547), wet * 0.85);
       pl.ready.visible = !!P && p.growth >= P.days;
-      pl.thirsty.visible = !!P && p.water < 30 && !pl.ready.visible;
+      pl.thirsty.visible = !!P && p.water < 30;
     });
   }
   function setSelected(i) {
@@ -725,7 +725,8 @@
         } else if (g.scale.x !== PLANT_SCALE) g.scale.setScalar(PLANT_SCALE);
       }
       var bob = Math.sin(t * 2.4 + i) * 0.03, y = SOIL_Y + 0.3 + pl.height * PLANT_SCALE;
-      pl.ready.position.set(pl.px, y + bob, pl.pz); pl.thirsty.position.set(pl.px, y + bob, pl.pz);
+      var both = pl.ready.visible && pl.thirsty.visible, off = both ? 0.17 : 0;
+      pl.ready.position.set(pl.px - off, y + bob, pl.pz); pl.thirsty.position.set(pl.px + off, y + bob, pl.pz);
     });
     if (W.ring.visible) W.ring.material.opacity = 0.65 + 0.3 * Math.sin(t * 3);
     /* little effects */
@@ -737,7 +738,21 @@
     W.renderer.render(W.scene, W.camera);
   }
 
-  window.Garden3D = {
+  /* a still copy of what the player sees, without the floating icons and the selection outline */
+  function snapshot() {
+    if (!W) return null;
+    var vis = W.plots.map(function (pl) { return [pl.ready.visible, pl.thirsty.visible]; }), ring = W.ring.visible;
+    W.plots.forEach(function (pl) { pl.ready.visible = false; pl.thirsty.visible = false; });
+    W.ring.visible = false;
+    W.renderer.render(W.scene, W.camera);
+    var src = W.renderer.domElement, c = document.createElement('canvas');
+    c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0);
+    W.plots.forEach(function (pl, i) { pl.ready.visible = vis[i][0]; pl.thirsty.visible = vis[i][1]; });
+    W.ring.visible = ring;
+    return c;
+  }
+
+  window.Garden3D = { snapshot: snapshot,
     init: init, sync: sync, setSelected: setSelected, setSky: setSky, setTime: setTime,
     fx: function (kind, i) { if (W) burst(i, kind); },
     pickedAt: function () { return -1; },
