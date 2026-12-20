@@ -672,6 +672,9 @@
       } else if (kind === 'harvest') {
         m.material.color.set(0xffd45a); m.position.set(pl.px, SOIL_Y + 0.2 + pl.height * 0.6, pl.pz);
         f.vel.set((Math.random() - 0.5) * 1.2, 1.4 + Math.random() * 1.2, (Math.random() - 0.5) * 1.2); f.g = -3.5; f.max = f.life = 1.0;
+      } else if (kind === 'lime' || kind === 'sulphur') {
+        m.material.color.set(kind === 'lime' ? 0xf6f4ec : 0xf2d13c); m.position.set(pl.px + (Math.random() - 0.5) * 0.7, SOIL_Y + 0.7 + Math.random() * 0.3, pl.pz + (Math.random() - 0.5) * 0.7);
+        f.vel.set((Math.random() - 0.5) * 0.5, -0.3 - Math.random() * 0.4, (Math.random() - 0.5) * 0.5); f.g = -1.2; f.max = f.life = 0.9;
       } else if (kind === 'weed') {
         m.material.color.set(0x8bbf4f); m.position.set(pl.px + (Math.random() - 0.5) * 0.6, SOIL_Y + 0.12, pl.pz + (Math.random() - 0.5) * 0.6);
         f.vel.set((Math.random() - 0.5) * 0.8, 1 + Math.random(), (Math.random() - 0.5) * 0.8); f.g = -4; f.max = f.life = 0.7;

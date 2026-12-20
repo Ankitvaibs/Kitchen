@@ -116,7 +116,7 @@
     background:var(--hud);border:1px solid var(--edge);border-radius:20px;box-shadow:0 4px 16px rgba(0,0,0,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);max-width:calc(100vw - 8px)}
   .hotbar .group{display:flex;gap:4px}
   .hotbar .sep{width:1px;background:var(--edge);margin:4px 3px}
-  .tool,.seed{width:58px;height:62px;background:#f3efe0;border:2px solid transparent;border-radius:14px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.1}
+  .tool,.seed{flex:none;width:58px;height:62px;background:#f3efe0;border:2px solid transparent;border-radius:14px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.1}
   .tool svg{width:30px;height:30px}
   .seed svg{width:40px;height:40px}
   .tool.on,.seed.on{border-color:var(--leaf);background:#e5f1de;transform:translateY(-3px);box-shadow:0 4px 8px rgba(0,0,0,.18)}
@@ -148,25 +148,56 @@
 
   .shareimg{width:100%;max-height:52dvh;object-fit:contain;border-radius:14px;background:#e9efe2;display:block;margin:0 auto 12px}
   @media (max-width:420px){ #btnPause{display:none} }
+  /* pH, coach and learn styling */
+  .infocard{pointer-events:none;width:min(256px,calc(100vw - 16px));max-height:calc(100dvh - 200px - var(--hb,80px));overflow:auto}
+  .infocard.show{pointer-events:auto}
+  .ihead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .chip{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px}
+  .chip.ok{background:#e5f1de;color:#3f7a4a}.chip.warn{background:#fff0d2;color:#9a6200}.chip.act{background:#fff3c4;color:#8a6a00}
+  .meter.m-ph{grid-template-columns:52px 1fr}
+  .phbar{position:relative;height:10px;border-radius:10px;background:linear-gradient(90deg,#e8735a 0%,#f0b24a 25%,#8bc56a 50%,#4fa3c9 75%,#6b6fc9 100%);opacity:.9}
+  .phbar .band{position:absolute;top:-2px;bottom:-2px;left:var(--lo,0%);width:calc(var(--hi,0%) - var(--lo,0%));border:2px solid #3b3a33;border-radius:6px;background:rgba(255,255,255,.18)}
+  .phbar .mark{position:absolute;top:-4px;left:var(--v);width:4px;height:18px;margin-left:-2px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #3b3a33}
+  .needs{margin-top:8px}.needhead{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .need{margin-top:6px;padding:7px 9px;border-radius:10px;background:#f3efe0;border-left:4px solid #b5b09a}
+  .need.hi{background:#fff3c4;border-color:#e0b64d}.need.mid{background:#fff0e0;border-color:#d98c3f}.need.fact{background:#e9f1f8;border-color:#7aa7c9}
+  .need b{font-size:13.5px;display:block}.need p{margin:4px 0 0;font-size:12.5px;line-height:1.4;color:var(--ink)}
+  .needbtn,.morebtn{border:1px solid var(--edge);background:#fff;border-radius:999px;font-size:12.5px;font-weight:600;padding:6px 12px;min-height:32px;margin-top:6px}
+  .needbtn:hover,.morebtn:hover{background:#eef4ea}
+  .need .needbtn{background:var(--leaf-dark);color:#fff;border-color:var(--leaf-dark)}
+  .needrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .phchip{position:absolute;top:5px;right:5px;background:rgba(255,253,247,.9);border-radius:999px;font-size:10.5px;font-weight:700;padding:1px 6px}
+  .phchip.bad{background:#fde3d8;color:#a33a1f}
+  .learn .guide{margin:0 0 14px}.learn h3{font-size:16.5px;color:var(--leaf-dark);margin-bottom:4px}.learn p{margin:4px 0;font-size:14px;line-height:1.5}
+  .learn .guidetitle{font-size:18px;margin:18px 0 8px;color:var(--ink)}.learn .tiny{font-size:12.5px;color:var(--muted)}
+  .phscale{position:relative;height:30px;margin:8px 0 10px;border-radius:10px;background:linear-gradient(90deg,#e8735a 0%,#f0b24a 25%,#8bc56a 50%,#4fa3c9 75%,#6b6fc9 100%);display:flex;justify-content:space-between;align-items:flex-end;padding:0 8px 4px;font-size:11.5px;font-weight:700;color:#2f2f2a}
+
+  /* the bar of tools and seeds, and what sits above it */
+  .caption{bottom:calc(var(--hb,80px) + 2px + var(--safe-b))}
+  .hintbar{bottom:calc(var(--hb,80px) + 32px + var(--safe-b))}
+  .toast{bottom:calc(var(--hb,80px) + 112px + var(--safe-b))}
+  @media (max-width:760px){
+    .tool,.seed{width:44px;height:50px}
+    .tool span,.seed span{display:none}
+    .tool svg{width:28px;height:28px}.seed svg{width:34px;height:34px}
+    .tab{padding:9px 9px;font-size:14px}
+  }
+  @media (max-width:520px) and (orientation:portrait){
+    .pill{padding:0 11px}
+    .pill .skyname{display:none}
+    .hotbar{flex-direction:column;align-items:center;gap:4px;padding:5px}
+    .hotbar .sep{display:none}
+    .hotbar .group{gap:3px}
+    .tool,.seed{width:46px;height:46px}
+    .tool svg{width:26px;height:26px}.seed svg{width:32px;height:32px}
+  }
   @media (max-width:520px){
     .pill{padding:0 11px}
     .pill .skyname{display:none}
-    .tool,.seed{width:34px;height:48px}
-    .tool span,.seed span{display:none}
-    .tool svg{width:26px;height:26px}
-    .seed svg{width:32px;height:32px}
-    .hotbar{gap:2px;padding:5px}
-    .hotbar .group{gap:2px}
-    .caption{bottom:calc(72px + var(--safe-b))}
-    .hintbar{bottom:calc(104px + var(--safe-b))}
-    .toast{bottom:calc(146px + var(--safe-b))}
   }
   @media (max-height:520px) and (orientation:landscape){
     .tool,.seed{height:46px}
-    .tool span,.seed span{display:none}
     .caption{display:none}
-    .hintbar{bottom:calc(70px + var(--safe-b))}
-    .toast{bottom:calc(76px + var(--safe-b))}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -245,6 +276,7 @@
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="basket">Basket</button>
         <button class="tab" role="tab" data-tab="journal">Journal</button>
+        <button class="tab" role="tab" data-tab="learn">Learn</button>
         <button class="tab" role="tab" data-tab="settings">Settings</button>
       </div>
       <button class="ibtn" id="btnCloseSheet" type="button" aria-label="Close" style="box-shadow:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#3b3a33" stroke-width="2.4" stroke-linecap="round"/></svg></button>
@@ -252,11 +284,12 @@
     <div class="sheetbody">
       <div id="tabBasket"><div class="basket" id="basket"></div></div>
       <div id="tabJournal" hidden><ul class="journal" id="journal"></ul></div>
+      <div id="tabLearn" class="learn" hidden></div>
       <div id="tabSettings" class="settings" hidden>
         <p>Your garden saves on this device, in this browser.</p>
         <button class="btn" id="btnView" type="button">Switch to simple 2D view</button>
         <button class="btn" id="btnReset" type="button">Start a new garden</button>
-        <p style="margin-top:6px">Controls: drag to look around, scroll or pinch to zoom, tap a plot to use your tool. Keys: arrows move, Enter uses the tool, 1 to 9 pick a tool or seed.</p>
+        <p style="margin-top:6px">Controls: drag to look around, scroll or pinch to zoom, tap a plot to use your tool. Keys: arrows move, Enter uses the tool, 1 to 9 and 0 pick a tool or seed.</p>
       </div>
     </div>
   </div>
@@ -291,8 +324,59 @@ function skyName(v){
 const skyThirst = v => 1.6 - 1.3*(v/100);               // how fast plants drink
 const skyRain   = v => Math.max(0,(v-50)/50) * 55;      // % water the rain adds
 const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
+function phDist(p){ const r = PH_RANGE[p.plant]; if(!r) return 0; return p.ph < r[0] ? r[0]-p.ph : p.ph > r[1] ? p.ph-r[1] : 0; }
 function skyDist(key, v){ const [lo,hi] = LIKES[key]; return v<lo ? lo-v : v>hi ? v-hi : 0; }
 function likesText(key){ const [lo,hi] = LIKES[key]; return skyName((lo+hi)/2); }
+/* Soil pH: 7 is neutral, lower is acidic, higher is alkaline. Each crop has a range where its roots can take up nutrients. */
+const PH_RANGE = { tomato:[6.0,6.8], chilli:[6.0,7.0], coriander:[6.2,6.8], spinach:[6.5,7.5], carrot:[6.0,6.8] };
+const PH_MIN = 4.0, PH_MAX = 8.5;
+const LEARN = {
+  tomato:{
+    water:'Tomatoes need steady, even moisture. Swinging between dry and soggy stresses the plant and can split the fruit.',
+    sunny:'Scorching heat stresses tomatoes: flowers can drop and fruit may not set. Keep the soil moist.',
+    wet:'Too dull and wet. Tomatoes need 6 to 8 hours of sun to ripen well, and heavy rain can split fruit and spread disease.',
+    harvest:'Pick tomatoes when they are fully red. Picking regularly encourages the plant to make more fruit.',
+    feed:'While fruit is growing, tomatoes like compost: it feeds them slowly and helps the soil hold water steadily.',
+    sun:'Loves sun: 6 to 8 hours a day.', waterGuide:'Even moisture; avoid dry-then-soggy swings.',
+    facts:['Blossom-end rot (a dark patch on the fruit) is usually caused by uneven watering, which stops calcium reaching the fruit.','Pinching off the side shoots (suckers) on tall tomatoes puts more energy into fruit.','Tomatoes are happiest at a soil pH of 6.0 to 6.8.']
+  },
+  chilli:{
+    water:'Chillies like moderate water. Let the top of the soil dry a little between waterings, but do not let the plant wilt for long.',
+    sunny:'Chillies love heat, but in scorching weather the soil dries fast. Keep an eye on the water.',
+    wet:'Chillies are sun lovers. Dull, wet weather slows growth and flowering.',
+    harvest:'Pick chillies once they have their full colour. Regular picking keeps the plant producing.',
+    feed:'Compost gives chillies steady food while they flower and fruit.',
+    sun:'Loves heat and full sun.', waterGuide:'Moderate; let the top soil dry slightly between waterings.',
+    facts:['Chillies prefer slightly acidic soil, pH 6.0 to 7.0.','The heat in a chilli comes from capsaicin, found mostly in the white ribs and seeds.','Chillies are slow starters: they need warmth to grow well.']
+  },
+  coriander:{
+    water:'Coriander likes evenly moist soil. If it dries out it stops growing and runs to seed.',
+    sunny:'Too hot for coriander. In heat it "bolts": it flowers quickly and the leaves turn bitter. Give it cloudier days.',
+    wet:'A bit too wet and dull. Coriander likes cool, mild weather, but not waterlogged soil.',
+    harvest:'Cut the outer leaves and leave the centre. Coriander grows back.',
+    feed:'A little compost helps coriander keep making fresh leaves.',
+    sun:'Likes mild weather and some shade in the heat.', waterGuide:'Keep evenly moist.',
+    facts:['Coriander prefers a soil pH of 6.2 to 6.8.','Sow coriander every few weeks so you always have fresh leaves.','Coriander flowers attract hoverflies, whose young eat aphids.']
+  },
+  spinach:{
+    water:'Spinach has shallow roots and likes steady moisture. Dry spells make it bitter and send it to seed.',
+    sunny:'Too hot for spinach. In heat it bolts (flowers) and the leaves turn bitter. Choose cloud or drizzle.',
+    wet:'A bit too wet. Spinach likes cool, damp weather, but a downpour can batter the leaves.',
+    harvest:'Pick spinach while the leaves are young and tender.',
+    feed:'Spinach is a leafy crop that loves rich soil. Compost gives it the nitrogen for big leaves.',
+    sun:'Likes cool weather; bolts in heat.', waterGuide:'Steady moisture; shallow roots.',
+    facts:['Spinach likes soil that is close to neutral, pH 6.5 to 7.5, so acidic soil often needs lime first.','Spinach is a cool-season crop: it grows best in mild weather.','Young leaves taste sweeter than old ones.']
+  },
+  carrot:{
+    water:'Carrots need steady moisture. Dry then wet makes the roots crack and fork.',
+    sunny:'Hot, dry weather makes carrots tough and bitter. Keep the soil evenly moist.',
+    wet:'A little too wet. Soggy soil can rot carrots and make them split.',
+    harvest:'Pull carrots when the tops are thick and the orange shoulders show at the soil.',
+    feed:'Go easy: too much rich feed gives leafy tops and forked roots. A little compost is plenty.',
+    sun:'Likes mild, bright weather.', waterGuide:'Steady moisture for straight roots.',
+    facts:['Carrots grow straightest in loose, stone-free soil.','Fresh manure can make carrot roots fork, so use well-rotted compost.','Carrots prefer a soil pH of 6.0 to 6.8.']
+  }
+};
 const SEASONS = ['Spring','Summer','Autumn','Winter'];
 const DAYS_PER_SEASON = 24;
 const COLS = 4, ROWS = 3;
@@ -310,14 +394,15 @@ let tool = 'water';        // water | weed | feed | harvest | seed:<key>
 let selected = 0;
 let mode3d = false;
 
-function blankPlot(){ return {plant:null, growth:0, water:50, health:100, weeds:false, fed:false}; }
+function blankPlot(){ return {plant:null, growth:0, water:50, health:100, weeds:false, fed:false, ph:6.5, treated:false}; }
 function fresh(){
   const plots = Array.from({length:COLS*ROWS}, blankPlot);
-  plots[0] = {...blankPlot(), plant:'tomato',    growth:3, water:55};
-  plots[1] = {...blankPlot(), plant:'coriander', growth:2, water:48};
-  plots[2] = {...blankPlot(), plant:'spinach',   growth:5, water:60};
-  plots[5] = {...blankPlot(), plant:'chilli',    growth:2, water:40, weeds:true};
-  plots[6] = {...blankPlot(), plant:'carrot',    growth:1, water:22};
+  plots[0] = {...blankPlot(), plant:'tomato',    growth:3, water:55, ph:6.4};
+  plots[1] = {...blankPlot(), plant:'coriander', growth:2, water:48, ph:6.5};
+  plots[2] = {...blankPlot(), plant:'spinach',   growth:5, water:60, ph:6.0};   // a little too acidic for spinach: a first lesson
+  plots[5] = {...blankPlot(), plant:'chilli',    growth:2, water:40, weeds:true, ph:6.8};
+  plots[6] = {...blankPlot(), plant:'carrot',    growth:1, water:22, ph:5.3};   // too acidic for carrots
+  [[3,5.6],[4,7.4],[7,6.3],[8,6.6],[9,7.8],[10,6.0],[11,6.9]].forEach(([i,v])=>{ plots[i].ph = v; });
   return {day:1, t:0, sky:40, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
 }
 function save(){
@@ -331,9 +416,9 @@ function sanitize(s){
   const plots = Array.from({length:COLS*ROWS}, (_,i)=>{
     const r = raw[i];
     if(!r || typeof r !== 'object') return blankPlot();
-    const water = num(r.water,50,0,100), weeds = !!r.weeds;
-    if(!r.plant || !PLANTS[r.plant]) return {...blankPlot(), water, weeds};
-    return {plant:r.plant, growth:num(r.growth,0,0,PLANTS[r.plant].days), water, health:num(r.health,100,1,100), weeds, fed:!!r.fed};
+    const water = num(r.water,50,0,100), weeds = !!r.weeds, ph = num(r.ph,6.5,PH_MIN,PH_MAX), treated = !!r.treated;
+    if(!r.plant || !PLANTS[r.plant]) return {...blankPlot(), water, weeds, ph, treated};
+    return {plant:r.plant, growth:num(r.growth,0,0,PLANTS[r.plant].days), water, health:num(r.health,100,1,100), weeds, fed:!!r.fed, ph, treated};
   });
   const basket = {};
   if(s.basket && typeof s.basket === 'object') Object.values(PLANTS).forEach(P=>{ const n = s.basket[P.unit]; if(typeof n === 'number' && isFinite(n) && n>0) basket[P.unit] = Math.floor(Math.min(n,99999)); });
@@ -400,7 +485,9 @@ const ICONS = {
   water:  `<svg viewBox="0 0 32 32"><path d="M16 3 C16 3 6 14 6 20 a10 10 0 0 0 20 0 C26 14 16 3 16 3z" fill="#5aa9d6"/><path d="M11 21 a5 5 0 0 0 4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/></svg>`,
   weed:   `<svg viewBox="0 0 32 32"><path d="M9 28 q1 -10 7 -14 M16 28 q0 -12 0 -20 M23 28 q-1 -10 -7 -14" stroke="#8bbf4f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M5 28h22" stroke="#7b5b3f" stroke-width="3" stroke-linecap="round"/></svg>`,
   feed:   `<svg viewBox="0 0 32 32"><path d="M6 14h20l-2 13H8z" fill="#8a6a4b"/><path d="M9 14 q7 -9 14 0" fill="#a9825c"/><circle cx="13" cy="21" r="1.6" fill="#5e4430"/><circle cx="19" cy="22" r="1.6" fill="#5e4430"/><circle cx="16" cy="18" r="1.4" fill="#5e4430"/></svg>`,
-  harvest:`<svg viewBox="0 0 32 32"><path d="M4 14h24l-3 13H7z" fill="#d1a56a"/><path d="M8 14 q8 -13 16 0" stroke="#b88a5a" stroke-width="2.5" fill="none"/><path d="M10 18v7M16 18v7M22 18v7" stroke="#b88a5a" stroke-width="1.6"/></svg>`
+  harvest:`<svg viewBox="0 0 32 32"><path d="M4 14h24l-3 13H7z" fill="#d1a56a"/><path d="M8 14 q8 -13 16 0" stroke="#b88a5a" stroke-width="2.5" fill="none"/><path d="M10 18v7M16 18v7M22 18v7" stroke="#b88a5a" stroke-width="1.6"/></svg>`,
+  lime:   `<svg viewBox="0 0 32 32"><path d="M5 27 q11 -18 22 0z" fill="#f3f1ea" stroke="#c9c4b4" stroke-width="1.5"/><circle cx="12" cy="22" r="1.2" fill="#d9d4c3"/><circle cx="17" cy="19" r="1.2" fill="#d9d4c3"/><circle cx="20" cy="24" r="1.2" fill="#d9d4c3"/><text x="16" y="12" font-size="7" font-weight="700" text-anchor="middle" fill="#5a6a52" font-family="system-ui,sans-serif">pH +</text></svg>`,
+  sulphur:`<svg viewBox="0 0 32 32"><path d="M5 27 q11 -18 22 0z" fill="#f2d13c" stroke="#c9a91f" stroke-width="1.5"/><circle cx="12" cy="22" r="1.2" fill="#c9a91f"/><circle cx="17" cy="19" r="1.2" fill="#c9a91f"/><circle cx="20" cy="24" r="1.2" fill="#c9a91f"/><text x="16" y="12" font-size="7" font-weight="700" text-anchor="middle" fill="#7a6a14" font-family="system-ui,sans-serif">pH -</text></svg>`
 };
 const SKY_ICONS = {
   sun:  `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#ffb938"/><g stroke="#ffb938" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></g></svg>`,
@@ -411,8 +498,10 @@ const SKY_ICONS = {
 const TOOLS = [
   {id:'water',   label:'Water',   help:'Water: tap a plant to water it. Skip it if rain is coming.'},
   {id:'weed',    label:'Weed',    help:'Weed: tap a plot with weeds to clear them.'},
-  {id:'feed',    label:'Compost', help:'Compost: tap a plant for a small boost overnight.'},
-  {id:'harvest', label:'Harvest', help:'Harvest: tap a plant that is ready. Some grow back.'}
+  {id:'feed',    label:'Compost', help:'Compost: a boost overnight. It also steadies soil pH toward neutral.'},
+  {id:'harvest', label:'Harvest', help:'Harvest: tap a plant that is ready. Some grow back.'},
+  {id:'lime',    label:'Lime',    help:'Lime: tap a plot to raise its soil pH (less acidic). Once a day per plot.'},
+  {id:'sulphur', label:'Sulphur', help:'Sulphur: tap a plot to lower its soil pH (less alkaline). Once a day per plot.'}
 ];
 
 /* ---------- rendering ---------- */
@@ -426,7 +515,7 @@ function buildGrid(){
     b.className = 'tile'; b.dataset.i = i; b.setAttribute('role','gridcell');
     b.addEventListener('click', ()=> useTool(i));
     b.addEventListener('mouseenter', ()=> select(i));
-    b.addEventListener('focus', ()=> select(i));
+    b.addEventListener('focus', ()=> select(i, true));
     gridEl.appendChild(b);
   });
 }
@@ -434,7 +523,7 @@ function markSel(){
   [...gridEl.children].forEach((t,i)=> t.classList.toggle('sel', i===selected));
   if(mode3d) Garden3D.setSelected(selected);
 }
-function select(i){ if(i<0) return; selected = i; renderInfo(); markSel(); showInfo(); }
+function select(i, force){ if(i<0) return; if(!force && Date.now() < lockSel) return; selected = i; renderInfo(); markSel(); showInfo(); }
 function render3D(){ if(mode3d){ Garden3D.sync(S, PLANTS); Garden3D.setSelected(selected); Garden3D.setSky(S.sky); } }
 function fx3(kind, i){ if(mode3d) Garden3D.fx(kind, i); }
 
@@ -449,9 +538,9 @@ function renderTile(i){
     html += `<svg class="plant-svg" viewBox="0 0 100 100" aria-hidden="true"><g class="plant ${droop?'droop':''}" style="transform-origin:50px 90px">${plantSVG(p.plant, grown)}</g></svg>`;
     const low = p.water < 30;
     html += `<div class="wbar"><i class="${low?'low':''}" style="width:${p.water}%"></i></div>`;
-    html += `<div class="badge">${ready?'<span class="ready">Ready</span>':''}${low?'<span class="thirsty">Thirsty</span>':''}</div>`;
+    html += `<div class="badge">${ready?'<span class="ready">Ready</span>':''}${low?'<span class="thirsty">Thirsty</span>':''}</div><span class="phchip ${phDist(p)>0.5?'bad':''}">pH ${p.ph.toFixed(1)}</span>`;
   }else{
-    html += `<div class="empty-hint">${tool.startsWith('seed:')?'Tap to plant':'Empty'}</div>`;
+    html += `<div class="empty-hint">${tool.startsWith('seed:')?'Tap to plant':'Empty'}</div><span class="phchip">pH ${p.ph.toFixed(1)}</span>`;
   }
   if(p.weeds) html += weedsSVG();
   t.innerHTML = html;
@@ -459,28 +548,84 @@ function renderTile(i){
 }
 function renderAllTiles(){ S.plots.forEach((_,i)=>renderTile(i)); markSel(); }
 
-/* the little card that appears next to whatever plot you point at */
-let infoTimer;
+/* ---------- the plant coach: what does this plant need right now, and why ---------- */
+const listAnd = a => a.length<3 ? a.join(' and ') : a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function needsFor(p){
+  const P = PLANTS[p.plant], L = LEARN[p.plant], [lo,hi] = PH_RANGE[p.plant], out = [];
+  const add = (pri, title, why, tool, label) => out.push({pri, title, why, tool, label});
+  const name = P.name.toLowerCase();
+  if(p.growth >= P.days) add(90, `Ready: pick the ${name}`, L.harvest, 'harvest', 'Harvest');
+  if(p.water < 25) add(100, 'Thirsty: water it now', L.water, 'water', 'Water');
+  else if(p.water < 40) add(68, 'Getting dry: water soon', L.water, 'water', 'Water');
+  else if(p.water > 92) add(62, 'Too wet: hold off watering', 'Roots need air as well as water. Soggy soil can rot them, so let it drain.', null);
+  const d = phDist(p);
+  if(d > 0){
+    const acid = p.ph < lo;
+    add(d>1 ? 95 : d>0.5 ? 80 : 55,
+      `Soil is ${d>1?'far ':d>0.5?'':'slightly '}too ${acid?'acidic':'alkaline'} (pH ${p.ph.toFixed(1)})`,
+      `${P.name} grows best at pH ${lo.toFixed(1)} to ${hi.toFixed(1)}. Outside that range roots cannot take up nutrients, so the plant grows slowly even with plenty of water. ${acid?'Garden lime raises pH.':'Sulphur lowers pH.'}`,
+      acid ? 'lime' : 'sulphur', acid ? 'Add lime' : 'Add sulphur');
+  }
+  if(p.weeds) add(75, 'Weeds are crowding it', 'Weeds steal water, light and nutrients. Pull them while they are small.', 'weed', 'Weed');
+  const sd = skyDist(p.plant, S.sky);
+  if(sd > 25){
+    const [slo] = LIKES[p.plant]; const tooSunny = S.sky < slo;
+    add(50, tooSunny ? 'Tonight is too hot and sunny for it' : 'Tonight is too cloudy and wet for it', tooSunny ? L.sunny : L.wet, '__sky', 'Change sky');
+  }
+  const stage = p.growth / P.days;
+  if(!p.fed && stage > 0.35 && stage < 1) add(30, 'A little compost would help', L.feed, 'feed', 'Compost');
+  out.sort((x,y)=>y.pri-x.pri);
+  const fact = L.facts[(S.day + selected) % L.facts.length];
+  out.push({pri:1, title:'Did you know?', why:fact, tool:null, fact:true});
+  return out;
+}
+function statusChip(p){
+  if(!p.plant) return '';
+  const top = needsFor(p).filter(x=>!x.fact)[0];
+  if(!top) return '<span class="chip ok">Happy</span>';
+  return top.pri>=90 ? `<span class="chip act">${top.tool==='harvest'?'Ready':'Needs care'}</span>` : top.pri>=55 ? '<span class="chip warn">Needs care</span>' : '<span class="chip ok">Doing fine</span>';
+}
+function phBar(ph, key){
+  const pos = v => ((clamp(v,PH_MIN,9)-PH_MIN)/(9-PH_MIN)*100).toFixed(1)+'%';
+  const r = key && PH_RANGE[key];
+  return `<div class="phbar" style="--v:${pos(ph)};${r?`--lo:${pos(r[0])};--hi:${pos(r[1])}`:''}"><i class="band"></i><i class="mark"></i></div>`;
+}
+let infoOpen = false, hoverInfo = false, lockSel = 0, infoTimer;
 function showInfo(){
-  const el = $('info'); el.classList.add('show');
-  clearTimeout(infoTimer); infoTimer = setTimeout(()=> el.classList.remove('show'), 5000);
+  const el = $('info'); el.classList.add('show'); clearTimeout(infoTimer);
+  if(!hoverInfo && !infoOpen) infoTimer = setTimeout(()=> el.classList.remove('show'), 11000);
 }
 function renderInfo(){
-  const p = S.plots[selected], P = p.plant && PLANTS[p.plant];
-  const el = $('info');
+  const p = S.plots[selected], P = p.plant && PLANTS[p.plant], el = $('info');
   if(!P){
-    el.innerHTML = `<h3>Empty soil</h3><p>Pick a seed below, then tap here to plant it.${p.weeds?' It has weeds.':''}</p>`;
+    const suits = Object.keys(PLANTS).filter(k=>p.ph>=PH_RANGE[k][0] && p.ph<=PH_RANGE[k][1]).map(k=>PLANTS[k].name.toLowerCase());
+    el.innerHTML = `<div class="ihead"><h3>Empty soil</h3></div>
+      <div class="meter m-ph"><span>pH ${p.ph.toFixed(1)}</span>${phBar(p.ph)}</div>
+      <p>${suits.length ? `This soil suits: <b>${esc(listAnd(suits))}</b>.` : 'No crop here likes this pH yet. Lime raises it, sulphur lowers it.'}${p.weeds?' It has weeds.':''}</p>
+      <p>Pick a seed below, then tap here to plant it.</p>
+      <div class="needrow"><button class="needbtn" data-learn="soil" type="button">About soil pH</button></div>`;
     return;
   }
-  const left = Math.max(0, Math.ceil(P.days - p.growth));
-  const d = skyDist(p.plant, S.sky);
-  const mood = d===0 ? 'Loves tonight\'s sky.' : d>25 ? 'Not happy with tonight\'s sky.' : 'Fine with tonight\'s sky.';
+  const needs = needsFor(p), real = needs.filter(x=>!x.fact), top = real[0];
   const m = (label, v, cls) => `<div class="meter ${cls}"><span>${label}</span><div class="bar"><i style="width:${clamp(v,0,100)}%"></i></div></div>`;
-  el.innerHTML = `<h3>${P.name}</h3>
+  const needBlock = x => `<div class="need ${x.fact?'fact':x.pri>=90?'hi':x.pri>=55?'mid':'lo'}"><b>${esc(x.title)}</b>${infoOpen||x.fact?`<p>${esc(x.why)}</p>`:''}${x.tool?`<button class="needbtn" data-tool="${x.tool}" type="button">${esc(x.label)}</button>`:''}</div>`;
+  const shown = infoOpen ? needs.slice(0,5) : (top ? [top] : []);
+  const mood = skyDist(p.plant,S.sky)===0 ? 'Loves tonight\'s sky.' : '';
+  el.innerHTML = `<div class="ihead"><h3>${P.name}</h3>${statusChip(p)}</div>
     ${m('Health',p.health,'m-health')}${m('Water',p.water,'m-water')}${m('Growth',p.growth/P.days*100,'m-grow')}
-    <p>${left===0 ? '<b>Ready to harvest.</b>' : `About ${left} more day${left>1?'s':''} to harvest.`}${p.weeds?' Weedy.':''}${p.fed?' Fed.':''}</p>
-    <p>Happiest under <b>${likesText(p.plant).toLowerCase()}</b>. ${mood}</p>`;
+    <div class="meter m-ph"><span>pH ${p.ph.toFixed(1)}</span>${phBar(p.ph,p.plant)}</div>
+    <div class="needs"><div class="needhead">Needs right now</div>${shown.length ? shown.map(needBlock).join('') : `<div class="need lo"><b>Nothing urgent. ${esc(P.name)} is happy.</b>${mood?`<p>${mood}</p>`:''}</div>`}</div>
+    <div class="needrow"><button class="morebtn" type="button">${infoOpen?'Show less':'Why? Learn more'}</button><button class="needbtn" data-learn="${p.plant}" type="button">${esc(P.name)} guide</button></div>`;
 }
+$('info').addEventListener('pointerenter', ()=>{ hoverInfo = true; clearTimeout(infoTimer); lockSel = Date.now()+600000; });
+$('info').addEventListener('pointerleave', ()=>{ hoverInfo = false; lockSel = Date.now()+4000; showInfo(); });
+$('info').addEventListener('click', e=>{
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.classList.contains('morebtn')){ infoOpen = !infoOpen; renderInfo(); showInfo(); return; }
+  if(t.dataset.learn){ openSheet('learn', t.dataset.learn); return; }
+  if(t.dataset.tool==='__sky'){ togglePop('popSky'); return; }
+  if(t.dataset.tool){ chooseTool(t.dataset.tool); toast(t.dataset.tool==='lime'||t.dataset.tool==='sulphur' ? 'Now tap a plot to treat its soil.' : 'Now tap the plant.'); showInfo(); }
+});
 
 /* tools and seeds along the bottom of the screen */
 function renderTools(){
@@ -492,8 +637,11 @@ function renderTools(){
   [...document.querySelectorAll('.hotbar [data-t]')].forEach(b=> b.addEventListener('click', ()=> chooseTool(b.dataset.t)));
   const t = TOOLS.find(x=>x.id===tool);
   $('toolCaption').textContent = t ? t.help : `Plant ${PLANTS[tool.slice(5)].name.toLowerCase()}: tap an empty plot. ${PLANTS[tool.slice(5)].tip}`;
+  setHb();
 }
 function chooseTool(id){ tool = id; renderTools(); renderAllTiles(); }
+function setHb(){ const h = document.querySelector('.hotbar').getBoundingClientRect().height; document.documentElement.style.setProperty('--hb', Math.round(h + 8) + 'px'); }
+window.addEventListener('resize', setHb);
 
 const pad2 = x => String(x).padStart(2,'0');
 const shownT = () => previewT !== null ? previewT : S.t;
@@ -569,6 +717,8 @@ function renderHint(){
   const parts = [];
   if(happy.length) parts.push(`Tonight's sky suits the ${list(happy)}.`);
   if(sad.length)   parts.push(`The ${list(sad)} would prefer a different sky.`);
+  const phBad = nm(planted.filter(p=>phDist(p)>0.5));
+  if(phBad.length) parts.push(`The ${list(phBad)} soil pH needs fixing. Tap the plant to see how.`);
   if(stillDry.length) parts.push(`The ${list(nm(stillDry))} would like a drink.`);
   else if(thirstyNow.length) parts.push('Tonight\'s rain will water the thirsty plants, so you can skip the can.');
   if(ready.length) parts.push(`Ready to harvest: ${list(nm(ready))}.`);
@@ -587,13 +737,13 @@ function toast(msg){
 function addLog(t, d){ S.log.unshift({t, d:d||S.day, day:false}); if(S.log.length > LOG_MAX) S.log.length = LOG_MAX; }
 
 function useTool(i){
-  selected = i; showInfo();
+  selected = i; lockSel = Date.now()+8000; showInfo();
   const p = S.plots[i], P = p.plant && PLANTS[p.plant];
   if(tool.startsWith('seed:')){
     if(p.plant){ toast('That plot is already growing something.'); }
     else{
       const k = tool.slice(5);
-      S.plots[i] = {...blankPlot(), plant:k, weeds:p.weeds, water:Math.max(p.water,45)};
+      S.plots[i] = {...blankPlot(), plant:k, weeds:p.weeds, water:Math.max(p.water,45), ph:p.ph, treated:p.treated};
       toast(`Planted ${PLANTS[k].name.toLowerCase()}.`); fx3('plant', i);
     }
   }else if(tool==='water'){
@@ -606,6 +756,15 @@ function useTool(i){
     if(!P) toast('Nothing planted here yet.');
     else if(p.fed) toast('Already fed for tonight.');
     else { p.fed = true; toast(`Fed the ${P.name.toLowerCase()} some compost.`); }
+  }else if(tool==='lime' || tool==='sulphur'){
+    const up = tool==='lime';
+    if(p.treated) toast('Already treated today. Soil needs a night to settle.');
+    else if(up && p.ph >= 8.0) toast('This soil is already alkaline. No lime needed.');
+    else if(!up && p.ph <= 4.5) toast('This soil is already very acidic. No sulphur needed.');
+    else{
+      const before = p.ph; p.ph = clamp(p.ph + (up ? 0.6 : -0.6), PH_MIN, PH_MAX); p.treated = true;
+      toast(`${up?'Added lime':'Added sulphur'}: pH ${before.toFixed(1)} → ${p.ph.toFixed(1)}.`); fx3(tool, i);
+    }
   }else if(tool==='harvest'){
     if(!P) toast('Nothing planted here yet.');
     else if(p.growth < P.days) toast('Not ready yet. Give it a little longer.');
@@ -614,7 +773,7 @@ function useTool(i){
       addLog(`Harvested ${P.yield} ${P.unit}.`);
       toast(`Harvested ${P.yield} ${P.unit}.`); fx3('harvest', i);
       if(P.regrow>0){ p.growth = P.days*P.regrow; p.fed=false; }
-      else S.plots[i] = {...blankPlot(), weeds:p.weeds};
+      else S.plots[i] = {...blankPlot(), weeds:p.weeds, ph:p.ph, treated:p.treated};
     }
   }
   save(); renderTile(i); renderInfo(); renderBasket(); renderJournal(); renderHint(); markSel(); render3D();
@@ -625,8 +784,9 @@ function endDay(opts={}){
   const rainWater = skyRain(v), thirstMult = skyThirst(v), rainAmt = clamp((v-50)/50,0,1);
   const notes = []; let heatHurt = 0, stormHurt = 0;
   S.plots.forEach((p,i)=>{
-    if(!p.plant){ if(!p.weeds && Math.random()<0.06) p.weeds = true; return; }
+    if(!p.plant){ if(!p.weeds && Math.random()<0.06) p.weeds = true; p.treated = false; return; }
     const P = PLANTS[p.plant];
+    const phd = phDist(p), phFactor = phd<=0 ? 1 : phd<=0.5 ? 0.85 : phd<=1 ? 0.6 : 0.3;   // wrong pH locks nutrients away from the roots
     p.water = Math.min(100, p.water + rainWater);
     p.water = Math.max(0, p.water - P.thirst * thirstMult);
     if(p.water < 20){ p.health -= 14; }
@@ -639,18 +799,21 @@ function endDay(opts={}){
     else if(dist > 25){ p.health -= 4; p.sky = -1; }          // unhappy sky
     else p.sky = 0;
     if(p.weeds){ p.health -= 6; }
-    if(p.water>=35 && p.water<=92 && !p.weeds){ p.health += 10; }
+    if(phd > 1){ p.health -= 6; } else if(phd > 0.5){ p.health -= 3; }
+    if(p.water>=35 && p.water<=92 && !p.weeds && phd<=0.5){ p.health += 10; }
     if(p.fed){ p.health += 6; }
     p.health = Math.min(100, p.health);
     if(away) p.health = Math.max(20, p.health);              // while you are away plants get thirsty, but never die
     if(p.health <= 0){
       notes.push(`The ${P.name.toLowerCase()} didn't make it. The soil is resting, so plant something new.`);
-      S.plots[i] = {...blankPlot(), weeds:false}; return;
+      S.plots[i] = {...blankPlot(), weeds:false, ph:p.ph}; return;
     }
     if(p.health >= 50){
-      p.growth += (p.weeds ? 0.5 : 1) + (p.fed ? 0.5 : 0) + (p.sky === 1 ? 0.4 : 0);
+      p.growth += ((p.weeds ? 0.5 : 1) + (p.fed ? 0.5 : 0) + (p.sky === 1 ? 0.4 : 0)) * phFactor;
       if(p.growth >= P.days){ p.growth = P.days; }
     }
+    p.ph = clamp(p.ph - 0.02 - rainAmt*0.05 + (p.fed ? (6.5 - p.ph)*0.3 : 0), PH_MIN, PH_MAX);   // rain slowly acidifies soil; compost steadies it
+    p.treated = false;
     p.fed = false;
     if(Math.random() < 0.10 + rainAmt*0.25) p.weeds = true;  // rain wakes the weeds
   });
@@ -826,16 +989,46 @@ function openShare(){
 }
 $('btnShare').addEventListener('click', openShare);
 
-/* the sheet: basket, journal, settings */
-function openSheet(tab){
+
+/* ---------- the garden school (Learn tab) ---------- */
+function renderLearn(){
+  const crop = k => {
+    const P = PLANTS[k], L = LEARN[k], [lo,hi] = PH_RANGE[k], [a,b] = LIKES[k];
+    return `<section class="guide" id="guide-${k}"><h3>${P.name}</h3>
+      <p><b>Soil pH:</b> ${lo.toFixed(1)} to ${hi.toFixed(1)}</p>
+      <p><b>Weather in the game:</b> happiest from ${esc(skyName(a+1).toLowerCase())} to ${esc(skyName(b-1).toLowerCase())}. ${esc(L.sun)}</p>
+      <p><b>Water:</b> ${esc(L.waterGuide)}</p>
+      <p><b>Picking:</b> ${esc(L.harvest)}</p>
+      <p><b>Growing time:</b> about ${P.days} days${P.regrow>0?', and it grows back after picking':''}.</p></section>`;
+  };
+  $('tabLearn').innerHTML = `
+    <section class="guide" id="guide-soil"><h3>Soil pH: the secret number</h3>
+      <p>pH tells you how acidic or alkaline soil is. <b>7 is neutral</b>, below 7 is acidic and above 7 is alkaline. Most vegetables like soil that is slightly acidic, around 6.0 to 7.0.</p>
+      <div class="phscale" aria-hidden="true"><i></i><span>4 acidic</span><span>7 neutral</span><span>9 alkaline</span></div>
+      <p><b>Why it matters:</b> if the pH is wrong, the nutrients are still in the soil but the roots cannot take them up. A plant can look weak even when you water it well.</p>
+      <p><b>Lime</b> (calcium carbonate) raises the pH. <b>Elemental sulphur</b> lowers it. Compost helps keep the pH steady. In a real garden these changes take weeks, so test first and add a little at a time. In the game they work faster.</p>
+      <p><b>Rain</b> slowly makes soil more acidic over time, so check your soil every few days.</p></section>
+    <section class="guide"><h3>Watering</h3><p>Water deeply and evenly. Soggy soil has no air for the roots and can rot them. Very dry soil stops growth. Hot, sunny days dry the soil faster, rainy days water it for you.</p></section>
+    <section class="guide"><h3>Weeds</h3><p>Weeds compete with your crops for water, light and nutrients. Pull them while they are small. Rain wakes them up.</p></section>
+    <section class="guide"><h3>Compost</h3><p>Compost feeds plants slowly, helps soil hold water and keeps the pH steady. A little goes a long way.</p></section>
+    <section class="guide"><h3>Weather</h3><p>Tomatoes and chillies love sun and warmth. Coriander and spinach prefer cooler, cloudier days and run to seed in heat. Mix crops in one bed and you will need to balance them.</p></section>
+    <h2 class="guidetitle">Crop guides</h2>
+    ${Object.keys(PLANTS).map(crop).join('')}
+    <p class="tiny">These are simple rules of thumb from common gardening advice. Your local soil and climate may differ.</p>`;
+}
+
+/* the sheet: basket, journal, learn, settings */
+function openSheet(tab, focus){
   closePops();
   $('sheet').classList.add('open');
-  ['basket','journal','settings'].forEach(k=>{
+  if(tab==='learn' && !$('tabLearn').innerHTML) renderLearn();
+  ['basket','journal','learn','settings'].forEach(k=>{
     const on = k===tab;
     $('tab'+k[0].toUpperCase()+k.slice(1)).hidden = !on;
     document.querySelector(`.tab[data-tab="${k}"]`).classList.toggle('on', on);
     document.querySelector(`.tab[data-tab="${k}"]`).setAttribute('aria-selected', String(on));
   });
+  if(tab==='learn' && focus){ const t = $('guide-'+focus); if(t) setTimeout(()=> t.scrollIntoView({block:'start', behavior:'smooth'}), 30); }
 }
 function closeSheet(){ $('sheet').classList.remove('open'); }
 $('btnBasket').addEventListener('click', ()=> openSheet('basket'));
@@ -866,7 +1059,7 @@ $('btnView').addEventListener('click', ()=>{
 });
 
 /* keyboard: arrows move, Enter/Space use the tool, 1-9 choose a tool or seed, Escape closes pop-ups */
-const HOTKEYS = ['water','weed','feed','harvest', ...Object.keys(PLANTS).map(k=>'seed:'+k)];
+const HOTKEYS = [...TOOLS.map(t=>t.id), ...Object.keys(PLANTS).map(k=>'seed:'+k)];
 $('stage').addEventListener('keydown', e=>{
   const k = e.key; let n = selected;
   if(k==='ArrowRight') n = (selected % COLS === COLS-1) ? selected : selected+1;
@@ -875,12 +1068,12 @@ $('stage').addEventListener('keydown', e=>{
   else if(k==='ArrowUp') n = Math.max(0, selected-COLS);
   else if(k==='Enter' || k===' '){ e.preventDefault(); useTool(selected); return; }
   else return;
-  e.preventDefault(); select(n);
+  e.preventDefault(); select(n, true);
 });
 document.addEventListener('keydown', e=>{
   if(e.key==='Escape'){ closePops(); closeSheet(); closeModal(); return; }
   if(e.target.closest('input, textarea')) return;
-  const n = parseInt(e.key,10);
+  const n = e.key==='0' ? 10 : parseInt(e.key,10);
   if(n>=1 && n<=HOTKEYS.length && !e.ctrlKey && !e.metaKey && !e.altKey){ chooseTool(HOTKEYS[n-1]); }
 });
 
@@ -895,7 +1088,7 @@ document.addEventListener('visibilitychange', ()=>{
 });
 window.addEventListener('pagehide', save);
 showHint('Drag to look around · scroll or pinch to zoom · tap a plot to use your tool', 8000);
-window.__garden = {get state(){return S;}, rest, useTool, advance, applyAway, showWelcome, openShare, load, sanitize, get resting(){return resting;}, get paused(){return paused;}};
+window.__garden = {get state(){return S;}, rest, useTool, select:(i)=>select(i,true), advance, applyAway, showWelcome, openShare, load, sanitize, get resting(){return resting;}, get paused(){return paused;}};
 })();
 </script>
 </body>
