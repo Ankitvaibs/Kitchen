@@ -32,8 +32,8 @@
   body.mode3d .dim{display:none}
 
   /* 2D fallback bed */
-  .bed{position:relative;width:min(94vw,calc((100dvh - 190px) * 4 / 3),760px);background:var(--wood);border-radius:22px;padding:14px;box-shadow:0 6px 0 var(--wood-dark),0 14px 24px rgba(80,60,30,.18)}
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:var(--soil-dark);padding:8px;border-radius:14px}
+  .bed{position:relative;width:min(94vw,calc((100dvh - 190px) * var(--ar,1)),760px);background:var(--wood);border-radius:22px;padding:14px;box-shadow:0 6px 0 var(--wood-dark),0 14px 24px rgba(80,60,30,.18)}
+  .grid{display:grid;grid-template-columns:repeat(var(--cols,6),1fr);gap:6px;background:var(--soil-dark);padding:8px;border-radius:14px}
   .tile{position:relative;aspect-ratio:1;border:0;border-radius:10px;padding:0;overflow:hidden;
     background:radial-gradient(circle at 30% 20%,#8d6a4a,var(--soil));box-shadow:inset 0 -6px 12px rgba(0,0,0,.18);transition:transform .12s,box-shadow .12s}
   .tile:hover{transform:translateY(-2px)}
@@ -173,6 +173,14 @@
   .voicebox h3{font-size:16px;color:var(--leaf-dark);margin-bottom:4px}.voicebox p{margin:0 0 10px}
   .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:10px;line-height:1.35}.chk input{margin-top:3px;width:18px;height:18px}
   .fld{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:10px}.fld input[type=range]{flex:1}.fld select{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--edge);padding:0 8px;font:inherit;background:#fff}
+  .cowalert{position:absolute;z-index:11;left:8px;right:8px;margin:0 auto;width:fit-content;max-width:calc(100vw - 16px);top:calc(60px + var(--safe-t));display:flex;align-items:center;gap:8px;min-height:44px;
+    padding:6px 16px 6px 10px;background:#fff3c4;border:2px solid #e0b64d;border-radius:999px;font-weight:600;font-size:13.5px;line-height:1.25;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.28);animation:cowpulse 1s ease-in-out infinite}
+  .cowalert[hidden]{display:none}.cowalert svg{width:36px;height:24px;flex:none}
+  @keyframes cowpulse{50%{box-shadow:0 0 0 9px rgba(224,182,77,.38),0 4px 14px rgba(0,0,0,.28)}}
+  body.cow-on .infocard{top:calc(124px + var(--safe-t))}
+  @media (max-width:420px){ .cowalert{font-size:12.5px;padding:5px 12px 5px 8px} .cowalert svg{width:30px;height:20px} }
+  .cow2d{position:absolute;inset:6% 2%;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}.cow2d svg{width:100%;height:100%}
+  .sfxrow{margin:0 0 12px}
   .details{margin-top:8px}
   .drow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--edge)}
   .drow span{color:var(--muted);flex:none}.drow b{font-weight:600;text-align:right}
@@ -187,6 +195,7 @@
   .caption{bottom:calc(var(--hb,80px) + 2px + var(--safe-b))}
   .hintbar{bottom:calc(var(--hb,80px) + 32px + var(--safe-b))}
   .toast{bottom:calc(var(--hb,80px) + 112px + var(--safe-b))}
+  @media (max-width:520px){ .phchip{display:none} .badge span{font-size:9px;padding:1px 5px} .badge{top:3px;left:3px} }
   @media (max-width:820px){
     .tool,.seed{width:44px;height:50px}
     .tool span,.seed span{display:none}
@@ -246,6 +255,11 @@
     </button>
   </div>
 
+  <button class="cowalert" id="cowAlert" type="button" hidden role="alert">
+    <svg viewBox="0 0 48 32" aria-hidden="true"><ellipse cx="22" cy="17" rx="14" ry="8" fill="#f6f3ec" stroke="#2b2724" stroke-width="1.5"/><ellipse cx="17" cy="15" rx="4" ry="3" fill="#2b2724"/><ellipse cx="27" cy="19" rx="3" ry="2.4" fill="#2b2724"/><rect x="12" y="22" width="3" height="7" rx="1.5" fill="#f6f3ec" stroke="#2b2724"/><rect x="29" y="22" width="3" height="7" rx="1.5" fill="#f6f3ec" stroke="#2b2724"/><circle cx="38" cy="13" r="6" fill="#f6f3ec" stroke="#2b2724" stroke-width="1.5"/><ellipse cx="41" cy="15" rx="3.5" ry="2.5" fill="#e9a8a0"/><circle cx="37" cy="11.5" r="1" fill="#2b2724"/><path d="M34 8l-2-4M42 8l2-4" stroke="#c9b98a" stroke-width="2" stroke-linecap="round"/></svg>
+    <span id="cowAlertText"></span>
+  </button>
+
   <section class="pop" id="popTime" hidden aria-label="Time of day">
     <h3 id="clockLabel"></h3>
     <p class="sub"><span id="timeLeft"></span> · A day lasts 90 seconds. When it ends, the sky you chose decides how your plants fare.</p>
@@ -299,6 +313,7 @@
       <div id="tabLearn" class="learn" hidden></div>
       <div id="tabSettings" class="settings" hidden>
         <p>Your garden saves on this device, in this browser.</p>
+        <label class="chk sfxrow"><input type="checkbox" id="sfxCow"> Play a moo when a cow arrives</label>
         <div id="voiceBox" class="voicebox">
           <h3>Read aloud</h3>
           <p>The plant card has a speaker button, or press R. It uses your device's own voice, so it costs nothing. Some browsers use online voices.</p>
@@ -399,7 +414,8 @@ const LEARN = {
 };
 const SEASONS = ['Spring','Summer','Autumn','Winter'];
 const DAYS_PER_SEASON = 24;
-const COLS = 4, ROWS = 3;
+const COLS = 6, ROWS = 6, LAYOUT = 'g6';   /* a 6 x 6 bed: 36 plots, three times the first 4 x 3 bed */
+const defaultPh = i => +(5.4 + ((i*7+3)%23)/10).toFixed(1);   /* varied starting soil, 5.4 to 7.6 */
 const SAVE_KEY = 'kitchen-garden-v2';
 const DAY_SECONDS = 90;   /* one in-game day = 90 real seconds */
 const LOG_MAX = 90;
@@ -415,15 +431,22 @@ let selected = 0;
 let mode3d = false;
 
 function blankPlot(){ return {plant:null, growth:0, water:50, health:100, weeds:false, fed:false, ph:6.5, treated:false}; }
+/* an older 4 x 3 bed goes into the middle of the new 6 x 6 bed */
+function placeOld(list){
+  const out = Array(COLS*ROWS).fill(null);
+  list.slice(0,12).forEach((pl,i)=>{ out[(Math.floor(i/4)+1)*COLS + (i%4)+1] = pl; });
+  return out;
+}
 function fresh(){
-  const plots = Array.from({length:COLS*ROWS}, blankPlot);
-  plots[0] = {...blankPlot(), plant:'tomato',    growth:3, water:55, ph:6.4};
-  plots[1] = {...blankPlot(), plant:'coriander', growth:2, water:48, ph:6.5};
-  plots[2] = {...blankPlot(), plant:'spinach',   growth:5, water:60, ph:6.0};   // a little too acidic for spinach: a first lesson
-  plots[5] = {...blankPlot(), plant:'chilli',    growth:2, water:40, weeds:true, ph:6.8};
-  plots[6] = {...blankPlot(), plant:'carrot',    growth:1, water:22, ph:5.3};   // too acidic for carrots
-  [[3,5.6],[4,7.4],[7,6.3],[8,6.6],[9,7.8],[10,6.0],[11,6.9]].forEach(([i,v])=>{ plots[i].ph = v; });
-  return {day:1, t:0, sky:40, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
+  const old = Array.from({length:12}, blankPlot);
+  old[0] = {...blankPlot(), plant:'tomato',    growth:3, water:55, ph:6.4};
+  old[1] = {...blankPlot(), plant:'coriander', growth:2, water:48, ph:6.5};
+  old[2] = {...blankPlot(), plant:'spinach',   growth:5, water:60, ph:6.0};   // a little too acidic for spinach: a first lesson
+  old[5] = {...blankPlot(), plant:'chilli',    growth:2, water:40, weeds:true, ph:6.8};
+  old[6] = {...blankPlot(), plant:'carrot',    growth:1, water:22, ph:5.3};   // too acidic for carrots
+  [[3,5.6],[4,7.4],[7,6.3],[8,6.6],[9,7.8],[10,6.0],[11,6.9]].forEach(([i,v])=>{ old[i].ph = v; });
+  const plots = placeOld(old).map((pl,i)=> pl || {...blankPlot(), ph:defaultPh(i)});
+  return {day:1, t:0, sky:40, layout:LAYOUT, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
 }
 function save(){
   try{ S.lastSeen = Date.now(); if(typeof paused !== 'undefined') S.paused = paused; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
@@ -432,10 +455,11 @@ function save(){
 function sanitize(s){
   if(!s || typeof s !== 'object') return null;
   const num = (v,d,lo,hi) => (typeof v === 'number' && isFinite(v)) ? clamp(v,lo,hi) : d;
-  const raw = Array.isArray(s.plots) ? s.plots : [];
+  let raw = Array.isArray(s.plots) ? s.plots : [];
+  if(s.layout !== LAYOUT) raw = placeOld(raw);          // saved before the bigger bed existed
   const plots = Array.from({length:COLS*ROWS}, (_,i)=>{
     const r = raw[i];
-    if(!r || typeof r !== 'object') return blankPlot();
+    if(!r || typeof r !== 'object') return {...blankPlot(), ph:defaultPh(i)};
     const water = num(r.water,50,0,100), weeds = !!r.weeds, ph = num(r.ph,6.5,PH_MIN,PH_MAX), treated = !!r.treated;
     if(!r.plant || !PLANTS[r.plant]) return {...blankPlot(), water, weeds, ph, treated};
     return {plant:r.plant, growth:num(r.growth,0,0,PLANTS[r.plant].days), water, health:num(r.health,100,1,100), weeds, fed:!!r.fed, ph, treated};
@@ -444,7 +468,7 @@ function sanitize(s){
   if(s.basket && typeof s.basket === 'object') Object.values(PLANTS).forEach(P=>{ const n = s.basket[P.unit]; if(typeof n === 'number' && isFinite(n) && n>0) basket[P.unit] = Math.floor(Math.min(n,99999)); });
   const day = Math.floor(num(s.day,1,1,1e6));
   const log = Array.isArray(s.log) ? s.log.filter(e=>e && typeof e.t==='string' && typeof e.d==='number' && isFinite(e.d)).slice(0,LOG_MAX).map(e=>({t:e.t.slice(0,200), d:Math.floor(e.d), day:false})) : [];
-  return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:num(s.sky,40,0,100), plots, basket, paused:!!s.paused,
+  return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:num(s.sky,40,0,100), layout:LAYOUT, plots, basket, paused:!!s.paused,
           lastSeen:(typeof s.lastSeen === 'number' && isFinite(s.lastSeen)) ? s.lastSeen : null,
           log: log.length ? log : [{t:'Welcome back to your garden.', d:day, day:false}]};
 }
@@ -532,6 +556,7 @@ const gridEl = $('grid');
 
 function buildGrid(){
   gridEl.innerHTML = '';
+  gridEl.style.setProperty('--cols', COLS); document.documentElement.style.setProperty('--ar', COLS/ROWS);
   S.plots.forEach((_,i)=>{
     const b = document.createElement('button');
     b.className = 'tile'; b.dataset.i = i; b.setAttribute('role','gridcell');
@@ -565,6 +590,7 @@ function renderTile(i){
     html += `<div class="empty-hint">${tool.startsWith('seed:')?'Tap to plant':'Empty'}</div><span class="phchip">pH ${p.ph.toFixed(1)}</span>`;
   }
   if(p.weeds) html += weedsSVG();
+  if(cow && i===cowCell()) html += `<div class="cow2d">${COW_SVG}</div>`;
   t.innerHTML = html;
   t.setAttribute('aria-label', P ? `${P.name}, ${ready?'ready to harvest':'growing'}${p.weeds?', weedy':''}` : 'Empty soil');
 }
@@ -663,8 +689,8 @@ function renderInfo(){
 /* ---------- read aloud (uses the speech built into the browser: free, no accounts) ---------- */
 const VOICE_KEY = 'kitchen-garden-voice';
 const canSpeak = (()=>{ try{ return 'speechSynthesis' in window && !!window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined' && !!SpeechSynthesisUtterance; }catch(e){ return false; } })();
-let VP = {auto:false, rate:0.95, voice:''};
-try{ const v = JSON.parse(localStorage.getItem(VOICE_KEY)||'null'); if(v && typeof v==='object') VP = {auto:!!v.auto, rate:clamp(+v.rate||0.95,0.7,1.3), voice:typeof v.voice==='string'?v.voice:''}; }catch(e){}
+let VP = {auto:false, rate:0.95, voice:'', sfx:true};
+try{ const v = JSON.parse(localStorage.getItem(VOICE_KEY)||'null'); if(v && typeof v==='object') VP = {auto:!!v.auto, rate:clamp(+v.rate||0.95,0.7,1.3), voice:typeof v.voice==='string'?v.voice:'', sfx:v.sfx!==false}; }catch(e){}
 function saveVoicePrefs(){ try{ localStorage.setItem(VOICE_KEY, JSON.stringify(VP)); }catch(e){} }
 let speaking = false, speakId = 0, speakTimer;
 const ICON_SPEAK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#3f7a4a"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" stroke="#3f7a4a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
@@ -872,6 +898,7 @@ function toast(msg){
 function addLog(t, d){ S.log.unshift({t, d:d||S.day, day:false}); if(S.log.length > LOG_MAX) S.log.length = LOG_MAX; }
 
 function useTool(i){
+  if(cow && cow.state!=='flee' && i===cowCell()){ shoo(); return; }
   selected = i; lockSel = Date.now()+8000;
   if(tool==='inspect'){ infoOpen = true; renderInfo(); markSel(); showInfo(); if(VP.auto) speakLines(speechLines()); else if(speaking) stopSpeech(); return; }   // look only: no change, no save
   showInfo();
@@ -955,6 +982,8 @@ function endDay(opts={}){
     if(Math.random() < 0.10 + rainAmt*0.25) p.weeds = true;  // rain wakes the weeds
   });
   S.day += 1; S.t = 0;
+  if(cow){ cow = null; renderCowUI(); syncCow(); }
+  planCow();
   const ready = S.plots.filter(p=>p.plant && p.growth>=PLANTS[p.plant].days).length;
   addLog(`${away ? 'While you were away' : 'Overnight'}: ${skyName(v).toLowerCase()}.`, S.day);
   if(rainWater>0) addLog('The beds drank in the rain.', S.day);
@@ -1014,11 +1043,127 @@ function rest(){
   }, 700);
 }
 
+
+/* ---------- the cow: she turns up without warning, wanders in and eats your plants until you shoo her away ---------- */
+const COW = {speed:0.6, leaveSpeed:0.9, fleeSpeed:3.4, biteEvery:3.2, damage:30, maxBites:5, cooldown:60};
+const COW_SVG = `<svg viewBox="0 0 48 32" aria-hidden="true"><ellipse cx="22" cy="17" rx="14" ry="8" fill="#f6f3ec" stroke="#2b2724" stroke-width="1.5"/><ellipse cx="17" cy="15" rx="4" ry="3" fill="#2b2724"/><ellipse cx="27" cy="19" rx="3" ry="2.4" fill="#2b2724"/><rect x="12" y="22" width="3" height="7" rx="1.5" fill="#f6f3ec" stroke="#2b2724"/><rect x="29" y="22" width="3" height="7" rx="1.5" fill="#f6f3ec" stroke="#2b2724"/><circle cx="38" cy="13" r="6" fill="#f6f3ec" stroke="#2b2724" stroke-width="1.5"/><ellipse cx="41" cy="15" rx="3.5" ry="2.5" fill="#e9a8a0"/><circle cx="37" cy="11.5" r="1" fill="#2b2724"/><path d="M34 8l-2-4M42 8l2-4" stroke="#c9b98a" stroke-width="2" stroke-linecap="round"/></svg>`;
+let cow = null, cowAtT = null, cowCooldown = 0, cowAudio = null;
+const gridPos = i => ({x:i%COLS, y:Math.floor(i/COLS)});
+function planCow(){
+  /* from day 2, roughly 4 days in 10 a cow shows up at a random moment of the day */
+  const from = Math.max(12, S.t + 8);
+  cowAtT = (S.day >= 2 && from < 78 && Math.random() < 0.45) ? from + Math.random()*(78 - from) : null;
+}
+function cowCell(){
+  if(!cow) return -1;
+  const c = Math.round(cow.x), r = Math.round(cow.y);
+  return (c>=0 && c<COLS && r>=0 && r<ROWS) ? r*COLS + c : -1;
+}
+function pickCowTarget(){
+  const planted = S.plots.map((p,i)=>p.plant ? i : -1).filter(i=>i>=0);
+  if(!planted.length) return null;
+  const cx = cow ? cow.x : (COLS-1)/2, cy = cow ? cow.y : (ROWS-1)/2;
+  const score = i => { const g = gridPos(i); return Math.hypot(g.x-cx, g.y-cy) + Math.random()*2.5; };   // usually something close, not always
+  return planted.map(i=>[score(i),i]).sort((a,b)=>a[0]-b[0])[0][1];
+}
+function syncCow(){
+  if(!mode3d) return;
+  Garden3D.setCow(cow ? {x:cow.x, y:cow.y, heading:cow.heading, moving: !paused && cow.state!=='graze', grazing: cow.state==='graze', flee: cow.state==='flee', alert: cow.state==='in' || cow.state==='graze'} : null);
+}
+function renderCowUI(){
+  const on = !!cow && cow.state!=='flee' && cow.state!=='leave';
+  $('cowAlert').hidden = !on; document.body.classList.toggle('cow-on', on);
+  if(on) $('cowAlertText').textContent = cow.state==='graze' ? 'The cow is eating your plants! Tap her to shoo.' : 'A cow is coming in! Tap her to shoo.';
+}
+function moo(){
+  if(!VP.sfx) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    cowAudio = cowAudio || new AC(); if(cowAudio.state==='suspended') cowAudio.resume();
+    const t = cowAudio.currentTime, o = cowAudio.createOscillator(), g = cowAudio.createGain(), f = cowAudio.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(150,t); o.frequency.linearRampToValueAtTime(108,t+0.35); o.frequency.linearRampToValueAtTime(84,t+0.95);
+    f.type = 'lowpass'; f.frequency.value = 650;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.08); g.gain.exponentialRampToValueAtTime(0.0001,t+1.05);
+    o.connect(f); f.connect(g); g.connect(cowAudio.destination); o.start(t); o.stop(t+1.1);
+  }catch(e){}
+}
+function spawnCow(force){
+  if(cow) return false;
+  const target = pickCowTarget();
+  if(target===null && !force) return false;
+  const side = Math.floor(Math.random()*4), along = Math.random();
+  const x = side===0 ? -2.8 : side===1 ? COLS+1.8 : along*(COLS-1), y = side===2 ? -2.8 : side===3 ? ROWS+1.8 : along*(ROWS-1);
+  const t = target===null ? Math.floor(COLS*ROWS/2) : target, tp = gridPos(t);
+  cow = {x, y, heading:Math.atan2(tp.x-x, tp.y-y), state:'in', target:t, bites:0, graze:0, eaten:[], nibbled:[], shooed:false};
+  renderCowUI(); syncCow(); moo();
+  toast('Moo! A cow is walking into your garden. Tap her to shoo her away.');
+  return true;
+}
+function awayDir(){
+  const dx = cow.x - (COLS-1)/2, dy = cow.y - (ROWS-1)/2, d = Math.hypot(dx,dy);
+  return d < 0.2 ? {x:1,y:0} : {x:dx/d, y:dy/d};
+}
+function moveCow(tx,ty,step){
+  const dx = tx-cow.x, dy = ty-cow.y, d = Math.hypot(dx,dy);
+  if(d > 0.001){ cow.heading = Math.atan2(dx,dy); const k = Math.min(1, step/d); cow.x += dx*k; cow.y += dy*k; }
+}
+function cowBite(){
+  const i = cowCell(); cow.bites++;
+  const p = i>=0 ? S.plots[i] : null;
+  if(p && p.plant){
+    const P = PLANTS[p.plant], name = P.name.toLowerCase();
+    p.health -= COW.damage; fx3('munch', i);
+    if(p.health <= 0){ cow.eaten.push(name); S.plots[i] = {...blankPlot(), weeds:p.weeds, ph:p.ph, treated:p.treated}; toast(`The cow ate the ${name}!`); }
+    else { cow.nibbled.push(name); toast(`The cow is munching your ${name}!`); }
+    renderTile(i); renderInfo(); renderHint(); render3D(); save();
+  }else if(p && p.weeds){
+    p.weeds = false; fx3('munch', i); toast('The cow ate the weeds. Thanks, cow!'); renderTile(i); render3D(); save();
+  }
+  if(cow.bites >= COW.maxBites){ cow.state = 'leave'; }
+  else if(cow.bites % 2 === 0 || !(p && p.plant)){ const t = pickCowTarget(); if(t===null) cow.state = 'leave'; else { cow.target = t; cow.state = 'in'; } }
+  renderCowUI();
+}
+function listAndNames(a){ return a.length<3 ? a.join(' and ') : a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function endCow(){
+  const c = cow; cow = null; cowCooldown = COW.cooldown;
+  const lost = [...new Set(c.eaten)], hurt = [...new Set(c.nibbled)].filter(x=>!lost.includes(x));
+  const cost = lost.length ? ` She ate the ${listAndNames(lost)}.` : hurt.length ? ` She nibbled the ${listAndNames(hurt)}.` : ' She did not touch a thing.';
+  addLog((c.shooed ? 'You shooed a cow out of the garden.' : 'A cow wandered through the garden and left.') + cost);
+  renderCowUI(); syncCow(); renderJournal(); renderHint(); save();
+}
+function shoo(){
+  if(!cow || cow.state==='flee') return false;
+  cow.state = 'flee'; cow.shooed = true;
+  const i = cowCell(); fx3('poof', i>=0 ? i : 0);
+  toast('Shoo! The cow trots away.');
+  renderCowUI(); syncCow();
+  return true;
+}
+function tickCow(dt){
+  cowCooldown = Math.max(0, cowCooldown - dt);
+  if(!cow){ if(cowAtT!==null && S.t>=cowAtT && cowCooldown<=0){ cowAtT = null; spawnCow(); } return; }
+  const before = cowCell();
+  if(cow.state==='in'){
+    const tp = gridPos(cow.target); moveCow(tp.x, tp.y, COW.speed*dt);
+    if(Math.hypot(tp.x-cow.x, tp.y-cow.y) < 0.05){ cow.state = 'graze'; cow.graze = 0; renderCowUI(); }
+  }else if(cow.state==='graze'){
+    cow.graze += dt; if(cow.graze >= COW.biteEvery){ cow.graze = 0; cowBite(); }
+  }else{
+    const a = awayDir(), sp = cow.state==='flee' ? COW.fleeSpeed : COW.leaveSpeed;
+    cow.x += a.x*sp*dt; cow.y += a.y*sp*dt; cow.heading = Math.atan2(a.x, a.y);
+    if(cow.x < -3.2 || cow.x > COLS+2.2 || cow.y < -3.2 || cow.y > ROWS+2.2){ endCow(); return; }
+  }
+  syncCow();
+  if(!mode3d && cowCell() !== before) renderAllTiles();
+}
+$('cowAlert').addEventListener('click', shoo);
+
 /* the clock: 90 real seconds per day, paused while the tab is hidden */
 let lastTick = performance.now(), saveCounter = 0;
 function advance(dt){
   if(paused || resting || dragging) return;
   S.t = Math.min(DAY_SECONDS, S.t + dt);
+  tickCow(dt);
   if(S.t >= DAY_SECONDS){ rest(); return; }
   renderTime();
   if(++saveCounter % 50 === 0) save();
@@ -1047,7 +1192,7 @@ document.addEventListener('pointerdown', e=>{
   if(!e.target.closest('.pop, #btnDay, #btnSky')) closePops();
 });
 
-const togglePause = ()=>{ paused = !paused; renderTime(); save(); };
+const togglePause = ()=>{ paused = !paused; renderTime(); syncCow(); save(); };
 $('btnPause').addEventListener('click', togglePause);
 $('btnPause2').addEventListener('click', togglePause);
 $('btnNight').addEventListener('click', rest);
@@ -1154,6 +1299,7 @@ function renderLearn(){
     <p class="tiny">These are simple rules of thumb from common gardening advice. Your local soil and climate may differ.</p>`;
 }
 
+$('sfxCow').checked = VP.sfx; $('sfxCow').addEventListener('change', e=>{ VP.sfx = e.target.checked; saveVoicePrefs(); });
 $('voiceAuto').addEventListener('change', e=>{ VP.auto = e.target.checked; saveVoicePrefs(); });
 $('voiceRate').addEventListener('input', e=>{ VP.rate = clamp(+e.target.value||0.95,0.7,1.3); saveVoicePrefs(); });
 $('voiceSel').addEventListener('change', e=>{ VP.voice = e.target.value; saveVoicePrefs(); });
@@ -1181,8 +1327,8 @@ $('sheet').addEventListener('pointerdown', e=>{ if(e.target===$('sheet')) closeS
 document.querySelectorAll('.tab').forEach(b=> b.addEventListener('click', ()=> openSheet(b.dataset.tab)));
 $('btnReset').addEventListener('click', ()=>{
   if(confirm('Start a new garden? Your current garden will be cleared.')){
-    restId++; resting = false; $('night').classList.remove('on'); paused = false; previewT = null;
-    S = fresh(); save(); closeSheet(); renderAll();
+    restId++; resting = false; $('night').classList.remove('on'); paused = false; previewT = null; cow = null; cowCooldown = 0;
+    S = fresh(); planCow(); save(); closeSheet(); renderAll();
   }
 });
 
@@ -1191,8 +1337,9 @@ const VIEW_KEY = 'kitchen-garden-view';
 const wantSimple = (()=>{ try{ return localStorage.getItem(VIEW_KEY)==='2d'; }catch(e){ return false; } })();
 if(!wantSimple && window.Garden3D && Garden3D.init($('stage3d'), {
   onPick: i => useTool(i),
-  onHover: i => { if(i>=0 && i!==selected) select(i); }
-})){
+  onHover: i => { if(i>=0 && i!==selected) select(i); },
+  onCow: () => shoo()
+}, {cols:COLS, rows:ROWS})){
   mode3d = true; document.body.classList.add('mode3d');
 }
 $('btnView').textContent = mode3d ? 'Switch to simple 2D view' : (wantSimple ? 'Switch to 3D view' : 'Simple 2D view (3D is not available here)');
@@ -1216,12 +1363,14 @@ $('stage').addEventListener('keydown', e=>{
 document.addEventListener('keydown', e=>{
   if(e.key==='Escape'){ closePops(); closeSheet(); closeModal(); stopSpeech(); return; }
   if(e.target.closest('input, textarea, select')) return;
+  if((e.key==='c' || e.key==='C') && !e.ctrlKey && !e.metaKey && !e.altKey){ if(cow){ e.preventDefault(); shoo(); } return; }
   if((e.key==='r' || e.key==='R') && !e.ctrlKey && !e.metaKey && !e.altKey){ if(canSpeak){ e.preventDefault(); toggleSpeech(); } return; }
   const n = e.key==='0' ? 10 : parseInt(e.key,10);
   if(n>=1 && n<=HOTKEYS.length && !e.ctrlKey && !e.metaKey && !e.altKey){ chooseTool(HOTKEYS[n-1]); }
 });
 
 const awayOnLoad = S.lastSeen ? applyAway((Date.now() - S.lastSeen)/1000) : null;
+planCow();
 buildGrid(); renderAll(); save();
 if(awayOnLoad) showWelcome(awayOnLoad);
 document.addEventListener('visibilitychange', ()=>{
@@ -1232,7 +1381,7 @@ document.addEventListener('visibilitychange', ()=>{
 });
 window.addEventListener('pagehide', save);
 showHint('Drag to look around · scroll or pinch to zoom · tap a plot to use your tool', 8000);
-window.__garden = {get state(){return S;}, rest, useTool, select:(i)=>select(i,true), advance, applyAway, showWelcome, openShare, load, sanitize, get resting(){return resting;}, get paused(){return paused;}};
+window.__garden = {get state(){return S;}, rest, useTool, select:(i)=>select(i,true), advance, spawnCow, shoo, tickCow, planCow, get cow(){return cow;}, get cowAtT(){return cowAtT;}, COW, applyAway, showWelcome, openShare, load, sanitize, get resting(){return resting;}, get paused(){return paused;}};
 })();
 </script>
 </body>
