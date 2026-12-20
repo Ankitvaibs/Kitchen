@@ -166,6 +166,10 @@
   .needbtn:hover,.morebtn:hover{background:#eef4ea}
   .need .needbtn{background:var(--leaf-dark);color:#fff;border-color:var(--leaf-dark)}
   .needrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .details{margin-top:8px}
+  .drow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--edge)}
+  .drow span{color:var(--muted);flex:none}.drow b{font-weight:600;text-align:right}
+  .infocard .tiny{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.4}
   .phchip{position:absolute;top:5px;right:5px;background:rgba(255,253,247,.9);border-radius:999px;font-size:10.5px;font-weight:700;padding:1px 6px}
   .phchip.bad{background:#fde3d8;color:#a33a1f}
   .learn .guide{margin:0 0 14px}.learn h3{font-size:16.5px;color:var(--leaf-dark);margin-bottom:4px}.learn p{margin:4px 0;font-size:14px;line-height:1.5}
@@ -176,7 +180,7 @@
   .caption{bottom:calc(var(--hb,80px) + 2px + var(--safe-b))}
   .hintbar{bottom:calc(var(--hb,80px) + 32px + var(--safe-b))}
   .toast{bottom:calc(var(--hb,80px) + 112px + var(--safe-b))}
-  @media (max-width:760px){
+  @media (max-width:820px){
     .tool,.seed{width:44px;height:50px}
     .tool span,.seed span{display:none}
     .tool svg{width:28px;height:28px}.seed svg{width:34px;height:34px}
@@ -188,9 +192,10 @@
     .hotbar{flex-direction:column;align-items:center;gap:4px;padding:5px}
     .hotbar .sep{display:none}
     .hotbar .group{gap:3px}
-    .tool,.seed{width:46px;height:46px}
+    .tool,.seed{width:44px;height:46px}
     .tool svg{width:26px;height:26px}.seed svg{width:32px;height:32px}
   }
+  @media (max-width:340px) and (orientation:portrait){ .tool,.seed{width:40px} .hotbar .group{gap:2px} }
   @media (max-width:520px){
     .pill{padding:0 11px}
     .pill .skyname{display:none}
@@ -289,7 +294,7 @@
         <p>Your garden saves on this device, in this browser.</p>
         <button class="btn" id="btnView" type="button">Switch to simple 2D view</button>
         <button class="btn" id="btnReset" type="button">Start a new garden</button>
-        <p style="margin-top:6px">Controls: drag to look around, scroll or pinch to zoom, tap a plot to use your tool. Keys: arrows move, Enter uses the tool, 1 to 9 and 0 pick a tool or seed.</p>
+        <p style="margin-top:6px">Controls: drag to look around, scroll or pinch to zoom, tap a plot to use your tool. Keys: arrows move, Enter uses the tool, 1 to 9 and 0 pick a tool or seed. "No action" (key 1) lets you look at plants without changing anything.</p>
       </div>
     </div>
   </div>
@@ -482,6 +487,7 @@ function weedsSVG(){
     <path d="M8 40 q2 -22 8 -26 q-1 14 4 26z M22 40 q-1 -16 -8 -20 q9 2 12 20z M70 40 q3 -24 10 -28 q-2 14 3 28z M84 40 q-2 -14 -9 -17 q10 1 13 17z M44 40 q1 -14 7 -18 q-1 10 3 18z" fill="#8bbf4f" opacity=".95"/></svg>`;
 }
 const ICONS = {
+  inspect:`<svg viewBox="0 0 32 32"><path d="M3 16 Q16 4 29 16 Q16 28 3 16z" fill="#fff" stroke="#3f7a4a" stroke-width="2"/><circle cx="16" cy="16" r="5" fill="#3f7a4a"/><circle cx="17.6" cy="14.4" r="1.6" fill="#fff"/></svg>`,
   water:  `<svg viewBox="0 0 32 32"><path d="M16 3 C16 3 6 14 6 20 a10 10 0 0 0 20 0 C26 14 16 3 16 3z" fill="#5aa9d6"/><path d="M11 21 a5 5 0 0 0 4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/></svg>`,
   weed:   `<svg viewBox="0 0 32 32"><path d="M9 28 q1 -10 7 -14 M16 28 q0 -12 0 -20 M23 28 q-1 -10 -7 -14" stroke="#8bbf4f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M5 28h22" stroke="#7b5b3f" stroke-width="3" stroke-linecap="round"/></svg>`,
   feed:   `<svg viewBox="0 0 32 32"><path d="M6 14h20l-2 13H8z" fill="#8a6a4b"/><path d="M9 14 q7 -9 14 0" fill="#a9825c"/><circle cx="13" cy="21" r="1.6" fill="#5e4430"/><circle cx="19" cy="22" r="1.6" fill="#5e4430"/><circle cx="16" cy="18" r="1.4" fill="#5e4430"/></svg>`,
@@ -496,6 +502,7 @@ const SKY_ICONS = {
   rain: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4.5 4.5 0 0 1 .4-9A6 6 0 0 1 19 7.5 3.8 3.8 0 0 1 18 15z" fill="#aebdca" stroke="#7a8d9e" stroke-width="1.2"/><g stroke="#4f95c5" stroke-width="2" stroke-linecap="round"><path d="M8 18l-1 3M13 18l-1 3M18 18l-1 3"/></g></svg>`
 };
 const TOOLS = [
+  {id:'inspect', label:'No action', help:'No action: tap a plant or plot to see its status and details. Nothing changes.'},
   {id:'water',   label:'Water',   help:'Water: tap a plant to water it. Skip it if rain is coming.'},
   {id:'weed',    label:'Weed',    help:'Weed: tap a plot with weeds to clear them.'},
   {id:'feed',    label:'Compost', help:'Compost: a boost overnight. It also steadies soil pH toward neutral.'},
@@ -590,10 +597,25 @@ function phBar(ph, key){
   const r = key && PH_RANGE[key];
   return `<div class="phbar" style="--v:${pos(ph)};${r?`--lo:${pos(r[0])};--hi:${pos(r[1])}`:''}"><i class="band"></i><i class="mark"></i></div>`;
 }
+function stageName(p,P){ const g = p.growth/P.days; return g>=1 ? 'Ready to harvest' : g<0.2 ? 'Seedling' : g<0.55 ? 'Young plant' : 'Maturing'; }
+function detailsBlock(p,P){
+  const [lo,hi] = PH_RANGE[p.plant], [a,b] = LIKES[p.plant], d = phDist(p), left = Math.max(0, Math.ceil(P.days - p.growth));
+  const phNote = d===0 ? 'in range' : (p.ph<lo ? `${d.toFixed(1)} too acidic` : `${d.toFixed(1)} too alkaline`);
+  const row = (k,v) => `<div class="drow"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="details"><div class="needhead">Details</div>
+    ${row('Stage', esc(stageName(p,P)))}
+    ${row('Harvest in', left===0 ? 'now' : `about ${left} day${left>1?'s':''}`)}
+    ${row('Health / water', `${Math.round(p.health)}% / ${Math.round(p.water)}%`)}
+    ${row('Soil pH', `${p.ph.toFixed(1)} (${phNote}); likes ${lo.toFixed(1)} to ${hi.toFixed(1)}`)}
+    ${row('Weather it likes', esc(skyName(a+1)) + ' to ' + esc(skyName(b-1)))}
+    ${row('Yield', `${P.yield} ${esc(P.unit)}${P.regrow>0?', grows back':', one harvest'}`)}
+    ${row('Right now', [p.weeds?'weedy':'no weeds', p.fed?'fed with compost':'not fed'].join(', '))}
+    <p class="tiny">${esc(P.tip)}</p></div>`;
+}
 let infoOpen = false, hoverInfo = false, lockSel = 0, infoTimer;
 function showInfo(){
   const el = $('info'); el.classList.add('show'); clearTimeout(infoTimer);
-  if(!hoverInfo && !infoOpen) infoTimer = setTimeout(()=> el.classList.remove('show'), 11000);
+  if(!hoverInfo && !infoOpen && tool!=='inspect') infoTimer = setTimeout(()=> el.classList.remove('show'), 11000);
 }
 function renderInfo(){
   const p = S.plots[selected], P = p.plant && PLANTS[p.plant], el = $('info');
@@ -614,6 +636,7 @@ function renderInfo(){
   el.innerHTML = `<div class="ihead"><h3>${P.name}</h3>${statusChip(p)}</div>
     ${m('Health',p.health,'m-health')}${m('Water',p.water,'m-water')}${m('Growth',p.growth/P.days*100,'m-grow')}
     <div class="meter m-ph"><span>pH ${p.ph.toFixed(1)}</span>${phBar(p.ph,p.plant)}</div>
+    ${infoOpen ? detailsBlock(p,P) : ''}
     <div class="needs"><div class="needhead">Needs right now</div>${shown.length ? shown.map(needBlock).join('') : `<div class="need lo"><b>Nothing urgent. ${esc(P.name)} is happy.</b>${mood?`<p>${mood}</p>`:''}</div>`}</div>
     <div class="needrow"><button class="morebtn" type="button">${infoOpen?'Show less':'Why? Learn more'}</button><button class="needbtn" data-learn="${p.plant}" type="button">${esc(P.name)} guide</button></div>`;
 }
@@ -639,7 +662,12 @@ function renderTools(){
   $('toolCaption').textContent = t ? t.help : `Plant ${PLANTS[tool.slice(5)].name.toLowerCase()}: tap an empty plot. ${PLANTS[tool.slice(5)].tip}`;
   setHb();
 }
-function chooseTool(id){ tool = id; renderTools(); renderAllTiles(); }
+function chooseTool(id){
+  const was = tool; tool = id;
+  if(id==='inspect'){ infoOpen = true; renderInfo(); showInfo(); }
+  else if(was==='inspect'){ infoOpen = false; renderInfo(); showInfo(); }
+  renderTools(); renderAllTiles();
+}
 function setHb(){ const h = document.querySelector('.hotbar').getBoundingClientRect().height; document.documentElement.style.setProperty('--hb', Math.round(h + 8) + 'px'); }
 window.addEventListener('resize', setHb);
 
@@ -737,7 +765,9 @@ function toast(msg){
 function addLog(t, d){ S.log.unshift({t, d:d||S.day, day:false}); if(S.log.length > LOG_MAX) S.log.length = LOG_MAX; }
 
 function useTool(i){
-  selected = i; lockSel = Date.now()+8000; showInfo();
+  selected = i; lockSel = Date.now()+8000;
+  if(tool==='inspect'){ infoOpen = true; renderInfo(); markSel(); showInfo(); return; }   // look only: no change, no save
+  showInfo();
   const p = S.plots[i], P = p.plant && PLANTS[p.plant];
   if(tool.startsWith('seed:')){
     if(p.plant){ toast('That plot is already growing something.'); }
