@@ -673,7 +673,7 @@
     loadPhoto('grass.webp', function (t) { repeatTex(t, 24, 24); W.groundMat.map = t; W.groundMat.needsUpdate = true; });
     var pending = 0, rebuildSoon = function () {
       if (pending) return; pending = 1;
-      setTimeout(function () { pending = 0; W.plots.forEach(function (pl) { pl.sig = ''; }); if (W.lastS) sync(W.lastS, W.lastPlants); }, 60);
+      setTimeout(function () { pending = 0; W.plots.forEach(function (pl) { pl.sig = ''; }); if (W.lastS) sync(W.lastS, W.lastPlants, W.lastThirsty); }, 60);
     };
     ['tomato', 'spinach', 'chilli', 'coriander', 'carrot'].forEach(function (k) {
       loadPhoto('leaf-' + k + '.webp', function (t) { upgradeLeaf(k, t); rebuildSoon(); });
@@ -758,9 +758,9 @@
   function disposeGroup(g) {
     g.traverse(function (o) { if (o.geometry && o.geometry !== leafGeo) o.geometry.dispose(); if (o.material && !o.material.map && o.material !== stemMat && o.material !== stemMatWilt) o.material.dispose(); });
   }
-  function sync(S, PLANTS) {
+  function sync(S, PLANTS, thirsty) {
     if (!W) return;
-    W.lastS = S; W.lastPlants = PLANTS;
+    W.lastS = S; W.lastPlants = PLANTS; W.lastThirsty = thirsty;
     S.plots.forEach(function (p, i) {
       var pl = W.plots[i], P = p.plant && (typeof PLANTS === 'function' ? PLANTS(p) : PLANTS[p.plant]);
       var g = P ? clamp(p.growth / P.days, 0.02, 1) : 0, wilt = !!P && (p.health < 55 || p.water < 25);
@@ -782,7 +782,7 @@
       var wet = P ? clamp(p.water / 100, 0, 1) : 0.35;
       pl.tint.copy(W.soilBase).lerp(new T.Color(0x6a5547), wet * 0.85);
       pl.ready.visible = !!P && p.growth >= P.days;
-      pl.thirsty.visible = !!P && p.water < 30;
+      pl.thirsty.visible = !!P && (thirsty ? thirsty(p) : p.water < 30);
     });
   }
   function setSelected(i) {

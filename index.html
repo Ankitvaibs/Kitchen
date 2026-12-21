@@ -512,6 +512,12 @@ function skyName(v){
 }
 const skyThirst = v => 1.6 - 1.3*(v/100);               // how fast plants drink
 const skyRain   = v => Math.max(0,(v-50)/50) * 55;      // % water the rain adds
+/* Rain waters the plants as it falls: the day's rain is spread over the day, and whatever has not fallen yet counts as coming. */
+const rainLeft = () => has('sky') ? Math.max(0, skyRain(S.sky) - (S.rainDone||0)) : 0;
+function rainCovers(p){   // will the rain still to come keep this plant from going dry tonight?
+  const r = rainLeft(); if(!r || !p.plant) return false;
+  return clamp(p.water + r - plantOf(p).thirst*skyThirst(S.sky), 0, 100) >= 40;
+}
 const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
 /* Simple first levels. Level 1: Water, Harvest and seeds only (no weeds, no pH, no weather choice). Level 2: Weed, Compost and the sky. Level 3: soil pH, Lime, Sulphur and varieties. */
 const featuresAll = /[?&]features=all\b/.test(location.search);   // ?features=all switches everything on from Level 1 (tests use it)
@@ -880,7 +886,7 @@ function fresh(){
   }
   [[3,5.6],[4,7.4],[7,6.3],[8,6.6],[9,7.8],[10,6.0],[11,6.9]].forEach(([i,v])=>{ old[i].ph = v; });
   const plots = placeOld(old).map((pl,i)=> pl || {...blankPlot(), ph:defaultPh(i)});
-  return {day:1, t:0, sky:40, layout:LAYOUT, level:1, score:0, harvested:{}, harvestedV:{}, crops:cropsNow, mode:'classic', known:{}, met:metOf(plots), quizPopup:false, dyk:{day:0, n:0}, quiz:{box:{}, day:0, asked:0, right:0}, tally:{harvest:0, die:0, peek:0, plant:0, recall:0, weed:0, perfect:0}, sugg:{}, finished:false, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
+  return {day:1, t:0, sky:40, layout:LAYOUT, level:1, score:0, harvested:{}, harvestedV:{}, crops:cropsNow, mode:'classic', known:{}, met:metOf(plots), quizPopup:false, rainDone:0, dyk:{day:0, n:0}, quiz:{box:{}, day:0, asked:0, right:0}, tally:{harvest:0, die:0, peek:0, plant:0, recall:0, weed:0, perfect:0}, sugg:{}, finished:false, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
 }
 function save(){
   try{ S.lastSeen = Date.now(); if(typeof paused !== 'undefined') S.paused = paused; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
@@ -917,10 +923,10 @@ function sanitize(s){
   const met = metOf(plots); if(s.met && typeof s.met === 'object') Object.keys(PLANTS).forEach(k=>{ if(s.met[k]===true) met[k] = true; });
   const sq = (s.quiz && typeof s.quiz === 'object') ? s.quiz : {}, qbox = {};
   if(sq.box && typeof sq.box === 'object') Object.keys(sq.box).slice(0,200).forEach(id=>{ const m = /^(ph|sky|days|thirst|var):([a-z]+)$/.exec(id), r = sq.box[id]; if(m && PLANTS[m[2]] && r && typeof r === 'object') qbox[id] = {b:Math.floor(num(r.b,1,1,3)), due:Math.floor(num(r.due,0,0,1e6))}; });
-  const dk = (s.dyk && typeof s.dyk === 'object') ? s.dyk : {}, quizPopup = s.quizPopup === true;
+  const dk = (s.dyk && typeof s.dyk === 'object') ? s.dyk : {}, quizPopup = s.quizPopup === true, rainDone = num(s.rainDone,0,0,100);
   const quiz = {box:qbox, day:Math.floor(num(sq.day,0,0,1e6)), asked:Math.floor(num(sq.asked,0,0,1e6)), right:Math.floor(num(sq.right,0,0,1e6))};
   const log = Array.isArray(s.log) ? s.log.filter(e=>e && typeof e.t==='string' && typeof e.d==='number' && isFinite(e.d)).slice(0,LOG_MAX).map(e=>({t:e.t.slice(0,200), d:Math.floor(e.d), day:false})) : [];
-  return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:((s.level > 1 || featuresAll) ? num(s.sky,40,0,100) : 40), layout:LAYOUT, level:(Number.isInteger(s.level) && s.level>=1 && s.level<=MAX_LEVEL ? s.level : 1), score:Math.round(num(s.score,0,-99999,99999)), harvested, harvestedV, met, quiz, quizPopup, dyk:{day:Math.floor(num(dk.day,0,0,1e6)), n:Math.floor(num(dk.n,0,0,99))}, crops:(cropList.length>=5 ? cropList : CLASSIC_SET.slice()), mode:(MODES[s.mode] ? s.mode : 'classic'), known, tally, sugg, finished:!!s.finished, plots, basket, paused:!!s.paused,
+  return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:((s.level > 1 || featuresAll) ? num(s.sky,40,0,100) : 40), layout:LAYOUT, level:(Number.isInteger(s.level) && s.level>=1 && s.level<=MAX_LEVEL ? s.level : 1), score:Math.round(num(s.score,0,-99999,99999)), harvested, harvestedV, met, quiz, quizPopup, rainDone, dyk:{day:Math.floor(num(dk.day,0,0,1e6)), n:Math.floor(num(dk.n,0,0,99))}, crops:(cropList.length>=5 ? cropList : CLASSIC_SET.slice()), mode:(MODES[s.mode] ? s.mode : 'classic'), known, tally, sugg, finished:!!s.finished, plots, basket, paused:!!s.paused,
           lastSeen:(typeof s.lastSeen === 'number' && isFinite(s.lastSeen)) ? s.lastSeen : null,
           log: log.length ? log : [{t:'Welcome back to your garden.', d:day, day:false}]};
 }
@@ -1054,7 +1060,7 @@ function markSel(){
   if(mode3d) Garden3D.setSelected(selected);
 }
 function select(i, force){ if(i<0) return; if(!force && Date.now() < lockSel) return; selected = i; renderInfo(); markSel(); showInfo(); }
-function render3D(){ if(mode3d){ Garden3D.sync(S, plantOf); Garden3D.setSelected(selected); Garden3D.setSky(S.sky); } }
+function render3D(){ if(mode3d){ Garden3D.sync(S, plantOf, p=> p.water < 30 && !rainCovers(p)); Garden3D.setSelected(selected); Garden3D.setSky(S.sky); } }
 function fx3(kind, i){ if(mode3d) Garden3D.fx(kind, i); }
 
 function renderTile(i){
@@ -1066,7 +1072,7 @@ function renderTile(i){
   let html = '';
   if(P){
     html += `<svg class="plant-svg" viewBox="0 0 100 100" aria-hidden="true"><g class="plant ${droop?'droop':''}" style="transform-origin:50px 90px">${plantSVG(p.plant, grown)}</g></svg>`;
-    const low = p.water < 30;
+    const low = p.water < 30 && !rainCovers(p);
     html += `<div class="wbar"><i class="${low?'low':''}" style="width:${p.water}%"></i></div>`;
     html += `<div class="badge">${ready?'<span class="ready">Ready</span>':''}${low?'<span class="thirsty">Thirsty</span>':''}</div>${has('ph') ? `<span class="phchip ${phDist(p)>0.5 && hintsBase()?'bad':''}">pH ${p.ph.toFixed(1)}</span>` : ''}`;
   }else{
@@ -1087,7 +1093,8 @@ function needsFor(p, i){
   const add = (pri, title, why, tool, label, icon, short) => out.push({pri, title, why, tool, label, icon, short:short || firstSentence(why)});
   const name = P.name.toLowerCase();
   if(p.growth >= P.days) add(90, `Ready: pick the ${name}`, L.harvest, 'harvest', 'Harvest', 'harvest', firstSentence(L.harvest));
-  if(p.water < 25) add(100, 'Thirsty: water it now', L.water, 'water', 'Water', 'water', L.waterGuide);
+  if(p.water < 40 && rainCovers(p)) add(45, 'Rain is watering it', 'The rain is giving this plant the water it needs, so you do not have to.', null, '', 'rain', 'The rain will water it. No need to.');
+  else if(p.water < 25) add(100, 'Thirsty: water it now', L.water, 'water', 'Water', 'water', L.waterGuide);
   else if(p.water < 40) add(68, 'Getting dry: water soon', L.water, 'water', 'Water', 'water', L.waterGuide);
   else if(p.water > 92) add(62, 'Too wet: hold off watering', 'Roots need air as well as water. Soggy soil can rot them, so let it drain.', null, '', 'water', 'Roots need air. Let the soil drain.');
   const d = phDist(p);
@@ -1179,7 +1186,7 @@ function doPeek(i, what){
   return true;
 }
 const peekLabel = () => `Peek${modeOf().peek ? ` (${signed(-modeOf().peek)} pts)` : ''}`;
-function needIcon(x){ return ({water:IC.drop, weed:IC.weed, ph:IC.ph, feed:IC.compost, harvest:IC.basket, sky:skyIconAt(S.sky)})[x.icon] || IC.warn; }
+function needIcon(x){ return ({rain:SKY_ICONS.rain, water:IC.drop, weed:IC.weed, ph:IC.ph, feed:IC.compost, harvest:IC.basket, sky:skyIconAt(S.sky)})[x.icon] || IC.warn; }
 const dykBtn = (crop, cls) => `<button class="dykbtn ${cls||''}" data-dyk="${crop}" type="button" aria-label="Did you know? A fact about this plant" title="Did you know?">${IC.bulb}</button>`;
 const detailAlways = /[?&]detail=1\b/.test(location.search);   // ?detail=1 keeps the details open (tests use it)
 let detailOpen = detailAlways, detailTimer, suggestTool = null, bubbleNeed = null;
@@ -1512,7 +1519,7 @@ function showHint(text, ms=7000, html){
 }
 function renderHint(){
   const planted = S.plots.filter(p=>p.plant);
-  const rainW = skyRain(S.sky), mult = skyThirst(S.sky);
+  const rainW = rainLeft(), mult = skyThirst(S.sky);
   const projected = p => clamp(p.water + rainW - plantOf(p).thirst*mult, 0, 100);   // water left after tonight
   const nm = a => [...new Set(a.map(p=>plantOf(p).name.toLowerCase()))];
   const list = a => a.length>3 ? a.slice(0,3).join(', ')+` +${a.length-3}` : a.join(', ');
@@ -1783,7 +1790,7 @@ function askVariety(i, k){
 
 function endDay(opts={}){
   const away = !!opts.away, v = !has('sky') ? 40 : (typeof opts.sky === 'number') ? opts.sky : S.sky;   // before Level 2 the weather is always mild
-  const rainWater = skyRain(v), thirstMult = skyThirst(v), rainAmt = clamp((v-50)/50,0,1);
+  const rainWater = skyRain(v), rainLeftTonight = away ? rainWater : Math.max(0, rainWater - (S.rainDone||0)), thirstMult = skyThirst(v), rainAmt = clamp((v-50)/50,0,1);
   const notes = [], deaths = []; let heatHurt = 0, stormHurt = 0, bigWeeds = 0;
   const growWeed = p => { if(!p.weeds || away) return; const before = weedCm(p); p.weedAge = Math.min(9, (p.weedAge||0) + 1); if(before < WEED_BIG_CM && weedCm(p) >= WEED_BIG_CM) bigWeeds++; };   // while you are away weeds wait
   S.plots.forEach((p,i)=>{
@@ -1792,7 +1799,7 @@ function endDay(opts={}){
     if(!p.plant){ if(has('weed') && !p.weeds && Math.random()<0.06){ p.weeds = true; p.weedAge = 0; } p.treated = false; return; }
     const P = plantOf(p);
     const phd = phDist(p), phFactor = phd<=0 ? 1 : phd<=0.5 ? 0.85 : phd<=1 ? 0.6 : 0.3;   // wrong pH locks nutrients away from the roots
-    p.water = Math.min(100, p.water + rainWater);
+    p.water = Math.min(100, p.water + rainLeftTonight);
     p.water = Math.max(0, p.water - P.thirst * thirstMult);
     if(p.water < 20){ p.health -= 14; }
     else if(p.water < 35){ p.health -= 5; }
@@ -1834,7 +1841,7 @@ function endDay(opts={}){
   });
   if(bigWeeds){ addScore(POINTS.weed*bigWeeds); S.tally.weed += bigWeeds; track('big_weed', bigWeeds); notes.push(`${bigWeeds} weed${bigWeeds>1?'s grew':' grew'} past ${WEED_BIG_CM} cm. ${signed(POINTS.weed*bigWeeds)} ${ptWord(POINTS.weed*bigWeeds)}.`); }
   if(deaths.length && !cardsOff) pendingCards.push(()=> showPostMortem(deaths));
-  S.day += 1; S.t = 0;
+  S.day += 1; S.t = 0; S.rainDone = 0;
   if(cow){ cow = null; renderCowUI(); syncCow(); }
   planCow();
   const ready = S.plots.filter(p=>p.plant && p.growth>=plantOf(p).days).length;
@@ -2137,11 +2144,20 @@ $('cowAlert').addEventListener('click', shoo);
 
 /* the clock: 90 real seconds per day, paused while the tab is hidden */
 let lastTick = performance.now(), saveCounter = 0;
+let rainCounter = 0;
+function rainTick(dt){
+  if(!has('sky')) return;
+  const rate = skyRain(S.sky) / DAY_SECONDS, add = Math.min(rate*dt, rainLeft()); if(!(add > 0)) return;
+  S.rainDone = (S.rainDone||0) + add;
+  S.plots.forEach(p=>{ if(p.plant) p.water = Math.min(100, p.water + add); });
+  if(++rainCounter % 10 === 0){ renderInfo(); renderHint(); if(mode3d) render3D(); else renderAllTiles(); }   // the bars rise and the thirsty signs fade, about once a second
+}
 function advance(dt){
   if(paused || resting || dragging || introOpen) return;
   S.t = Math.min(DAY_SECONDS, S.t + dt);
   tickCow(dt);
   if(S.t >= DAY_SECONDS){ rest(); return; }
+  rainTick(dt);
   renderTime();
   if(++saveCounter % 50 === 0) save();
 }
