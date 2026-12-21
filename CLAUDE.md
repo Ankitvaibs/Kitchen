@@ -24,6 +24,7 @@ A calm 3D kitchen-garden browser game. Live at https://ankitvaibs.github.io/Kitc
 - Levels come from the `LEVELS` table. Level 2 has a gentle cow, Level 3 adds two varieties per crop, and Level 4 hides hints in Classic mode. Modes are Relaxed, Classic and Challenge.
 - The catalogue has 14 plants in three groups (kitchen garden, herbs, flowers), each with two varieties. Each new game picks 5 to 8 of them (at least one per group) and keeps them in `S.crops`; older saves use the original five. `?set=classic` forces the original five (tests use it), `?set=a,b,c,d,e` forces a set.
 - Weeds grow about 5 cm a night; one that passes 20 cm costs 1 point, once (kept small on purpose). Weeds wait while the player is away.
+- Learning features (so winning and learning pull the same way): harvest points depend on care quality (Good +15, Great +20, Perfect +25, from a per-plant `care` record kept each night); a "what went wrong" card explains every death; a garden quiz every 3 days uses spaced review (Leitner boxes in `S.quiz`) and gives each plant a Seedling, Gardener or Expert level. `?cards=0` switches the quiz and failure cards off (tests use it).
 - New plants use drawn leaves. Only the original five have AI-made photo leaves (`assets/leaf-*.webp`); making more costs credits, so ask first.
 - Test hooks live on `window.__garden`.
 
