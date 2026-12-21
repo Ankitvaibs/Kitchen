@@ -151,8 +151,8 @@
   /* pH, coach and learn styling */
   .infocard{pointer-events:none;width:min(256px,calc(100vw - 16px));max-height:calc(100dvh - 200px - var(--hb,80px));overflow:auto}
   .infocard.show{pointer-events:auto}
-  .ihead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .chip{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px}
+  .ihead{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap}.ihead h3{min-width:0}
+  .chip{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
   .chip.ok{background:#e5f1de;color:#3f7a4a}.chip.warn{background:#fff0d2;color:#9a6200}.chip.act{background:#fff3c4;color:#8a6a00}
   .meter.m-ph{grid-template-columns:52px 1fr}
   .phbar{position:relative;height:10px;border-radius:10px;background:linear-gradient(90deg,#e8735a 0%,#f0b24a 25%,#8bc56a 50%,#4fa3c9 75%,#6b6fc9 100%);opacity:.9}
@@ -171,9 +171,38 @@
   .varbtn:hover{background:#eef4ea}
   .guidecat{font-size:17px;color:var(--leaf-dark);margin:16px 0 4px;border-bottom:1px solid var(--edge);padding-bottom:3px}
   .ingarden{font-size:11.5px;font-weight:600;color:#fff;background:var(--leaf-dark);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+  .btn.danger{background:#fbe6df;border-color:#e8b7a6;color:#8a3a20}
   .qzright{border-color:#3f7a4a!important;background:#e3f2dc!important}
   .qzwrong{border-color:#c45a3a!important;background:#fbe6df!important}
   .qzopt:disabled{opacity:1}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .meter:not(.m-ph){grid-template-columns:24px 1fr}
+  .meter .mlab{display:grid;place-items:center}.meter .mlab svg{width:20px;height:20px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}
+  .ichip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 5px;border-radius:999px;background:#f3efe0;font-size:12px;font-weight:600;color:var(--ink);line-height:1.2}
+  .ichip svg{width:17px;height:17px;flex:none}.ichip.ok{background:#e5f1de;color:#2f6a3b}.ichip.bad{background:#fde3d8;color:#8a3a20}
+  .nrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px;padding:6px 8px 6px 6px;border-radius:12px;background:#f3efe0;border-left:4px solid #b5b09a}
+  .nrow.hi{background:#fff3c4;border-color:#e0b64d}.nrow.mid{background:#fff0e0;border-color:#d98c3f}
+  .nact{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+  .nrow .ni{width:26px;height:26px;flex:none}.nrow .ni svg{width:100%;height:100%}
+  .nrow b{flex:1 1 96px;font-size:13.5px;line-height:1.2;min-width:0}
+  .nrow .needbtn{margin:0;min-height:30px;padding:4px 10px;flex:none}
+  .dykbtn{width:34px;height:34px;border-radius:50%;border:1px solid #e3c869;background:#fff7d6;display:grid;place-items:center;padding:0;flex:none}.dykbtn svg{width:21px;height:21px}.dykbtn:hover{background:#ffefa8}
+  .dykbtn.small{width:28px;height:28px}.dykbtn.small svg{width:17px;height:17px}
+  .dykcard{text-align:center}
+  .dykhead{display:flex;align-items:center;justify-content:center;gap:8px;font-family:Georgia,serif;font-size:20px;color:var(--leaf-dark);font-weight:700}.dykhead svg{width:30px;height:30px}
+  .dykart{display:grid;place-items:center;margin:8px auto;width:110px;height:110px;border-radius:50%;background:radial-gradient(#fffbe0,#f3efd2)}.dykart svg{width:92px;height:92px}
+  .dyktext{font-size:18px;line-height:1.35;margin:4px 6px 10px;font-weight:500}
+  .dyknew{display:inline-block;margin:0 0 10px;padding:3px 12px;border-radius:999px;background:#fff3c4;color:#6b5200;font-weight:700;font-size:13px}
+  .kmhead{display:flex;align-items:center;gap:10px;text-align:left}.kmhead svg{width:56px;height:56px;flex:none}.kmhead h2{margin:0;font-size:21px;color:var(--leaf-dark)}
+  .krow{display:flex;align-items:center;gap:10px;text-align:left;margin:8px 0;font-size:15px;line-height:1.3}.krow svg{width:26px;height:26px;flex:none}
+  .gvar{display:grid;grid-template-columns:112px 1fr;gap:8px;align-items:baseline;text-align:left;font-size:14px;margin:4px 0}
+  .hchip{display:inline-flex;align-items:center;gap:5px;margin:2px 4px;padding:2px 10px 2px 6px;border-radius:999px;background:#fff;border:1px solid var(--edge);font-size:13px;font-weight:600}.hchip svg{width:18px;height:18px;flex:none}
+  .hchip.warn{background:#fff3c4;border-color:#e6cf7a}.hchip.good{background:#e5f1de;border-color:#b9d9a8}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 0}
+  .gtile{display:flex;gap:9px;align-items:center;padding:9px 10px;border-radius:14px;background:#f8f5ea;border:1px solid var(--edge);font-size:13.5px;line-height:1.25;font-weight:600}  .gtile svg{width:30px;height:30px;flex:none}
+  .tiles.one{grid-template-columns:1fr}
+  .gh{display:flex;align-items:center;gap:10px}.gh svg{width:54px;height:54px;flex:none;background:radial-gradient(#fffbe0,#f3efd2);border-radius:50%;padding:4px}.gh h3{margin:0}.gh .grow{flex:1;min-width:0}
   .know{margin:10px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink)}
   .modeopt{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13.5px;line-height:1.35}.modeopt input{margin-top:3px}
   .needbtn,.morebtn{border:1px solid var(--edge);background:#fff;border-radius:999px;font-size:12.5px;font-weight:600;padding:6px 12px;min-height:32px;margin-top:6px}
@@ -326,7 +355,7 @@
     <button class="linkbtn" type="button" data-help="howto-time">How time and weather work</button>
   </section>
 
-  <section class="pop" id="popGoals" hidden aria-label="Your level, points and goals"><div id="goalsBody"></div><button class="linkbtn" type="button" data-help="howto-points">How points and levels work</button></section>
+  <section class="pop" id="popGoals" hidden aria-label="Your level, points and goals"><div id="goalsBody"></div><button class="linkbtn" type="button" data-help="howto-points">How points and levels work</button> <button class="linkbtn" type="button" id="btnRestart2">\u21bb Start again</button></section>
 
   <section class="pop" id="popSky" hidden aria-label="Tonight's sky">
     <h3>Tonight's sky: <span id="skyName"></span></h3>
@@ -368,6 +397,7 @@
       <div id="tabLearn" class="learn" hidden></div>
       <div id="tabSettings" class="settings" hidden>
         <p>Your garden saves on this device, in this browser.</p>
+        <button class="btn danger" id="btnReset" type="button">\u21bb Start again</button>
         <label class="chk sfxrow"><input type="checkbox" id="sfxCow"> Play a moo when a cow arrives (Level 2)</label>
         <div id="voiceBox" class="voicebox">
           <h3>Read aloud</h3>
@@ -395,7 +425,6 @@
         <a class="btn" href="planner.html" style="display:grid;place-items:center;text-decoration:none;color:inherit">Open the garden planner (real plants)</a>
         <button class="btn" id="btnIntro" type="button">Show the intro guide again</button>
         <button class="btn" id="btnView" type="button">Switch to simple 2D view</button>
-        <button class="btn" id="btnReset" type="button">Start a new garden</button>
         <p style="margin-top:6px">Controls: drag to look around, scroll or pinch to zoom, tap a plot to use your tool. Keys: arrows move, Enter uses the tool, 1 to 9 and 0 pick a tool or seed, ? opens the guide. "No action" (key 1) lets you look at plants without changing anything.</p>
       </div>
     </div>
@@ -462,7 +491,7 @@ const LEARN = {
     harvest:'Pick tomatoes when they are fully red. Picking regularly encourages the plant to make more fruit.',
     feed:'While fruit is growing, tomatoes like compost: it feeds them slowly and helps the soil hold water steadily.',
     sun:'Loves sun: 6 to 8 hours a day.', waterGuide:'Even moisture; avoid dry-then-soggy swings.',
-    facts:['Blossom-end rot (a dark patch on the fruit) is usually caused by uneven watering, which stops calcium reaching the fruit.','Pinching off the side shoots (suckers) on tall tomatoes puts more energy into fruit.','Tomatoes are happiest at a soil pH of 6.0 to 6.8.']
+    facts:['Blossom-end rot (a dark patch on the fruit) is usually caused by uneven watering, which stops calcium reaching the fruit.','Pinching off the side shoots (suckers) on tall tomatoes puts more energy into fruit.','Tomatoes are happiest at a soil pH of 6.0 to 6.8.','Tomatoes are botanically a fruit, and more exactly a berry.']
   },
   chilli:{
     water:'Chillies like moderate water. Let the top of the soil dry a little between waterings, but do not let the plant wilt for long.',
@@ -471,7 +500,7 @@ const LEARN = {
     harvest:'Pick chillies once they have their full colour. Regular picking keeps the plant producing.',
     feed:'Compost gives chillies steady food while they flower and fruit.',
     sun:'Loves heat and full sun.', waterGuide:'Moderate; let the top soil dry slightly between waterings.',
-    facts:['Chillies prefer slightly acidic soil, pH 6.0 to 7.0.','The heat in a chilli comes from capsaicin, found mostly in the white ribs and seeds.','Chillies are slow starters: they need warmth to grow well.']
+    facts:['Chillies prefer slightly acidic soil, pH 6.0 to 7.0.','The heat in a chilli comes from capsaicin, found mostly in the white ribs and seeds.','Chillies are slow starters: they need warmth to grow well.','Birds do not feel chilli heat, so they happily eat the fruit and spread the seeds.']
   },
   coriander:{
     water:'Coriander likes evenly moist soil. If it dries out it stops growing and runs to seed.',
@@ -480,7 +509,7 @@ const LEARN = {
     harvest:'Cut the outer leaves and leave the centre. Coriander grows back.',
     feed:'A little compost helps coriander keep making fresh leaves.',
     sun:'Likes mild weather and some shade in the heat.', waterGuide:'Keep evenly moist.',
-    facts:['Coriander prefers a soil pH of 6.2 to 6.8.','Sow coriander every few weeks so you always have fresh leaves.','Coriander flowers attract hoverflies, whose young eat aphids.']
+    facts:['Coriander prefers a soil pH of 6.2 to 6.8.','Sow coriander every few weeks so you always have fresh leaves.','Coriander flowers attract hoverflies, whose young eat aphids.','One plant, two spices: the leaves are fresh coriander and the seeds are dhania.']
   },
   spinach:{
     water:'Spinach has shallow roots and likes steady moisture. Dry spells make it bitter and send it to seed.',
@@ -489,7 +518,7 @@ const LEARN = {
     harvest:'Pick spinach while the leaves are young and tender.',
     feed:'Spinach is a leafy crop that loves rich soil. Compost gives it the nitrogen for big leaves.',
     sun:'Likes cool weather; bolts in heat.', waterGuide:'Steady moisture; shallow roots.',
-    facts:['Spinach likes soil that is close to neutral, pH 6.5 to 7.5, so acidic soil often needs lime first.','Spinach is a cool-season crop: it grows best in mild weather.','Young leaves taste sweeter than old ones.']
+    facts:['Spinach likes soil that is close to neutral, pH 6.5 to 7.5, so acidic soil often needs lime first.','Spinach is a cool-season crop: it grows best in mild weather.','Young leaves taste sweeter than old ones.','Spinach plants are usually either male or female.']
   },
   carrot:{
     water:'Carrots need steady moisture. Dry then wet makes the roots crack and fork.',
@@ -498,7 +527,7 @@ const LEARN = {
     harvest:'Pull carrots when the tops are thick and the orange shoulders show at the soil.',
     feed:'Go easy: too much rich feed gives leafy tops and forked roots. A little compost is plenty.',
     sun:'Likes mild, bright weather.', waterGuide:'Steady moisture for straight roots.',
-    facts:['Carrots grow straightest in loose, stone-free soil.','Fresh manure can make carrot roots fork, so use well-rotted compost.','Carrots prefer a soil pH of 6.0 to 6.8.']
+    facts:['Carrots grow straightest in loose, stone-free soil.','Fresh manure can make carrot roots fork, so use well-rotted compost.','Carrots prefer a soil pH of 6.0 to 6.8.','Early carrots were purple, yellow or white. Orange carrots came later.']
   },
   lettuce:{
     water:'Lettuce has shallow roots and likes light, regular watering. Dry spells make it bitter.',
@@ -507,7 +536,7 @@ const LEARN = {
     harvest:'Cut the outer leaves, or the whole head, in the morning while it is crisp.',
     feed:'Lettuce is a leafy crop, so a little compost helps it make tender leaves.',
     sun:'Likes cool, mild weather; bolts in heat.', waterGuide:'Light, regular watering; shallow roots.',
-    facts:['Lettuce is a cool-season crop: heat makes it bolt and turn bitter.','Lettuce seeds need light to sprout, so sow them shallow.','Lettuce is mostly water, so it needs regular watering.']
+    facts:['Lettuce is a cool-season crop: heat makes it bolt and turn bitter.','Lettuce seeds need light to sprout, so sow them shallow.','Lettuce is mostly water, so it needs regular watering.','Lettuce is a cousin of the sunflower.']
   },
   radish:{
     water:'Radishes need steady moisture. Dry spells make them woody and fiery.',
@@ -516,7 +545,7 @@ const LEARN = {
     harvest:'Pull radishes as soon as the shoulders show at the soil. Left too long they go woody.',
     feed:'Radishes grow so fast they need little. A touch of compost is plenty.',
     sun:'Likes mild, bright weather.', waterGuide:'Steady moisture for crisp roots.',
-    facts:['Radishes are among the fastest vegetables, some ready in under a month.','Radishes left too long turn woody and hot-tasting.','Radishes prefer a soil pH of about 6.0 to 7.0.']
+    facts:['Radishes are among the fastest vegetables, some ready in under a month.','Radishes left too long turn woody and hot-tasting.','Radishes prefer a soil pH of about 6.0 to 7.0.','Radish seeds can sprout within days, which makes them a favourite first crop.']
   },
   basil:{
     water:'Basil likes even moisture but not wet feet. Water the soil, not the leaves.',
@@ -525,7 +554,7 @@ const LEARN = {
     harvest:'Pinch off the top pairs of leaves, just above a pair of side shoots. Basil grows bushier.',
     feed:'A little compost keeps basil leafy, but too much food weakens the flavour.',
     sun:'Loves warmth and full sun.', waterGuide:'Even moisture; do not let it sit wet.',
-    facts:['Basil hates the cold: it blackens when nights are chilly.','Pinching off flower buds keeps basil leafy for longer.','Basil prefers a soil pH of about 6.0 to 7.0.']
+    facts:['Basil hates the cold: it blackens when nights are chilly.','Pinching off flower buds keeps basil leafy for longer.','Basil prefers a soil pH of about 6.0 to 7.0.','Basil belongs to the mint family.']
   },
   mint:{
     water:'Mint is thirsty and likes damp soil. It wilts fast when dry.',
@@ -534,7 +563,7 @@ const LEARN = {
     harvest:'Snip the tips often. Regular cutting keeps mint bushy and stops it flowering.',
     feed:'Mint is tough and vigorous. A little compost is all it needs.',
     sun:'Likes mild weather and some shade.', waterGuide:'Keep damp, never dry.',
-    facts:['Mint spreads by runners, so gardeners often grow it in a pot.','Mint likes damp soil and a little shade in hot places.','Cutting mint often keeps it bushy.']
+    facts:['Mint spreads by runners, so gardeners often grow it in a pot.','Mint likes damp soil and a little shade in hot places.','Cutting mint often keeps it bushy.','Mint stems are square if you roll one between your fingers.']
   },
   parsley:{
     water:'Parsley likes moist, well-drained soil. It sulks if it dries out.',
@@ -543,7 +572,7 @@ const LEARN = {
     harvest:'Cut the outer stems at the base and leave the centre to keep growing.',
     feed:'A little compost helps parsley keep making fresh leaves.',
     sun:'Likes mild weather; some shade in the heat.', waterGuide:'Moist but well drained.',
-    facts:['Parsley is a biennial: it flowers in its second year.','Parsley is rich in vitamins C and K.','Parsley likes a soil pH of about 6.0 to 7.0.']
+    facts:['Parsley is a biennial: it flowers in its second year.','Parsley is rich in vitamins C and K.','Parsley likes a soil pH of about 6.0 to 7.0.','Parsley is a cousin of the carrot.']
   },
   marigold:{
     water:'Marigolds are tough and prefer to dry out a little between waterings.',
@@ -552,7 +581,7 @@ const LEARN = {
     harvest:'Cut flowers as they open. Picking and removing faded blooms keeps new ones coming.',
     feed:'Marigolds flower best in modest soil. Too much feed gives leaves instead of flowers.',
     sun:'Loves full sun.', waterGuide:'Moderate; let the top soil dry slightly.',
-    facts:['Many gardeners plant marigolds beside vegetables to bring in helpful insects.','Removing faded flowers makes marigolds bloom for longer.','Marigolds flower best in full sun and do not need rich soil.']
+    facts:['Many gardeners plant marigolds beside vegetables to bring in helpful insects.','Removing faded flowers makes marigolds bloom for longer.','Marigolds flower best in full sun and do not need rich soil.','Marigold flowers are woven into garlands for many Indian festivals.']
   },
   sunflower:{
     water:'Sunflowers like a deep drink now and then. Their roots reach far down.',
@@ -561,7 +590,7 @@ const LEARN = {
     harvest:'Cut the bloom when the petals are fully open, with a long stem.',
     feed:'Sunflowers are hungry plants. Compost helps them grow tall.',
     sun:'Loves full sun: 6 to 8 hours a day.', waterGuide:'Deep, less frequent watering.',
-    facts:['Young sunflowers turn to follow the sun across the sky.','Sunflowers have deep roots that reach far for water.','Birds love sunflower seeds, so leave a few heads for them.']
+    facts:['Young sunflowers turn to follow the sun across the sky.','Sunflowers have deep roots that reach far for water.','Birds love sunflower seeds, so leave a few heads for them.','A sunflower head is not one flower: it is hundreds of tiny flowers packed together.']
   },
   cosmos:{
     water:'Cosmos is tough and likes to dry out a little between waterings.',
@@ -570,7 +599,7 @@ const LEARN = {
     harvest:'Cut flowers when they have just opened. The more you pick, the more it makes.',
     feed:'Go easy: rich soil gives lots of leaves and few flowers.',
     sun:'Likes sun and mild warmth.', waterGuide:'Light; let the top soil dry slightly.',
-    facts:['Cosmos blooms best in poor soil; rich soil gives leaves instead of flowers.','Picking cosmos flowers encourages the plant to make more.','Cosmos attracts bees and butterflies.']
+    facts:['Cosmos blooms best in poor soil; rich soil gives leaves instead of flowers.','Picking cosmos flowers encourages the plant to make more.','Cosmos attracts bees and butterflies.','The name cosmos comes from a Greek word meaning order and beauty.']
   },
   nasturtium:{
     water:'Nasturtiums like moderate water. They flower best when not overwatered.',
@@ -579,7 +608,7 @@ const LEARN = {
     harvest:'Pick the flowers and young leaves. Both are edible, with a peppery taste.',
     feed:'Skip the rich feed: nasturtiums flower best in poor soil.',
     sun:'Likes sun and mild warmth.', waterGuide:'Moderate; avoid soggy soil.',
-    facts:['Nasturtium flowers and leaves are edible, with a peppery taste.','Nasturtiums bloom best in poor soil.','Aphids often gather on nasturtiums, which can draw them away from nearby vegetables.']
+    facts:['Nasturtium flowers and leaves are edible, with a peppery taste.','Nasturtiums bloom best in poor soil.','Aphids often gather on nasturtiums, which can draw them away from nearby vegetables.','Water beads up and rolls off nasturtium leaves like tiny silver balls.']
   }
 };
 const SEASONS = ['Spring','Summer','Autumn','Winter'];
@@ -766,7 +795,21 @@ const sameSet = (a,b) => a.length===b.length && a.every(k=>b.includes(k));
 
 /* ---------- state ---------- */
 let S = load() || fresh();
-let tool = 'water';        // water | weed | feed | harvest | seed:<key>
+/* No action is the home tool. Any other tool goes back to it after a few quiet seconds, so a tap never changes the garden by accident. */
+const TOOL_IDLE_MS = 5000;
+const idleOff = /[?&]idle=0\b/.test(location.search);                 // ?idle=0 switches the automatic return off (tests use it)
+const startTool = (location.search.match(/[?&]tool=([a-z:]+)/) || [])[1];   // ?tool=water starts on another tool (tests use it)
+let tool = startTool || 'inspect';        // inspect | water | weed | feed | harvest | lime | sulphur | seed:<key>
+let toolTimer = null;
+function armToolTimer(){
+  clearTimeout(toolTimer);
+  if(tool === 'inspect' || idleOff) return;
+  toolTimer = setTimeout(()=>{
+    if(tool === 'inspect') return;
+    if($('modal').classList.contains('open') || dragging){ armToolTimer(); return; }   // a card is open or the player is turning the view: wait
+    chooseTool('inspect');
+  }, TOOL_IDLE_MS);
+}
 let selected = 0;
 let mode3d = false;
 
@@ -795,7 +838,7 @@ function fresh(){
   }
   [[3,5.6],[4,7.4],[7,6.3],[8,6.6],[9,7.8],[10,6.0],[11,6.9]].forEach(([i,v])=>{ old[i].ph = v; });
   const plots = placeOld(old).map((pl,i)=> pl || {...blankPlot(), ph:defaultPh(i)});
-  return {day:1, t:0, sky:40, layout:LAYOUT, level:1, score:0, harvested:{}, harvestedV:{}, crops:cropsNow, mode:'classic', known:{}, met:metOf(plots), quiz:{box:{}, day:0, asked:0, right:0}, tally:{harvest:0, die:0, peek:0, plant:0, recall:0, weed:0, perfect:0}, sugg:{}, finished:false, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
+  return {day:1, t:0, sky:40, layout:LAYOUT, level:1, score:0, harvested:{}, harvestedV:{}, crops:cropsNow, mode:'classic', known:{}, met:metOf(plots), dyk:{day:0, n:0}, quiz:{box:{}, day:0, asked:0, right:0}, tally:{harvest:0, die:0, peek:0, plant:0, recall:0, weed:0, perfect:0}, sugg:{}, finished:false, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
 }
 function save(){
   try{ S.lastSeen = Date.now(); if(typeof paused !== 'undefined') S.paused = paused; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
@@ -832,9 +875,10 @@ function sanitize(s){
   const met = metOf(plots); if(s.met && typeof s.met === 'object') Object.keys(PLANTS).forEach(k=>{ if(s.met[k]===true) met[k] = true; });
   const sq = (s.quiz && typeof s.quiz === 'object') ? s.quiz : {}, qbox = {};
   if(sq.box && typeof sq.box === 'object') Object.keys(sq.box).slice(0,200).forEach(id=>{ const m = /^(ph|sky|days|thirst|var):([a-z]+)$/.exec(id), r = sq.box[id]; if(m && PLANTS[m[2]] && r && typeof r === 'object') qbox[id] = {b:Math.floor(num(r.b,1,1,3)), due:Math.floor(num(r.due,0,0,1e6))}; });
+  const dk = (s.dyk && typeof s.dyk === 'object') ? s.dyk : {};
   const quiz = {box:qbox, day:Math.floor(num(sq.day,0,0,1e6)), asked:Math.floor(num(sq.asked,0,0,1e6)), right:Math.floor(num(sq.right,0,0,1e6))};
   const log = Array.isArray(s.log) ? s.log.filter(e=>e && typeof e.t==='string' && typeof e.d==='number' && isFinite(e.d)).slice(0,LOG_MAX).map(e=>({t:e.t.slice(0,200), d:Math.floor(e.d), day:false})) : [];
-  return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:num(s.sky,40,0,100), layout:LAYOUT, level:(Number.isInteger(s.level) && s.level>=1 && s.level<=MAX_LEVEL ? s.level : 1), score:Math.round(num(s.score,0,-99999,99999)), harvested, harvestedV, met, quiz, crops:(cropList.length>=5 ? cropList : CLASSIC_SET.slice()), mode:(MODES[s.mode] ? s.mode : 'classic'), known, tally, sugg, finished:!!s.finished, plots, basket, paused:!!s.paused,
+  return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:num(s.sky,40,0,100), layout:LAYOUT, level:(Number.isInteger(s.level) && s.level>=1 && s.level<=MAX_LEVEL ? s.level : 1), score:Math.round(num(s.score,0,-99999,99999)), harvested, harvestedV, met, quiz, dyk:{day:Math.floor(num(dk.day,0,0,1e6)), n:Math.floor(num(dk.n,0,0,99))}, crops:(cropList.length>=5 ? cropList : CLASSIC_SET.slice()), mode:(MODES[s.mode] ? s.mode : 'classic'), known, tally, sugg, finished:!!s.finished, plots, basket, paused:!!s.paused,
           lastSeen:(typeof s.lastSeen === 'number' && isFinite(s.lastSeen)) ? s.lastSeen : null,
           log: log.length ? log : [{t:'Welcome back to your garden.', d:day, day:false}]};
 }
@@ -911,14 +955,40 @@ const SKY_ICONS = {
   cloud:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19a4.5 4.5 0 0 1 .4-9A6 6 0 0 1 19 11.5 3.8 3.8 0 0 1 18 19z" fill="#cfd9e2" stroke="#8da0b0" stroke-width="1.2"/></svg>`,
   rain: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4.5 4.5 0 0 1 .4-9A6 6 0 0 1 19 7.5 3.8 3.8 0 0 1 18 15z" fill="#aebdca" stroke="#7a8d9e" stroke-width="1.2"/><g stroke="#4f95c5" stroke-width="2" stroke-linecap="round"><path d="M8 18l-1 3M13 18l-1 3M18 18l-1 3"/></g></svg>`
 };
+/* more icons: short labels with a picture read faster than sentences */
+const IC = {
+  heart:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#e0584a"/><path d="M7.5 9.5a2.5 2.5 0 0 1 2-2" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".7"/></svg>`,
+  sprout:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9" stroke="#5c9346" stroke-width="2.4" stroke-linecap="round"/><path d="M12 14c-5 0-7-3-7-6.5 5 0 7 2.2 7 6.5zM12 12c0-4.2 2.5-6.5 7-6.5 0 4.2-2.5 6.5-7 6.5z" fill="#7bc15a"/></svg>`,
+  clock:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#3f7a4a" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#3f7a4a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  ph:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="6" fill="#8bc56a"/><rect x="1.5" y="5" width="9" height="14" rx="6" fill="#f0b24a"/><rect x="14" y="5" width="8.5" height="14" rx="6" fill="#4fa3c9"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">pH</text></svg>`,
+  bulb:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a6.6 6.6 0 0 0-3.6 12.2c.7.5 1.1 1.3 1.1 2.1v.4h5v-.4c0-.8.4-1.6 1.1-2.1A6.6 6.6 0 0 0 12 2.5z" fill="#ffd45a" stroke="#d9a31f" stroke-width="1.3"/><path d="M9.7 20h4.6M10.6 22h2.8" stroke="#a98a3a" stroke-width="1.7" stroke-linecap="round"/><path d="M9.5 8.2a3 3 0 0 1 2-1.4" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/></svg>`,
+  star:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4L2.8 9.3l6.4-.8z" fill="#ffc83d" stroke="#d99a12" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+  warn:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L22 20H2z" fill="#ffd45a" stroke="#c98a12" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="#6b4a00" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.2" fill="#6b4a00"/></svg>`,
+  check:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e5f1de" stroke="#5c9346" stroke-width="1.6"/><path d="M7 12.5l3.2 3.2L17 8.8" stroke="#3f7a4a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  hand:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.2a1.6 1.6 0 0 1 3.2 0V10l5 1.4a2 2 0 0 1 1.4 2.4L17.9 19a2 2 0 0 1-1.9 1.4h-5a2 2 0 0 1-1.6-.8L5.2 14.2a1.5 1.5 0 0 1 2.3-1.9L9 13.8z" fill="#fff" stroke="#3f7a4a" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+  drag:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" stroke="#3f7a4a" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  save:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l3 3v15H4z" fill="#dfe9f2" stroke="#5f7f99" stroke-width="1.6" stroke-linejoin="round"/><rect x="7" y="3" width="9" height="6" fill="#fff" stroke="#5f7f99" stroke-width="1.3"/><rect x="7" y="13" width="10" height="7" rx="1" fill="#fff" stroke="#5f7f99" stroke-width="1.3"/></svg>`,
+  quiz:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e9f1f8" stroke="#6f9fc5" stroke-width="1.6"/><path d="M9 9.3a3 3 0 1 1 4.6 2.5c-1 .6-1.6 1.2-1.6 2.3" stroke="#3f6d94" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.2" fill="#3f6d94"/></svg>`,
+  skull:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8c0 2.6 1.3 4.3 3 5.3V20h10v-3.7c1.7-1 3-2.7 3-5.3a8 8 0 0 0-8-8z" fill="#f1ede1" stroke="#8a8470" stroke-width="1.5"/><circle cx="9" cy="11.5" r="2" fill="#6b6659"/><circle cx="15" cy="11.5" r="2" fill="#6b6659"/><path d="M10 20v-2.5M14 20v-2.5" stroke="#8a8470" stroke-width="1.4"/></svg>`,
+  regrow:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.3-5.2" stroke="#5c9346" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M19.5 3.5v4.2h-4.2" stroke="#5c9346" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  zoom:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.2" fill="#fff" stroke="#3f7a4a" stroke-width="2"/><path d="M15 15l6 6" stroke="#3f7a4a" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+  share:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5" stroke="#3f7a4a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11v9h14v-9" stroke="#3f7a4a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  gear:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="#6f6b5c" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="#6f6b5c" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  keys:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="#fff" stroke="#6f6b5c" stroke-width="1.6"/><path d="M6 10h2M10 10h2M14 10h2M18 10h.5M7 14h10" stroke="#6f6b5c" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  basket:ICONS.harvest, drop:ICONS.water, weed:ICONS.weed, compost:ICONS.feed, eye:ICONS.inspect
+};
+const skyIconAt = v => v < 35 ? SKY_ICONS.sun : v < 55 ? SKY_ICONS.part : v < 72 ? SKY_ICONS.cloud : SKY_ICONS.rain;
+const firstSentence = t => String(t).split(/(?<=[.!?])\s/)[0];
+const dropsFor = thirst => thirst <= 11 ? 1 : thirst <= 15 ? 2 : 3;
+const ichip = (icon, text, cls) => `<span class="ichip ${cls||''}">${icon}<span>${esc(text)}</span></span>`;
 const TOOLS = [
-  {id:'inspect', label:'No action', help:'No action: tap a plant or plot to see its status and details. Nothing changes.'},
-  {id:'water',   label:'Water',   help:'Water: tap a plant to water it. Skip it if rain is coming.'},
-  {id:'weed',    label:'Weed',    help:'Weed: tap a plot with weeds to clear them.'},
-  {id:'feed',    label:'Compost', help:'Compost: a boost overnight. It also steadies soil pH toward neutral.'},
-  {id:'harvest', label:'Harvest', help:'Harvest: tap a plant that is ready. Some grow back.'},
-  {id:'lime',    label:'Lime',    help:'Lime: tap a plot to raise its soil pH (less acidic). Once a day per plot.'},
-  {id:'sulphur', label:'Sulphur', help:'Sulphur: tap a plot to lower its soil pH (less alkaline). Once a day per plot.'}
+  {id:'inspect', label:'No action', help:'Look at a plant. Nothing changes.'},
+  {id:'water',   label:'Water',   help:'Tap a plant to water it.'},
+  {id:'weed',    label:'Weed',    help:'Tap a weedy plot to clear it.'},
+  {id:'feed',    label:'Compost', help:'Compost: a boost overnight.'},
+  {id:'harvest', label:'Harvest', help:'Tap a ripe plant to pick it.'},
+  {id:'lime',    label:'Lime',    help:'Lime raises soil pH.'},
+  {id:'sulphur', label:'Sulphur', help:'Sulphur lowers soil pH.'}
 ];
 
 /* ---------- rendering ---------- */
@@ -972,38 +1042,30 @@ const listAnd = a => a.length<3 ? a.join(' and ') : a.slice(0,-1).join(', ')+' a
 function needsFor(p, i){
   if(i === undefined) i = S.plots.indexOf(p);
   const P = plantOf(p), L = LEARN[p.plant], [lo,hi] = P.ph, out = [], hints = hintsOn(i);
-  const add = (pri, title, why, tool, label) => out.push({pri, title, why, tool, label});
+  const add = (pri, title, why, tool, label, icon, short) => out.push({pri, title, why, tool, label, icon, short:short || firstSentence(why)});
   const name = P.name.toLowerCase();
-  if(p.growth >= P.days) add(90, `Ready: pick the ${name}`, L.harvest, 'harvest', 'Harvest');
-  if(p.water < 25) add(100, 'Thirsty: water it now', L.water, 'water', 'Water');
-  else if(p.water < 40) add(68, 'Getting dry: water soon', L.water, 'water', 'Water');
-  else if(p.water > 92) add(62, 'Too wet: hold off watering', 'Roots need air as well as water. Soggy soil can rot them, so let it drain.', null);
+  if(p.growth >= P.days) add(90, `Ready: pick the ${name}`, L.harvest, 'harvest', 'Harvest', 'harvest', firstSentence(L.harvest));
+  if(p.water < 25) add(100, 'Thirsty: water it now', L.water, 'water', 'Water', 'water', L.waterGuide);
+  else if(p.water < 40) add(68, 'Getting dry: water soon', L.water, 'water', 'Water', 'water', L.waterGuide);
+  else if(p.water > 92) add(62, 'Too wet: hold off watering', 'Roots need air as well as water. Soggy soil can rot them, so let it drain.', null, '', 'water', 'Roots need air. Let the soil drain.');
   const d = phDist(p);
   if(d > 0){
     const acid = p.ph < lo, pri = d>1 ? 95 : d>0.5 ? 80 : 55;
-    if(hints) add(pri,
-      `Soil is ${d>1?'far ':d>0.5?'':'slightly '}too ${acid?'acidic':'alkaline'} (pH ${p.ph.toFixed(1)})`,
+    if(hints) add(pri, `Soil is ${d>1?'far ':d>0.5?'':'slightly '}too ${acid?'acidic':'alkaline'} (pH ${p.ph.toFixed(1)})`,
       `${P.name} grows best at pH ${lo.toFixed(1)} to ${hi.toFixed(1)}. Outside that range roots cannot take up nutrients, so the plant grows slowly even with plenty of water. ${acid?'Garden lime raises pH.':'Sulphur lowers pH.'}`,
-      acid ? 'lime' : 'sulphur', acid ? 'Add lime' : 'Add sulphur');
-    else add(pri, `The soil may not suit it (pH ${p.ph.toFixed(1)})`, 'Peek to see the pH range this plant likes.', null);
+      acid ? 'lime' : 'sulphur', acid ? 'Add lime' : 'Add sulphur', 'ph', `${P.name} likes pH ${lo.toFixed(1)} to ${hi.toFixed(1)}. ${acid?'Lime raises pH.':'Sulphur lowers pH.'}`);
+    else add(pri, `The soil may not suit it (pH ${p.ph.toFixed(1)})`, 'Peek to see the pH range this plant likes.', null, '', 'ph', 'Peek to see the pH it likes.');
   }
   if(p.weeds){ const cm = weedCm(p), big = cm >= WEED_BIG_CM, soon = !big && cm + WEED_CM_PER_DAY >= WEED_BIG_CM;
-    add(big ? 92 : soon ? 85 : 75, `Weeds are crowding it (${cm} cm)${big ? ': a big weed' : ''}`, `Weeds steal water, light and nutrients. Pull them while they are small: a weed over ${WEED_BIG_CM} cm costs ${Math.abs(POINTS.weed)} ${ptWord(POINTS.weed)}.`, 'weed', 'Weed'); }
+    add(big ? 92 : soon ? 85 : 75, `Weeds are crowding it (${cm} cm)${big ? ': a big weed' : ''}`, `Weeds steal water, light and nutrients. Pull them while they are small: a weed over ${WEED_BIG_CM} cm costs ${Math.abs(POINTS.weed)} ${ptWord(POINTS.weed)}.`, 'weed', 'Weed', 'weed', `Weeds steal water and light. Over ${WEED_BIG_CM} cm costs ${Math.abs(POINTS.weed)} ${ptWord(POINTS.weed)}.`); }
   const sd = skyDist(P, S.sky);
   if(sd > 25){
-    if(hints){ const tooSunny = S.sky < P.sky[0]; add(50, tooSunny ? 'Tonight is too hot and sunny for it' : 'Tonight is too cloudy and wet for it', tooSunny ? L.sunny : L.wet, '__sky', 'Change sky'); }
-    else add(50, "Tonight's sky may not suit it", 'Peek to see the weather this plant likes.', null);
+    if(hints){ const tooSunny = S.sky < P.sky[0]; add(50, tooSunny ? 'Tonight is too hot and sunny for it' : 'Tonight is too cloudy and wet for it', tooSunny ? L.sunny : L.wet, '__sky', 'Change sky', 'sky', `${P.name} is happiest in ${skyName(P.sky[0]+1).toLowerCase()} to ${skyName(P.sky[1]-1).toLowerCase()}.`); }
+    else add(50, "Tonight's sky may not suit it", 'Peek to see the weather this plant likes.', null, '', 'sky', 'Peek to see the weather it likes.');
   }
   const stage = p.growth / P.days;
-  if(!p.fed && stage > 0.35 && stage < 1) add(30, 'A little compost would help', L.feed, 'feed', 'Compost');
+  if(!p.fed && stage > 0.35 && stage < 1) add(30, 'A little compost would help', L.feed, 'feed', 'Compost', 'feed', firstSentence(L.feed));
   out.sort((x,y)=>y.pri-x.pri);
-  if(hints){
-    const pool = factPool(p), ck = `${i}|${S.day}|${p.plant}|${p.variety||0}|${pool.length}`;   // the same fact all day, so the card does not flicker
-    let id = factCache[ck];
-    if(!id){ const n = pool.length, start = (S.day + i) % n; let pick = start; for(let k=0;k<n;k++){ const c = (start+k)%n; if(!S.known[pool[c].id]){ pick = c; break; } } id = factCache[ck] = pool[pick].id; }
-    const f = pool.find(x=>x.id===id) || pool[0];
-    out.push({pri:1, title:'Did you know?', why:f.text, tool:null, fact:true, id:f.id});
-  }
   return out;
 }
 const factCache = {};
@@ -1045,7 +1107,7 @@ function detailRows(p,P){
 function detailsBlock(p,P){
   return `<div class="details"><div class="needhead">Details</div>${detailRows(p,P).map(([k,v])=>`<div class="drow"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}<p class="tiny">${esc(P.tip)}</p></div>`;
 }
-let infoOpen = false, hoverInfo = false, lockSel = 0, infoTimer;
+let infoOpen = (tool === 'inspect'), hoverInfo = false, lockSel = 0, infoTimer;
 function showInfo(){
   const el = $('info'); el.classList.add('show'); clearTimeout(infoTimer);
   if(!hoverInfo && !infoOpen && tool!=='inspect') infoTimer = setTimeout(()=> el.classList.remove('show'), 11000);
@@ -1055,10 +1117,10 @@ function suitsFor(p){
   if(hasVarieties()) return allVarKeys().map(k=>spec(k.split(':')[0], +k.split(':')[1])).filter(P=>p.ph>=P.ph[0] && p.ph<=P.ph[1]).map(P=>P.name.toLowerCase());
   return crops().filter(k=>p.ph>=PH_RANGE[k][0] && p.ph<=PH_RANGE[k][1]).map(k=>PLANTS[k].name.toLowerCase());
 }
-function learnFact(id){
+function learnFact(id, quiet){
   if(!id || S.known[id]) return;
   S.known[id] = true; save(); renderScore();
-  toast(`New fact! You now know ${knowCount()} plant fact${knowCount()===1?'':'s'}.`);
+  if(!quiet) toast(`New fact! You now know ${knowCount()} plant fact${knowCount()===1?'':'s'}.`);
 }
 function doPeek(i, what){
   if(i===undefined) i = selected;
@@ -1075,32 +1137,95 @@ function doPeek(i, what){
   return true;
 }
 const peekLabel = () => `Peek${modeOf().peek ? ` (${signed(-modeOf().peek)} pts)` : ''}`;
+function needIcon(x){ return ({water:IC.drop, weed:IC.weed, ph:IC.ph, feed:IC.compost, harvest:IC.basket, sky:skyIconAt(S.sky)})[x.icon] || IC.warn; }
+const dykBtn = (crop, cls) => `<button class="dykbtn ${cls||''}" data-dyk="${crop}" type="button" aria-label="Did you know? A fact about this plant" title="Did you know?">${IC.bulb}</button>`;
 function renderInfo(){
   const p = S.plots[selected], P = plantOf(p), el = $('info'), hints = hintsOn(selected);
   if(!P){
     const suits = suitsFor(p);
     el.innerHTML = `<div class="ihead"><h3>Empty soil</h3>${speakBtn()}</div>
       <div class="meter m-ph"><span>pH ${p.ph.toFixed(1)}</span>${phBar(p.ph)}</div>
-      ${hints ? `<p>${suits.length ? `This soil suits: <b>${esc(listAnd(suits))}</b>.` : 'No crop here likes this pH yet. Lime raises it, sulphur lowers it.'}${p.weeds?` It has weeds (${weedCm(p)} cm).`:''}</p>` : `<p>${p.weeds?`It has weeds (${weedCm(p)} cm). `:''}Which plant suits this soil? Remember what you learned, or peek.</p>`}
-      <p>Pick a seed below, then tap here to plant it.</p>
-      <div class="needrow">${hints ? '<button class="needbtn" data-learn="soil" type="button">About soil pH</button>' : `<button class="peekbtn" data-peek="1" type="button">${esc(peekLabel())}</button>`}</div>`;
+      ${p.weeds ? `<div class="chips">${ichip(IC.weed, `Weeds ${weedCm(p)} cm`, 'bad')}</div>` : ''}
+      ${hints ? `<div class="chips" aria-label="This soil suits">${suits.length ? suits.slice(0,6).map(n=>ichip(IC.sprout, n)).join('') + (suits.length>6 ? ichip('', `+${suits.length-6}`) : '') : ichip(IC.ph, 'Adjust the pH')}</div><p class="tiny" style="margin-top:6px">Pick a seed, then tap here.</p>`
+              : `<p class="tiny" style="margin-top:6px">Which plant suits this soil? Remember, or peek.</p><div class="needrow"><button class="peekbtn" data-peek="1" type="button">${esc(peekLabel())}</button></div>`}`;
     return;
   }
-  const needs = needsFor(p, selected), real = needs.filter(x=>!x.fact), top = real[0];
-  const m = (label, v, cls) => `<div class="meter ${cls}"><span>${label}</span><div class="bar"><i style="width:${clamp(v,0,100)}%"></i></div></div>`;
-  const needBlock = x => `<div class="need ${x.fact?'fact':x.pri>=90?'hi':x.pri>=55?'mid':'lo'}"><b>${esc(x.title)}</b>${infoOpen||x.fact?`<p>${esc(x.why)}</p>`:''}${x.tool?`<button class="needbtn" data-tool="${x.tool}" type="button">${esc(x.label)}</button>`:''}</div>`;
-  const shown = (infoOpen && hints) ? needs.slice(0,5) : (top ? [top] : []);
-  shown.forEach(x=>{ if(x.fact) learnFact(x.id); });
-  const mood = hints && skyDist(P,S.sky)===0 ? 'Loves tonight\'s sky.' : '';
-  const peekNote = (peeking(selected) && !hintsBase()) ? '<p class="tiny">Peeking: the hints hide again in a few seconds.</p>' : '';
-  el.innerHTML = `<div class="ihead"><h3>${esc(P.name)}</h3><div class="ihr">${statusChip(p)}${speakBtn()}</div></div>
+  const needs = needsFor(p, selected), top = needs[0];
+  const m = (icon, label, v, cls) => `<div class="meter ${cls}" title="${label}"><span class="mlab">${icon}<span class="sr">${label}</span></span><div class="bar"><i style="width:${clamp(v,0,100)}%"></i></div></div>`;
+  const shown = infoOpen ? needs.slice(0,3) : (top ? [top] : []);
+  const row = x => `<div class="nrow ${x.pri>=90?'hi':x.pri>=55?'mid':'lo'}"><span class="ni">${needIcon(x)}</span><b>${esc(x.title)}</b><span class="nact">${x.tool ? `<button class="needbtn" data-tool="${x.tool}" type="button">${esc(x.label)}</button>` : ''}<button class="dykbtn small" data-why="${needs.indexOf(x)}" type="button" aria-label="Why?" title="Why?">${IC.bulb}</button></span></div>`;
+  const left = Math.max(0, Math.ceil(P.days - p.growth)), drops = dropsFor(P.thirst);
+  const chips = hints ? `<div class="chips">${ichip(IC.clock, left===0 ? 'Ready' : `${left} day${left>1?'s':''}`)}${ichip(IC.ph, `${P.ph[0].toFixed(1)}\u2013${P.ph[1].toFixed(1)}`, phDist(p)===0 ? 'ok' : 'bad')}${ichip(skyIconAt(P.sky[0]) + skyIconAt(P.sky[1]), '', skyDist(P,S.sky)===0 ? 'ok' : '')}${ichip(IC.drop.repeat(drops), '')}${P.regrow>0 ? ichip(IC.regrow, 'Regrows') : ''}</div>` : '';
+  const peekNote = (peeking(selected) && !hintsBase()) ? '<p class="tiny">Peeking: hints hide again soon.</p>' : '';
+  el.innerHTML = `<div class="ihead"><h3>${esc(P.name)}</h3><div class="ihr">${statusChip(p)}${hints ? dykBtn(p.plant) : ''}${speakBtn()}</div></div>
     ${hasVarieties() && hints ? `<div class="vtrait">${esc(P.trait)}</div>` : ''}
-    ${m('Health',p.health,'m-health')}${m('Water',p.water,'m-water')}${m('Growth',p.growth/P.days*100,'m-grow')}
+    ${m(IC.heart,'Health',p.health,'m-health')}${m(IC.drop,'Water',p.water,'m-water')}${m(IC.sprout,'Growth',p.growth/P.days*100,'m-grow')}
     <div class="meter m-ph"><span>pH ${p.ph.toFixed(1)}</span>${phBar(p.ph, hints ? P : null)}</div>
-    ${infoOpen && hints ? detailsBlock(p,P) : ''}
-    <div class="needs"><div class="needhead">Needs right now</div>${shown.length ? shown.map(needBlock).join('') : `<div class="need lo"><b>Nothing urgent. ${esc(P.name)} is happy.</b>${mood?`<p>${mood}</p>`:''}</div>`}</div>
-    ${peekNote}
-    <div class="needrow">${hints ? `<button class="morebtn" type="button">${infoOpen?'Show less':'Why? Learn more'}</button><button class="needbtn" data-learn="${p.plant}" type="button">${esc(P.crop[0].toUpperCase()+P.crop.slice(1))} guide</button>` : `<button class="peekbtn" data-peek="1" type="button">${esc(peekLabel())}</button>`}</div>`;
+    ${chips}
+    <div class="needs">${shown.length ? shown.map(row).join('') : `<div class="nrow lo"><span class="ni">${IC.heart}</span><b>Happy${hints && skyDist(P,S.sky)===0 ? ': loves tonight\'s sky' : ''}</b></div>`}</div>
+    ${peekNote}${hints ? '' : `<div class="needrow"><button class="peekbtn" data-peek="1" type="button">${esc(peekLabel())}</button></div>`}`;
+}
+
+/* ---------- the "Did you know?" card: one short, surprising fact about the plant you picked, and a Know more view ---------- */
+const DYK_AUTO_PER_DAY = 2;
+function dykQueue(crop){
+  const L = LEARN[crop], n = L.facts.length, pool = L.facts.map((t,j)=>({id:factId(crop,null,j), text:t, wow:j===n-1}));
+  if(hasVarieties()) [0,1].forEach(v=> spec(crop,v).vfacts.forEach((t,j)=> pool.push({id:factId(crop,v,j), text:t})));
+  const ordered = [...pool.filter(f=>f.wow), ...pool.filter(f=>!f.wow)];             // the surprising one first
+  return [...ordered.filter(f=>!S.known[f.id]), ...ordered.filter(f=>S.known[f.id])];  // then facts you have not seen yet
+}
+function openDYK(crop, o){
+  o = o || {}; const q = dykQueue(crop); let i = 0; track('dyk');
+  const draw = () => {
+    const f = q[i], isNew = !S.known[f.id]; learnFact(f.id, true);
+    $('modalBody').innerHTML = `<div class="dykcard"><div class="dykhead">${IC.bulb}<span>${esc(o.head || 'Did you know?')}</span></div>
+      <div class="dykart">${plantArt(crop,1)}</div><p class="dyktext">${esc(f.text)}</p>
+      ${isNew ? `<div class="dyknew">New fact! You know ${knowCount()}</div>` : ''}
+      <div class="btnrow">${q.length>1 ? '<button class="btn" id="dykAnother" type="button">Another fact</button>' : ''}<button class="btn" id="dykKnow" type="button">Know more</button><button class="btn primary" id="dykOk" type="button">Got it</button></div></div>`;
+    $('dykOk').addEventListener('click', closeModal);
+    $('dykKnow').addEventListener('click', ()=> knowMore(crop, ()=>draw()));
+    if($('dykAnother')) $('dykAnother').addEventListener('click', ()=>{ i = (i+1) % q.length; draw(); });
+    $('dykOk').focus();
+  };
+  openModal('', draw, !!o.auto);
+}
+function showWhy(crop, x){
+  track('why');
+  const draw = () => {
+    $('modalBody').innerHTML = `<div class="dykcard"><div class="dykhead">${IC.bulb}<span>Why?</span></div>
+      <div class="dykart" style="background:radial-gradient(#fff,#f3efe0)"><span style="display:block;width:70px;height:70px">${needIcon(x)}</span></div>
+      <h3 style="margin:2px 0 4px;font-size:17px">${esc(x.title)}</h3><p class="dyktext">${esc(x.short)}</p>
+      <div class="btnrow"><button class="btn" id="dykKnow" type="button">Know more</button><button class="btn primary" id="dykOk" type="button">Got it</button></div></div>`;
+    $('dykOk').addEventListener('click', closeModal); $('dykKnow').addEventListener('click', ()=> knowMore(crop, draw)); $('dykOk').focus();
+  };
+  openModal('', draw);
+}
+/* "Know more": a picture-led summary of one plant */
+function knowMore(crop, back){
+  track('know_more');
+  const P = spec(crop,0), L = LEARN[crop], B = PLANTS[crop], mid = (P.ph[0]+P.ph[1])/2, vars = [0,1].map(v=>spec(crop,v));
+  const row = (icon, html) => `<div class="krow">${icon}<span>${html}</span></div>`;
+  $('modalBody').innerHTML = `<div class="kmhead">${plantArt(crop,1)}<div><h2>${esc(B.name)}</h2><span class="tiny">${esc(CATS[B.cat])}${crops().includes(crop) ? ' \u00b7 in your garden' : ''}</span></div></div>
+    ${row(IC.clock, `<b>${B.days} days</b> to grow${B.regrow>0 ? ', then it grows back' : ''}`)}
+    <div class="meter m-ph" style="margin:8px 0;grid-template-columns:86px 1fr"><span>pH ${P.ph[0].toFixed(1)}\u2013${P.ph[1].toFixed(1)}</span>${phBar(mid, P)}</div>
+    ${row(skyIconAt(P.sky[0]) + skyIconAt(P.sky[1]), `<b>${esc(skyName(P.sky[0]+1))}</b> to <b>${esc(skyName(P.sky[1]-1))}</b>`)}
+    ${row(IC.drop.repeat(dropsFor(B.thirst)), esc(L.waterGuide))}
+    ${row(skyIconAt(10), esc(L.sun))}
+    ${row(IC.basket, esc(firstSentence(L.harvest)))}
+    <div class="needhead" style="margin:10px 0 2px">Two varieties</div>
+    ${vars.map(v=>`<div class="gvar"><b>${esc(v.vname)}</b><span class="tiny">${esc(v.trait)}</span></div>`).join('')}
+    <div class="btnrow">${back ? '<button class="btn" id="kmBack" type="button">Back</button>' : ''}<button class="btn primary" id="kmOk" type="button">Got it</button></div>
+    <div style="text-align:center"><button class="linkbtn" id="kmGuide" type="button">See it in the guide</button></div>`;
+  $('kmOk').addEventListener('click', closeModal);
+  if($('kmBack')) $('kmBack').addEventListener('click', back);
+  $('kmGuide').addEventListener('click', ()=>{ modalQueue.length = 0; closeModal(); openSheet('learn', crop); });
+  $('kmOk').focus();
+}
+function autoDYK(crop, head){
+  if(cardsOff || introOpen || resting || !crop) return;
+  if(!S.dyk || S.dyk.day !== S.day) S.dyk = {day:S.day, n:0};
+  if(S.dyk.n >= DYK_AUTO_PER_DAY) return;
+  S.dyk.n++; openDYK(crop, {auto:true, head});
 }
 
 /* ---------- read aloud (uses the speech built into the browser: free, no accounts) ---------- */
@@ -1166,15 +1291,14 @@ function speechLines(){
     L.push('Pick a seed, then tap here to plant it.');
     return L;
   }
-  const st = statusInfo(p), pct = v => Math.round(clamp(v,0,100)), needs = needsFor(p, selected), real = needs.filter(x=>!x.fact), top = real[0];
+  const st = statusInfo(p), pct = v => Math.round(clamp(v,0,100)), needs = needsFor(p, selected), top = needs[0];
   L.push(`${P.name}. ${st.text}.`);
   L.push(`Health ${pct(p.health)} percent. Water ${pct(p.water)} percent. Growth ${pct(p.growth/P.days*100)} percent.`);
   L.push(hints ? `Soil pH ${p.ph.toFixed(1)}. ${phDist(p)===0 ? `That is in the range ${P.name} likes.` : (p.ph < P.ph[0] ? 'That is too acidic for it.' : 'That is too alkaline for it.')}` : `Soil pH ${p.ph.toFixed(1)}.`);
-  if(infoOpen && hints){ L.push('Details.'); detailRows(p,P).forEach(([k,v])=>L.push(`${k}: ${speakable(v)}.`)); L.push(P.tip); }
   L.push('Needs right now.');
-  const shown = (infoOpen && hints) ? needs.slice(0,5) : (top ? [top] : []);
+  const shown = infoOpen ? needs.slice(0,3) : (top ? [top] : []);
   if(!shown.length) L.push(`Nothing urgent. ${P.name} is happy.`);
-  shown.forEach(x=>{ if(x.fact){ L.push('Did you know? ' + x.why); } else { L.push(x.title + '.'); if(infoOpen && hints) L.push(x.why); } });
+  shown.forEach(x=>{ L.push(x.title + '.'); if(infoOpen && hints) L.push(x.short); });
   return L.map(speakable);
 }
 function toggleSpeech(){ if(speaking) stopSpeech(); else speakLines(speechLines()); }
@@ -1194,7 +1318,8 @@ $('info').addEventListener('click', e=>{
   const t = e.target.closest('button'); if(!t) return;
   if(t.dataset.speak){ toggleSpeech(); return; }
   if(t.dataset.peek){ doPeek(selected); return; }
-  if(t.classList.contains('morebtn')){ infoOpen = !infoOpen; renderInfo(); showInfo(); return; }
+  if(t.dataset.dyk){ openDYK(t.dataset.dyk); return; }
+  if(t.dataset.why !== undefined){ const p = S.plots[selected], x = p.plant ? needsFor(p, selected)[+t.dataset.why] : null; if(x) showWhy(p.plant, x); return; }
   if(t.dataset.learn){ openSheet('learn', t.dataset.learn); return; }
   if(t.dataset.tool==='__sky'){ togglePop('popSky'); return; }
   if(t.dataset.tool){ chooseTool(t.dataset.tool); toast(t.dataset.tool==='lime'||t.dataset.tool==='sulphur' ? 'Now tap a plot to treat its soil.' : 'Now tap the plant.'); showInfo(); }
@@ -1209,11 +1334,11 @@ function renderTools(){
   }).join('');
   [...document.querySelectorAll('.hotbar [data-t]')].forEach(b=> b.addEventListener('click', ()=> chooseTool(b.dataset.t)));
   const t = TOOLS.find(x=>x.id===tool);
-  $('toolCaption').textContent = t ? t.help : (hasVarieties() ? `Plant ${tool.slice(5)}: tap an empty plot, then choose a variety.` : `Plant ${PLANTS[tool.slice(5)].name.toLowerCase()}: tap an empty plot. ${PLANTS[tool.slice(5)].tip}`);
+  $('toolCaption').textContent = t ? t.help : (hasVarieties() ? `Plant ${tool.slice(5)}: tap an empty plot, then pick a variety.` : `Plant ${PLANTS[tool.slice(5)].name.toLowerCase()}: tap an empty plot.`);
   setHb();
 }
 function chooseTool(id){
-  const was = tool; tool = id;
+  const was = tool; tool = id; armToolTimer();
   if(id==='inspect'){ infoOpen = true; renderInfo(); showInfo(); }
   else if(was==='inspect'){ infoOpen = false; renderInfo(); showInfo(); }
   renderTools(); renderAllTiles();
@@ -1277,8 +1402,8 @@ function renderJournal(){
 
 /* a short tip that appears over the hotbar when something changes */
 let hintTimer, lastHint = '';
-function showHint(text, ms=7000){
-  const el = $('hint'); el.textContent = text; el.classList.add('show');
+function showHint(text, ms=7000, html){
+  const el = $('hint'); if(html) el.innerHTML = html; else el.textContent = text; el.classList.add('show');
   clearTimeout(hintTimer); hintTimer = setTimeout(()=> el.classList.remove('show'), ms);
 }
 function renderHint(){
@@ -1286,27 +1411,26 @@ function renderHint(){
   const rainW = skyRain(S.sky), mult = skyThirst(S.sky);
   const projected = p => clamp(p.water + rainW - plantOf(p).thirst*mult, 0, 100);   // water left after tonight
   const nm = a => [...new Set(a.map(p=>plantOf(p).name.toLowerCase()))];
-  const list = a => a.length<3 ? a.join(' and ') : a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-  const thirstyNow = planted.filter(p=>p.water<35);
-  const stillDry = planted.filter(p=>projected(p)<35);
-  const ready = planted.filter(p=>p.growth>=plantOf(p).days);
-  const weedy = S.plots.filter(p=>p.weeds).length;
+  const list = a => a.length>3 ? a.slice(0,3).join(', ')+` +${a.length-3}` : a.join(', ');
+  const thirstyNow = planted.filter(p=>p.water<35), stillDry = planted.filter(p=>projected(p)<35);
+  const ready = planted.filter(p=>p.growth>=plantOf(p).days), weedy = S.plots.filter(p=>p.weeds).length;
   const kh = hintsBase();   // knowledge hints (sky likes, pH advice) are hidden once the memory levels begin
   const happy = kh ? nm(planted.filter(p=>skyDist(plantOf(p),S.sky)===0)) : [], sad = kh ? nm(planted.filter(p=>skyDist(plantOf(p),S.sky)>25)) : [];
-  const parts = [];
-  if(happy.length) parts.push(`Tonight's sky suits the ${list(happy)}.`);
-  if(sad.length)   parts.push(`The ${list(sad)} would prefer a different sky.`);
   const phBad = kh ? nm(planted.filter(p=>phDist(p)>0.5)) : [];
-  if(phBad.length) parts.push(`The ${list(phBad)} soil pH needs fixing. Tap the plant to see how.`);
-  if(stillDry.length) parts.push(`The ${list(nm(stillDry))} would like a drink.`);
-  else if(thirstyNow.length) parts.push('Tonight\'s rain will water the thirsty plants, so you can skip the can.');
-  if(ready.length) parts.push(`Ready to harvest: ${list(nm(ready))}.`);
-  if(weedy) parts.push(`${weedy} plot${weedy>1?'s have':' has'} weeds.`);
   const soonBig = S.plots.filter(p=>p.weeds && weedCm(p) < WEED_BIG_CM && weedCm(p)+WEED_CM_PER_DAY >= WEED_BIG_CM).length, bigNow = S.plots.filter(p=>p.weeds && weedCm(p) >= WEED_BIG_CM).length;
-  if(bigNow) parts.push(`${bigNow} big weed${bigNow>1?'s are':' is'} over ${WEED_BIG_CM} cm.`);
-  if(soonBig) parts.push(`${soonBig} weed${soonBig>1?'s':''} will pass ${WEED_BIG_CM} cm tonight (${signed(POINTS.weed)} each).`);
-  const text = parts.length ? parts.join(' ') : 'Everything looks well cared for.';
-  if(text !== lastHint){ lastHint = text; showHint(text); }
+  const chips = [];   // [style, icon, short text]
+  if(happy.length) chips.push(['good', skyIconAt(S.sky), `Sky suits ${list(happy)}`]);
+  if(sad.length)   chips.push(['warn', skyIconAt(S.sky), `Other sky: ${list(sad)}`]);
+  if(phBad.length) chips.push(['warn', IC.ph, `Fix soil pH: ${list(phBad)}`]);
+  if(stillDry.length) chips.push(['warn', IC.drop, `Thirsty: ${list(nm(stillDry))}`]);
+  else if(thirstyNow.length) chips.push(['good', SKY_ICONS.rain, 'Rain will water them']);
+  if(ready.length) chips.push(['good', IC.basket, `Ready: ${list(nm(ready))}`]);
+  if(weedy) chips.push(['warn', IC.weed, `${weedy} weed${weedy>1?'s':''}`]);
+  if(bigNow) chips.push(['warn', IC.weed, `${bigNow} over ${WEED_BIG_CM} cm`]);
+  if(soonBig) chips.push(['warn', IC.weed, `${soonBig} will pass ${WEED_BIG_CM} cm tonight`]);
+  if(!chips.length) chips.push(['good', IC.check, 'All looks good']);
+  const text = chips.map(c=>c[2]).join(' \u00b7 ');
+  if(text !== lastHint){ lastHint = text; showHint(text, 7000, chips.map(c=>`<span class="hchip ${c[0]}">${c[1]}<span>${esc(c[2])}</span></span>`).join('')); }
 }
 function renderAll(){ renderScore(); renderTime(); renderSky(); renderAllTiles(); renderInfo(); renderTools(); renderBasket(); renderJournal(); renderHint(); render3D(); }
 
@@ -1332,9 +1456,9 @@ function goalTexts(lv){
 }
 function levelBlurb(lv){
   if(lv===1) return 'Level 1: grow and harvest.';
-  if(lv===2) return 'Level 2: a gentle cow may wander in now and then. Tap her to shoo her away.';
-  if(lv===3) return 'Level 3: every crop now has two varieties, and the plant card shows more detail.';
-  return hintsBase() ? 'Level 4: two varieties of every crop. Relaxed mode keeps the hints on.' : 'Level 4: memory level. The hints are hidden, but you can peek.';
+  if(lv===2) return 'Level 2: a gentle cow visits. Tap her to shoo her.';
+  if(lv===3) return 'Level 3: two varieties of every plant.';
+  return hintsBase() ? 'Level 4: a bigger goal. Hints stay on.' : 'Level 4: hints are hidden. You can peek.';
 }
 function renderGoals(){
   const keys = crops(), planted = plantedCount(), PG = plantedGoal(), pct = Math.min(100, planted/PG*100), gt = goalTexts(S.level), last = S.level === MAX_LEVEL;
@@ -1349,15 +1473,15 @@ function renderGoals(){
   $('goalsBody').innerHTML = `<h3>Level ${S.level} \u00b7 ${S.score<0?'\u2212'+Math.abs(S.score):S.score} points</h3>
     <p class="sub">${levelBlurb(S.level)}</p>
     <div class="pts"><span class="ptsrow"><b>${signed(QUALITY.good.pts)} to ${signed(QUALITY.perfect.pts)}</b> every successful harvest: Good, Great or Perfect, by how well you cared for it</span><span class="ptsrow"><b>${signed(POINTS.die)}</b> every plant that dies</span>${S.level>=2?`<span class="ptsrow"><b>${signed(POINTS.cow)}</b> every plant the cow eats</span>`:''}<span class="ptsrow"><b>${signed(POINTS.weed)}</b> every weed left to grow past ${WEED_BIG_CM} cm</span><span class="ptsrow"><b>${signed(QUIZ_PTS)}</b> every right answer in the garden quiz</span>${hasVarieties()?`<span class="ptsrow"><b>+${BONUS.hints} to +${BONUS.hidden}</b> for choosing the variety that suits the soil and sky</span>`:''}${!hintsBase()?`<span class="ptsrow"><b>${modeOf().peek?signed(-modeOf().peek):'free'}</b> a peek at the hints</span>`:''}</div>${goal}
-    <p class="sub" style="margin-top:8px">This garden grows: <b>${esc(crops().map(k=>PLANTS[k].name).join(', '))}</b>. A new garden brings a new mix.</p>
+    <p class="sub" style="margin-top:8px">Your garden: <b>${esc(crops().map(k=>PLANTS[k].name).join(', '))}</b></p>
     <p class="sub" style="margin-top:6px">Quiz: <b>${S.quiz.right}</b> of ${S.quiz.asked} right${S.quiz.asked ? ` (${Math.round(S.quiz.right/S.quiz.asked*100)}%)` : ''}. Plants you know: ${crops().filter(k=>S.met[k]).map(k=>`${esc(PLANTS[k].name)} <b>${masteryOf(k)}</b>`).join(' \u00b7 ') || 'none yet'}.</p>
-    <p class="know" id="knowLine">You know <b>${n}</b> plant fact${n===1?'':'s'}${tot?` (of ${tot})`:''}. ${n ? '' : 'Open "Why? Learn more" on a plant card to learn some.'}</p>
-    <p class="sub" style="margin-top:6px">Mode: <b>${esc(modeOf().label)}</b>. ${esc(modeOf().blurb)} Change it in the menu, under Settings.</p>`;
+    <p class="know" id="knowLine">You know <b>${n}</b> plant fact${n===1?'':'s'}${tot?` (of ${tot})`:''}. ${n ? '' : 'Tap the bulb on a plant to learn some.'}</p>
+    <p class="sub" style="margin-top:6px">Mode: <b>${esc(modeOf().label)}</b> (change in Settings)</p>`;
 }
 function levelIntro(to){
-  const cow = LEVELS[to].cow ? `<p style="margin:0 0 8px;line-height:1.45">${to===2 ? `<b>New in Level 2:</b> a cow may wander in now and then. She is slow, takes small bites and soon leaves, and a healthy plant survives a visit. A plant she does eat costs you <b>${Math.abs(POINTS.cow)} points</b>. Tap her, or press C, to shoo her away.` : 'The cow visits a little more often now, and her bites are a little stronger. Tap her, or press C, to shoo her away.'}</p>` : '';
-  if(to === 3) return cow + `<p style="margin:0 0 8px;line-height:1.45"><b>New in Level 3:</b> every crop has <b>two varieties</b> with slightly different needs, for example a cherry tomato and a beefsteak. When you plant, you choose one. Pick the variety that suits your soil and the sky, and earn a <b>+${BONUS.hints} bonus</b>. The plant card now shows more detail.</p>${S.mode==='challenge' ? `<p style="margin:0 0 8px;line-height:1.45"><b>Challenge mode:</b> the hints are hidden from now on. You can peek for ${modeOf().peek} points.</p>` : ''}`;
-  if(to === 4) return cow + (hintsBase() ? `<p style="margin:0 0 8px;line-height:1.45"><b>New in Level 4:</b> a bigger goal. Relaxed mode keeps all the hints on.</p>` : `<p style="margin:0 0 8px;line-height:1.45"><b>New in Level 4:</b> the plant card <b>hides the details</b>, so remember what you have learned. Choose the right variety before seeing hints and earn <b>+${BONUS.hidden}</b>. You can <b>peek</b> at the hints for ${modeOf().peek} points. You are never stuck, and the Guide is always open.</p>`);
+  const cow = LEVELS[to].cow ? `<p style="margin:0 0 8px;line-height:1.45">${to===2 ? `<b>New:</b> a gentle cow may visit. Tap her to shoo her away. A plant she eats costs <b>${Math.abs(POINTS.cow)} points</b>.` : 'The cow visits a bit more now. Tap her to shoo her away.'}</p>` : '';
+  if(to === 3) return cow + `<p style="margin:0 0 8px;line-height:1.45"><b>New:</b> every plant has <b>two varieties</b>. Pick the one that suits the soil and sky for <b>+${BONUS.hints}</b>.</p>${S.mode==='challenge' ? `<p style="margin:0 0 8px;line-height:1.45"><b>Challenge:</b> hints are hidden. Peek for ${modeOf().peek} points.</p>` : ''}`;
+  if(to === 4) return cow + (hintsBase() ? `<p style="margin:0 0 8px;line-height:1.45"><b>New:</b> a bigger goal. Hints stay on.</p>` : `<p style="margin:0 0 8px;line-height:1.45"><b>New:</b> hints are <b>hidden</b>. Remember what you learned for <b>+${BONUS.hidden}</b>, or <b>peek</b> for ${modeOf().peek} points.</p>`);
   return cow;
 }
 function levelUp(via){
@@ -1379,7 +1503,7 @@ function finishGame(via){
   openModal(`<h2 style="font-size:21px;color:var(--leaf-dark);margin-bottom:6px">You finished all levels!</h2>
     <p style="margin:0 0 8px;line-height:1.45">${via==='crops' ? (LEVELS[S.level].unit==='varieties' ? `You harvested ${cropsGoal()} different varieties.` : (cropsGoal() >= crops().length ? 'You harvested every crop again.' : `You harvested ${cropsGoal()} different crops.`)) : `Your garden is ${Math.round(LEVELS[S.level].pct*100)}% planted.`}</p>
     <p style="margin:0 0 14px;line-height:1.45">Final score: <b>${S.score} points</b>. You know <b>${n}</b> plant fact${n===1?'':'s'}. Keep gardening as long as you like.</p>
-    <div class="btnrow"><button class="btn primary" id="btnFinishOk" type="button">Keep playing</button></div>`, ()=> $('btnFinishOk').addEventListener('click', closeModal), true);
+    <div class="btnrow"><button class="btn" id="btnPlayAgain" type="button">\u21bb Play again</button><button class="btn primary" id="btnFinishOk" type="button">Keep playing</button></div>`, ()=>{ $('btnFinishOk').addEventListener('click', closeModal); $('btnPlayAgain').addEventListener('click', restartGame); }, true);
 }
 /* a gentle, one-time offer to change difficulty, only when it looks like it would help */
 function maybeSuggest(){
@@ -1456,7 +1580,7 @@ function useTool(i){
   if(cow && cow.state!=='flee' && i===cowCell()){ shoo(); return; }
   selected = i; lockSel = Date.now()+8000;
   if(tool==='inspect'){ infoOpen = true; renderInfo(); markSel(); showInfo(); if(VP.auto) speakLines(speechLines()); else if(speaking) stopSpeech(); return; }   // look only: no change, no save
-  showInfo();
+  showInfo(); armToolTimer();   // using the tool keeps it selected for a few more seconds
   const p = S.plots[i], P = plantOf(p);
   if(tool.startsWith('seed:')){
     if(p.plant){ toast('That plot is already growing something.'); }
@@ -1486,12 +1610,13 @@ function useTool(i){
     else if(p.growth < P.days) toast('Not ready yet. Give it a little longer.');
     else{
       S.basket[P.unit] = (S.basket[P.unit]||0) + P.yield;
-      const q = qualityOf(p), pts = q.pts, word = q.key==='perfect' ? ' Perfect harvest!' : q.key==='good' ? ' A good harvest.' : '';
+      const crop = p.plant, q = qualityOf(p), pts = q.pts, word = q.key==='perfect' ? ' Perfect harvest!' : q.key==='good' ? ' A good harvest.' : '';
       S.harvested[p.plant] = true; S.harvestedV[P.key] = true; S.tally.harvest++; if(q.key==='perfect') S.tally.perfect++; track('harvest'); if(q.key==='perfect') track('harvest_perfect'); addScore(pts);
       addLog(`Harvested ${P.yield} ${P.unit}. ${signed(pts)} points.${word}`);
       toast(`Harvested ${P.yield} ${P.unit}. ${signed(pts)} points.${word}`); fx3('harvest', i);
       const lost = q.key==='perfect' ? [] : careCauses(p, P).slice(0,2);
       if(lost.length) pendingHint = [`${q.label} harvest (${signed(pts)}). What cost you the Perfect (${signed(QUALITY.perfect.pts)}): ${lost.map(c=>c.short).join('; ')}.`, 10000];
+      if(Math.random() < 0.35) autoDYK(crop, 'Did you know?');
       if(P.regrow>0){ p.growth = P.days*P.regrow; p.fed=false; p.care = null; }
       else S.plots[i] = {...blankPlot(), weeds:p.weeds, weedAge:p.weedAge||0, ph:p.ph, treated:p.treated};
     }
@@ -1507,8 +1632,9 @@ function commit(i){
 function plantAt(i, k, v){
   const p = S.plots[i], hadHints = hintsOn(i) || Date.now() < peek.picker;
   S.plots[i] = {...blankPlot(), plant:k, variety:v, weeds:p.weeds, weedAge:p.weedAge||0, water:Math.max(p.water,45), ph:p.ph, treated:p.treated};
-  S.met[k] = true; track('plant'); S.tally.plant++; toast(`Planted ${spec(k,v).name.toLowerCase()}.`); fx3('plant', i);
+  const firstTime = !S.met[k]; S.met[k] = true; track('plant'); S.tally.plant++; toast(`Planted ${spec(k,v).name.toLowerCase()}.`); fx3('plant', i);
   if(hasVarieties()) recallCheck(i, k, v, hadHints);
+  if(firstTime) autoDYK(k, `Meet the ${PLANTS[k].name.toLowerCase()}`);   // a first meeting with a new plant: one interesting fact
 }
 /* the recall bonus: did you pick the variety whose needs match this soil and tonight's sky? Never a penalty, always an explanation. */
 function recallCheck(i, k, v, hadHints){
@@ -2014,19 +2140,19 @@ const plantArt = (k,g) => `<svg viewBox="0 0 100 100" aria-hidden="true">${plant
 const toolArt = ids => ids.map(id=>{ const t = TOOLS.find(x=>x.id===id); return `<span class="tl">${ICONS[id]}${esc(t.label)}</span>`; }).join('');
 const INTRO_STEPS = () => [
   {title:'Welcome to Kitchen Garden', art:plantArt('tomato',1)+plantArt('spinach',0.8)+plantArt('carrot',0.9),
-   body:`<p>Grow vegetables, keep them healthy and learn real gardening while you play.</p><p>This quick tour takes about a minute. Your garden waits while you read.</p>`},
+   body:`<p>Grow plants, keep them happy and learn real gardening.</p>`},
   {title:'Look around and pick a plot', art:`<svg viewBox="0 0 120 80" aria-hidden="true" style="width:150px;height:100px"><g fill="#7b5b3f">${[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${6+c*28}" y="${6+r*23}" width="25" height="20" rx="4"/>`).join('')).join('')}</g><rect x="62" y="29" width="25" height="20" rx="4" fill="none" stroke="#fff" stroke-width="3"/><path d="M80 62l-6-14 6 4 4-7 4 17z" fill="#fff" stroke="#3b3a33" stroke-width="1.5"/></svg>`,
-   body:`<p><b>Drag</b> to look around. <b>Scroll or pinch</b> to zoom. <b>Tap a plot</b> to use your tool on it.</p><p>On a keyboard, use the arrow keys to move and Enter to use the tool.</p>`},
+   body:`<p><b>Drag</b> to look. <b>Pinch</b> to zoom. <b>Tap a plot</b>.</p>`},
   {title:'Tools and seeds', art:toolArt(['inspect','water','weed','feed','harvest','lime','sulphur']),
-   body:`<p>The bar at the bottom holds your tools and seeds. <b>Pick one, then tap a plot.</b></p><p><b>No action</b> only looks. <b>Water, Weed, Compost</b> and <b>Harvest</b> care for plants. <b>Lime</b> raises soil pH and <b>Sulphur</b> lowers it. To plant, tap a seed, then an empty plot.</p>`},
+   body:`<p>Pick a tool or a seed, then <b>tap a plot</b>.</p>`},
   {title:'Look after every plant', art:`<div class="minicard"><b>Tomato</b> <span class="chip warn" style="float:right">Needs care</span>${['Health','Water','Growth'].map((l,i)=>`<div class="meter ${['m-health','m-water','m-grow'][i]}"><span>${l}</span><div class="bar"><i style="width:${[100,22,38][i]}%"></i></div></div>`).join('')}<div class="meter m-ph"><span>pH 6.4</span>${phBar(6.4,'tomato')}</div><div class="need hi" style="margin-top:6px"><b>Thirsty: water it now</b></div></div>`,
-   body:`<p>With <b>No action</b> selected, tap a plant to see how it is doing. The card says what it needs <b>right now and why</b>. Tap the speaker to hear it read aloud.</p><p>Plants that run dry or get the wrong soil pH slowly weaken, and can die.</p>`},
+   body:`<p>Tap a plant to see what it needs. Tap the <b>bulb</b> for a fun fact.</p>`},
   {title:'Time and weather', art:SKY_ICONS.sun.replace('<svg','<svg style="width:54px;height:54px"')+`<svg viewBox="0 0 24 24" aria-hidden="true" style="width:54px;height:54px"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#3f7a4a" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#3f7a4a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`+SKY_ICONS.rain.replace('<svg','<svg style="width:54px;height:54px"'),
-   body:`<p>A day lasts <b>90 seconds</b>. Tap the <b>clock</b> at the top to pause or move through the day.</p><p>Tap the <b>sun or cloud</b> to choose tonight's weather. The sky you pick when the day ends decides what happens overnight, and plants like different weather.</p>`},
+   body:`<p>A day is <b>90 seconds</b>. Tap the sky to pick tonight's weather.</p>`},
   {title:'Points and levels', art:`<span class="big">${signed(QUALITY.perfect.pts)}</span><span class="big neg">${signed(POINTS.die)}</span>`+COW_SVG.replace('<svg','<svg style="width:84px;height:56px"'),
-   body:`<p><b>${signed(QUALITY.good.pts)} to ${signed(QUALITY.perfect.pts)} points</b> for every successful harvest: the better you care for a plant, the better the rating. <b>${signed(POINTS.die)} points</b> every time a plant dies.</p><p><b>Level 1:</b> harvest every crop once, <i>or</i> plant 80% of the garden, to reach <b>Level 2</b>. In Level 2 a gentle cow may visit; a plant she eats costs <b>${signed(POINTS.cow)}</b>. Tap her to shoo her away.</p><p>From <b>Level 3</b> every crop has two varieties, and later levels ask you to remember what you learned. You can always peek, and you are never stuck.</p>`},
+   body:`<p>Better care means more points. Harvest to <b>level up</b>.</p>`},
   {title:"You're ready!", art:plantArt('chilli',1)+plantArt('coriander',0.9),
-   body:`<p>Need a reminder? Open the guide any time: tap <b>\u2630</b> then <b>Guide</b>, or press <b>?</b>.</p><p>Your garden saves on this device, and keeps growing a little while you are away.</p>`}
+   body:`<p>Stuck? Tap <b>\u2630</b> then <b>Guide</b>, or press <b>?</b>.</p>`}
 ];
 function renderIntro(){
   const steps = INTRO_STEPS(), st = steps[introStep], last = introStep === steps.length-1;
@@ -2050,49 +2176,44 @@ function endIntro(how){
 }
 function maybeIntro(){ if(!introSeen() && !/[?&]intro=0\b/.test(location.search)) showIntro(); }
 
+const tiles = (rows, one) => `<div class="tiles ${one?'one':''}">${rows.map(([ic,t])=>`<div class="gtile">${ic}<span>${t}</span></div>`).join('')}</div>`;
+const TOOLWHY = {inspect:'Look only', water:'Give water', weed:'Pull weeds', feed:'Add compost', harvest:'Pick ripe plants', lime:'Raise soil pH', sulphur:'Lower soil pH'};
+const cowIcon = COW_SVG.replace('<svg','<svg style="width:34px;height:24px"');
 function renderHowTo(){
-  const toolRows = TOOLS.map(t=>`<div class="trow">${ICONS[t.id]}<div><b>${esc(t.label)}</b><br>${esc(t.help.replace(/^[^:]+:\s*/,''))}</div></div>`).join('');
   return `
-  <section class="howto" id="howto-basics"><h3>The basics</h3><p>Grow plants, keep them healthy and harvest them. A day lasts <b>90 seconds</b> of real time. Your garden has 36 plots and grows <b>5 to 8 different plants</b> from the kitchen garden, herbs and flowers; a new garden brings a new mix. It saves on this device. While you are away, a day passes for every 3 hours, up to 3 days, and plants stay safe.</p></section>
-  <section class="howto" id="howto-controls"><h3>Looking around</h3><ul><li><b>Drag</b> to turn the view, <b>scroll or pinch</b> to zoom.</li><li><b>Tap a plot</b> to use your selected tool on it.</li><li>On a keyboard: arrow keys move the highlight, <kbd>Enter</kbd> uses the tool.</li></ul></section>
-  <section class="howto" id="howto-tools"><h3>Tools and seeds</h3>${toolRows}<div class="trow"><svg viewBox="0 0 100 100" aria-hidden="true">${plantSVG('tomato',0.7)}</svg><div><b>Seeds</b><br>Tap a seed, then tap an empty plot to plant it. Planting needs no payment.</div></div></section>
-  <section class="howto" id="howto-card"><h3>Reading a plant card</h3><ul><li><b>Health, Water, Growth</b> show how the plant is doing. Growth stops if health drops below 50%. At 0% the plant dies.</li><li>The <b>pH bar</b> shows your soil. The outlined band is what that plant likes. Outside it, roots cannot take up nutrients.</li><li><b>Needs right now</b> names the most urgent job. Tap <b>Why? Learn more</b> for the reason, details and a fact.</li><li>The <b>speaker</b> button reads the card aloud (or press <kbd>R</kbd>).</li></ul></section>
-  <section class="howto" id="howto-time"><h3>Time and weather</h3><ul><li>Tap the <b>clock</b> to pause, or to look at other times of day. Dragging it back only peeks; dragging it forward moves the day on.</li><li>Tap the <b>sun or cloud</b> to choose tonight's weather. Plants like different weather, and rain waters them.</li><li>When the day ends, the weather you chose decides how thirsty the plants get and how they feel overnight.</li></ul></section>
-  <section class="howto" id="howto-points"><h3>Points and levels</h3><ul><li><b>${signed(QUALITY.good.pts)} to ${signed(QUALITY.perfect.pts)}</b> points for every successful harvest. The rating (<b>Good, Great, Perfect</b>) depends on how well you looked after the plant: enough water, no weeds, the right soil pH and weather. After a harvest the game tells you what cost you the Perfect.</li><li><b>${signed(POINTS.die)}</b> points every time a plant dies.</li><li><b>${signed(POINTS.weed)}</b> ${ptWord(POINTS.weed)} for every weed you leave until it is over <b>${WEED_BIG_CM} cm</b>. Weeds grow about ${WEED_CM_PER_DAY} cm a night, so pull them early. The plant card shows how long a weed is.</li><li><b>Level 1 goal:</b> harvest every crop once, or have 80% of the plots planted (${plantedGoal(1)} of ${COLS*ROWS}). Then you move to <b>Level 2</b>.</li><li><b>Level 2:</b> a gentle cow may wander in now and then. She is slow and takes small bites, so a healthy plant survives a visit; one she does eat costs <b>${signed(POINTS.cow)}</b> points. Tap her, press the yellow banner, or press <kbd>C</kbd> to shoo her away. The goal is lighter: harvest any ${cropsGoal(2)} crops, or have half the plots (${plantedGoal(2)}) planted at the end of a day.</li><li>Tap the <b>level badge</b> at the top to see your score, goals and how many plant facts you know.</li></ul></section>
-  <section class="howto" id="howto-memory"><h3>Varieties, memory and difficulty</h3><ul><li><b>Level 3:</b> every crop has <b>two varieties</b> (for example cherry and beefsteak tomato) with slightly different needs. When you plant, you choose one. Pick the variety that suits the <b>soil pH</b> and tonight's <b>sky</b> and you earn a bonus of <b>+${BONUS.hints}</b>. The plant card shows more detail, and <b>Why? Learn more</b> teaches you a new fact each time.</li><li><b>Memory levels:</b> in <b>Challenge</b> mode the hints are hidden from Level 3, and in <b>Classic</b> mode from Level 4. Choose the right variety without seeing the hints and the bonus is <b>+${BONUS.hidden}</b>.</li><li><b>Peek:</b> press the <b>Peek</b> button on the card to see the hints for a few seconds. It costs a few points (free in <b>Relaxed</b>). A peek never blocks you, and there is no game over.</li><li><b>Garden quiz:</b> every few days three quick questions about the plants you have grown (soil pH, weather, growing time, thirst). A right answer is <b>+${QUIZ_PTS}</b>, a wrong one costs nothing and comes back tomorrow, and right ones return a few days later. Press <b>Later</b> to skip, or take one any time from Settings. Each plant earns a <b>Seedling, Gardener or Expert</b> level from your answers.</li><li>When a plant dies, a card explains <b>what went wrong</b> so you can do better.</li><li>Change the mode any time in <b>Settings</b>. The <b>Guide</b> tab is always open, so you can always look something up.</li></ul></section>
-  <section class="howto" id="howto-keys"><h3>Keyboard shortcuts</h3><div class="keys"><kbd>Arrows</kbd><span>Move the highlight</span><kbd>Enter</kbd><span>Use the tool</span><kbd>1 \u2013 9, 0</kbd><span>Choose a tool or seed</span><kbd>R</kbd><span>Read the plant card aloud</span><kbd>C</kbd><span>Shoo the cow (Level 2)</span><kbd>?</kbd><span>Open this guide</span><kbd>Esc</kbd><span>Close a card or stop reading</span></div></section>
-  <section class="howto" id="howto-share"><h3>Saving and sharing</h3><p>Your garden saves automatically in this browser. Use the share button at the top to make a picture of your garden. Settings has voice options and a 2D view.</p></section>
+  <section class="howto" id="howto-basics"><h3>The basics</h3>${tiles([[IC.hand,'Tap a plot to use your tool'],[plantArt('basil',1),'5 to 8 plants in every garden'],[IC.clock,'1 day = 90 seconds'],[IC.sprout,'Plants grow while you are away'],[IC.save,'Saves on this device'],[IC.bulb,'Tap the bulb for a fun fact']])}</section>
+  <section class="howto" id="howto-controls"><h3>Looking around</h3>${tiles([[IC.drag,'Drag to turn the view'],[IC.zoom,'Scroll or pinch to zoom'],[IC.keys,'Arrows move, Enter uses the tool']])}</section>
+  <section class="howto" id="howto-tools"><h3>Tools and seeds</h3>${tiles([...TOOLS.map(t=>[ICONS[t.id], `<b>${esc(t.label)}</b><br>${TOOLWHY[t.id]}`]), [plantArt('tomato',0.7),'<b>Seeds</b><br>Tap one, then an empty plot'], [IC.clock,'<b>5 seconds</b><br>Tools return to No action']])}</section>
+  <section class="howto" id="howto-card"><h3>Reading a plant card</h3>${tiles([[IC.heart,'Health: keep it full'],[IC.drop,'Water: keep it up'],[IC.sprout,'Growth: ready at 100%'],[IC.ph,'pH: stay inside the outline'],[IC.bulb,'Bulb: a fun fact'],[ICON_SPEAK,'Speaker: read it aloud']])}</section>
+  <section class="howto" id="howto-time"><h3>Time and weather</h3>${tiles([[IC.clock,'Tap the clock to pause'],[SKY_ICONS.sun,'Tap the sky to pick tonight\'s weather'],[SKY_ICONS.rain,'Rain waters your plants'],[SKY_ICONS.part,'Each plant likes its own weather']])}</section>
+  <section class="howto" id="howto-points"><h3>Points and levels</h3>${tiles([[IC.star,`<b>${signed(QUALITY.good.pts)} to ${signed(QUALITY.perfect.pts)}</b> a harvest`],[IC.skull,`<b>${signed(POINTS.die)}</b> if a plant dies`],[IC.weed,`<b>${signed(POINTS.weed)}</b> for a weed over ${WEED_BIG_CM} cm`],[cowIcon,`<b>${signed(POINTS.cow)}</b> if the cow eats a plant`],[IC.quiz,`<b>${signed(QUIZ_PTS)}</b> a quiz answer`],[IC.heart,'Better care = a better harvest']])}
+    <div class="needhead" style="margin:10px 0 2px">Levels</div>${tiles([[IC.check,`<b>Level 1</b> Harvest every plant, or fill ${plantedGoal(1)} of ${COLS*ROWS} plots`],[cowIcon,`<b>Level 2</b> A gentle cow visits. Harvest any ${cropsGoal(2)}, or fill ${plantedGoal(2)} plots`],[plantArt('tomato',1),'<b>Level 3</b> Two varieties of every plant'],[IC.eye,'<b>Level 4</b> Hints hide. Peek if you need']], true)}</section>
+  <section class="howto" id="howto-memory"><h3>Varieties, memory and modes</h3>${tiles([[plantArt('tomato',1),'Pick the variety that suits soil and sky'],[IC.ph,`Right pick: <b>+${BONUS.hints}</b>, or <b>+${BONUS.hidden}</b> with no hints`],[IC.eye,`Peek at hidden hints for a few points`],[IC.quiz,'Quiz every 3 days. Wrong answers are free'],[IC.warn,'When a plant dies, a card says why'],[IC.gear,'Relaxed, Classic or Challenge: Settings']])}</section>
+  <section class="howto" id="howto-keys"><h3>Keyboard shortcuts</h3><div class="keys"><kbd>Arrows</kbd><span>Move</span><kbd>Enter</kbd><span>Use the tool</span><kbd>1 \u2013 9, 0</kbd><span>Pick a tool or seed</span><kbd>R</kbd><span>Read aloud</span><kbd>C</kbd><span>Shoo the cow</span><kbd>?</kbd><span>This guide</span><kbd>Esc</kbd><span>Close</span></div></section>
+  <section class="howto" id="howto-share"><h3>Saving and sharing</h3>${tiles([[IC.share,'Share a picture of your garden'],[IC.gear,'Settings: voice, 2D view, quiz']])}</section>
   <div class="btnrow"><button class="btn" id="btnReplayIntro" type="button">Replay the intro tour</button></div>`;
 }
 
 /* ---------- the garden school (Learn tab) ---------- */
 function renderLearn(){
   const crop = k => {
-    const P = PLANTS[k], L = LEARN[k], [lo,hi] = PH_RANGE[k], [a,b] = LIKES[k];
-    return `<section class="guide" id="guide-${k}"><h3>${P.name}${crops().includes(k) ? ' <span class="ingarden">\u2713 in your garden</span>' : ''}</h3>
-      <p><b>Soil pH:</b> ${lo.toFixed(1)} to ${hi.toFixed(1)}</p>
-      <p><b>Weather in the game:</b> happiest from ${esc(skyName(a+1).toLowerCase())} to ${esc(skyName(b-1).toLowerCase())}. ${esc(L.sun)}</p>
-      <p><b>Water:</b> ${esc(L.waterGuide)}</p>
-      <p><b>Picking:</b> ${esc(L.harvest)}</p>
-      <p><b>Growing time:</b> about ${P.days} days${P.regrow>0?', and it grows back after picking':''}.</p>
-      <p><b>Two varieties (from Level 3):</b></p><ul>${[0,1].map(v=>{ const V = spec(k,v); return `<li><b>${esc(V.vname)}</b>: ${esc(V.trait)} Soil pH ${V.ph[0].toFixed(1)} to ${V.ph[1].toFixed(1)}, ${esc(skyName(V.sky[0]+1).toLowerCase())} to ${esc(skyName(V.sky[1]-1).toLowerCase())}, about ${V.days} days.</li>`; }).join('')}</ul></section>`;
+    const P = spec(k,0), B = PLANTS[k], mid = (P.ph[0]+P.ph[1])/2;
+    return `<section class="guide" id="guide-${k}"><div class="gh">${plantArt(k,1)}<div class="grow"><h3>${esc(B.name)}${crops().includes(k) ? ' <span class="ingarden">\u2713 in your garden</span>' : ''}</h3><span class="tiny">${esc(CATS[B.cat])}</span></div>${dykBtn(k)}</div>
+      <div class="chips">${ichip(IC.clock, `${B.days} days`)}${B.regrow>0 ? ichip(IC.regrow, 'Regrows') : ''}${ichip(IC.drop.repeat(dropsFor(B.thirst)), '')}${ichip(skyIconAt(P.sky[0]) + skyIconAt(P.sky[1]), `${skyName(P.sky[0]+1)} to ${skyName(P.sky[1]-1)}`)}</div>
+      <div class="meter m-ph" style="margin:8px 0 4px;grid-template-columns:86px 1fr"><span>pH ${P.ph[0].toFixed(1)}\u2013${P.ph[1].toFixed(1)}</span>${phBar(mid, P)}</div>
+      ${[0,1].map(v=>{ const V = spec(k,v); return `<div class="gvar"><b>${esc(V.vname)}</b><span class="tiny">${esc(V.trait)}</span></div>`; }).join('')}</section>`;
   };
   const school = `
     <section class="guide" id="guide-soil"><h3>Soil pH: the secret number</h3>
-      <p>pH tells you how acidic or alkaline soil is. <b>7 is neutral</b>, below 7 is acidic and above 7 is alkaline. Most vegetables like soil that is slightly acidic, around 6.0 to 7.0.</p>
       <div class="phscale" aria-hidden="true"><i></i><span>4 acidic</span><span>7 neutral</span><span>9 alkaline</span></div>
-      <p><b>Why it matters:</b> if the pH is wrong, the nutrients are still in the soil but the roots cannot take them up. A plant can look weak even when you water it well.</p>
-      <p><b>Lime</b> (calcium carbonate) raises the pH. <b>Elemental sulphur</b> lowers it. Compost helps keep the pH steady. In a real garden these changes take weeks, so test first and add a little at a time. In the game they work faster.</p>
-      <p><b>Rain</b> slowly makes soil more acidic over time, so check your soil every few days.</p></section>
-    <section class="guide"><h3>Watering</h3><p>Water deeply and evenly. Soggy soil has no air for the roots and can rot them. Very dry soil stops growth. Hot, sunny days dry the soil faster, rainy days water it for you.</p></section>
-    <section class="guide"><h3>Weeds</h3><p>Weeds compete with your crops for water, light and nutrients. Pull them while they are small. Rain wakes them up. In the game a weed grows about ${WEED_CM_PER_DAY} cm a night, and one that passes ${WEED_BIG_CM} cm costs ${Math.abs(POINTS.weed)} ${ptWord(POINTS.weed)}.</p></section>
-    <section class="guide"><h3>Compost</h3><p>Compost feeds plants slowly, helps soil hold water and keeps the pH steady. A little goes a long way.</p></section>
-    <section class="guide"><h3>Weather</h3><p>Tomatoes and chillies love sun and warmth. Coriander and spinach prefer cooler, cloudier days and run to seed in heat. Mix crops in one bed and you will need to balance them.</p></section>
-    <h2 class="guidetitle">Plant guides</h2><p class="tiny">Each new garden grows 5 to 8 of these. Plants marked ✓ are in your garden now.</p>
+      ${tiles([[IC.ph,'Most plants like pH 6 to 7'],[ICONS.lime,'Lime raises pH'],[ICONS.sulphur,'Sulphur lowers pH'],[SKY_ICONS.rain,'Rain slowly acidifies'],[ICONS.feed,'Compost steadies pH'],[IC.warn,'Wrong pH: roots cannot feed']])}</section>
+    <section class="guide"><h3>Garden basics</h3>${tiles([[IC.drop,'Water evenly: not dry, not soggy'],[IC.weed,'Pull weeds while they are small'],[IC.compost,'Compost feeds plants slowly'],[SKY_ICONS.part,'Each plant likes its own weather']])}</section>
+    <h2 class="guidetitle">Plant guides</h2><p class="tiny">Each new garden grows 5 to 8 of these. Tap the bulb for a fun fact.</p>
     ${Object.keys(CATS).map(c=>`<h3 class="guidecat">${esc(CATS[c])}</h3>${CATALOGUE.filter(k=>PLANTS[k].cat===c).map(crop).join('')}`).join('')}
-    <p class="tiny">These are simple rules of thumb from common gardening advice. Your local soil and climate may differ.</p>`;
+    <p class="tiny">Simple rules of thumb. Your own soil and climate may differ.</p>`;
   $('tabLearn').innerHTML = `<div class="subswitch" role="tablist"><button class="subtab on" data-sub="play" type="button">How to play</button><button class="subtab" data-sub="school" type="button">Garden school</button></div><div id="learnPlay">${renderHowTo()}</div><div id="learnSchool" hidden>${school}</div>`;
   $('tabLearn').querySelectorAll('.subtab').forEach(b=> b.addEventListener('click', ()=> showSub(b.dataset.sub)));
+  $('tabLearn').querySelectorAll('[data-dyk]').forEach(b=> b.addEventListener('click', ()=> openDYK(b.dataset.dyk)));
   $('btnReplayIntro').addEventListener('click', ()=>{ closeSheet(); showIntro(); });
 }
 function showSub(sub){
@@ -2138,12 +2259,24 @@ $('btnMenu').addEventListener('click', ()=> openSheet('journal'));
 $('btnCloseSheet').addEventListener('click', closeSheet);
 $('sheet').addEventListener('pointerdown', e=>{ if(e.target===$('sheet')) closeSheet(); });
 document.querySelectorAll('.tab').forEach(b=> b.addEventListener('click', ()=> openSheet(b.dataset.tab)));
-$('btnReset').addEventListener('click', ()=>{
-  if(confirm('Start a new garden? Your current garden will be cleared.')){
-    restId++; resting = false; $('night').classList.remove('on'); paused = false; previewT = null; cow = null; cowCooldown = 0;
-    S = fresh(); peek = {plot:-1, until:0, picker:0}; setTimeout(()=> showHint(`A new garden: ${crops().map(k=>PLANTS[k].name).join(', ')}.`, 9000), 300); document.querySelectorAll('input[name="mode"]').forEach(r=>{ r.checked = r.value === S.mode; }); planCow(); save(); closeSheet(); renderAll();
-  }
-});
+function restartGame(){
+  restId++; resting = false; $('night').classList.remove('on'); paused = false; previewT = null; cow = null; cowCooldown = 0;
+  modalQueue.length = 0; pendingCards.length = 0; stopSpeech(); closePops(); closeSheet(); closeModal(true);
+  S = fresh(); peek = {plot:-1, until:0, picker:0}; selected = 0; tool = 'inspect'; clearTimeout(toolTimer); infoOpen = true; lastHint = '';
+  document.querySelectorAll('input[name="mode"]').forEach(r=>{ r.checked = r.value === S.mode; });
+  track('restart'); planCow(); save(); renderAll();
+  setTimeout(()=> showHint(`A new garden: ${crops().map(k=>PLANTS[k].name).join(', ')}.`, 9000), 300);
+}
+function askRestart(){
+  closePops(); closeSheet();
+  openModal(`<div class="dykcard"><div class="dykhead"><span>Start again?</span></div>
+    <div class="dykart" style="background:radial-gradient(#fff,#f3efe0)"><span style="display:block;width:64px;height:64px">${IC.regrow}</span></div>
+    <p class="dyktext" style="font-size:16px">Your garden, points and level will be cleared. You get a new mix of plants.</p>
+    <div class="btnrow"><button class="btn" id="rsNo" type="button">Keep playing</button><button class="btn danger" id="rsYes" type="button">Start again</button></div></div>`,
+    ()=>{ $('rsNo').addEventListener('click', closeModal); $('rsYes').addEventListener('click', restartGame); $('rsNo').focus(); });
+}
+$('btnReset').addEventListener('click', askRestart);
+$('btnRestart2').addEventListener('click', askRestart);
 
 /* 3D view when the browser can draw it; otherwise (or by choice) the simple 2D garden */
 const VIEW_KEY = 'kitchen-garden-view';
@@ -2198,8 +2331,8 @@ document.addEventListener('visibilitychange', ()=>{
   if(info){ renderAll(); save(); showWelcome(info); }
 });
 window.addEventListener('pagehide', save);
-showHint(S.day===1 && S.t<5 ? `This garden grows: ${crops().map(k=>PLANTS[k].name).join(', ')}. Drag to look around, tap a plot to use your tool.` : 'Drag to look around · scroll or pinch to zoom · tap a plot to use your tool', 9000);
-window.__garden = {get state(){return S;}, startQuiz, pickQuestions, makeQuestion, masteryOf, qualityOf, careCauses, flushCards, maybeQuiz, QUALITY, spec, plantOf, hintsOn, hintsBase, doPeek, askVariety, plantAt, recallCheck, factPool, setMode, maybeSuggest, VARIETIES, MODES, knowCount, get stats(){return ST;}, statsReport, track, LEVELS, cowCfg, plantedGoal, cropsGoal, showIntro, get introOpen(){return introOpen;}, addScore, checkLevel, renderGoals, rest, useTool, select:(i)=>select(i,true), advance, spawnCow, shoo, tickCow, planCow, get cow(){return cow;}, get cowAtT(){return cowAtT;}, COW, applyAway, showWelcome, openShare, load, sanitize, get resting(){return resting;}, get paused(){return paused;}};
+showHint('Tap a plot \u00b7 drag to look \u00b7 pinch to zoom', 9000, `<span class="hchip">${IC.hand}<span>Tap a plot</span></span><span class="hchip">${IC.drag}<span>Drag to look</span></span><span class="hchip">${IC.zoom}<span>Pinch to zoom</span></span>`);
+window.__garden = {get state(){return S;}, restartGame, askRestart, openDYK, knowMore, dykQueue, autoDYK, showWhy, needIcon, startQuiz, pickQuestions, makeQuestion, masteryOf, qualityOf, careCauses, flushCards, maybeQuiz, QUALITY, spec, plantOf, hintsOn, hintsBase, doPeek, askVariety, plantAt, recallCheck, factPool, setMode, maybeSuggest, VARIETIES, MODES, knowCount, get stats(){return ST;}, statsReport, track, LEVELS, cowCfg, plantedGoal, cropsGoal, showIntro, get introOpen(){return introOpen;}, addScore, checkLevel, renderGoals, rest, useTool, select:(i)=>select(i,true), advance, spawnCow, shoo, tickCow, planCow, get cow(){return cow;}, get cowAtT(){return cowAtT;}, COW, applyAway, showWelcome, openShare, load, sanitize, get resting(){return resting;}, get paused(){return paused;}};
 })();
 </script>
 </body>
