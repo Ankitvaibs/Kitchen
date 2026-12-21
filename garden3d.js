@@ -895,7 +895,15 @@
     return c;
   }
 
-  window.Garden3D = { snapshot: snapshot,
+  /* where a plot's plant is on screen (pixels inside the 3D area), so the page can float a button above it */
+  function project(i) {
+    if (!W || !W.plots[i]) return null;
+    var pl = W.plots[i], v = new T.Vector3(pl.px, SOIL_Y + 0.3 + pl.height * PLANT_SCALE + 0.2, pl.pz);
+    v.project(W.camera);
+    return { x: (v.x * 0.5 + 0.5) * W.container.clientWidth, y: (-v.y * 0.5 + 0.5) * W.container.clientHeight, behind: v.z > 1 };
+  }
+
+  window.Garden3D = { snapshot: snapshot, project: project,
     init: init, sync: sync, setSelected: setSelected, setSky: setSky, setTime: setTime, setCow: setCow,
     fx: function (kind, i) { if (W) burst(i, kind); },
     pickedAt: function () { return -1; },

@@ -175,6 +175,39 @@
   .qzright{border-color:#3f7a4a!important;background:#e3f2dc!important}
   .qzwrong{border-color:#c45a3a!important;background:#fbe6df!important}
   .qzopt:disabled{opacity:1}
+  /* the status bar: slim, at the top, so the garden stays in view */
+  .infocard{left:8px;right:8px;width:auto;max-width:430px;max-height:none;overflow:visible;padding:3px 8px}
+  @media (max-width:360px){ .ring{width:30px;height:30px}.ring .ri{width:22px;height:22px}.ring .ri svg{width:14px;height:14px}.rings{gap:4px}.sname{font-size:15px} }
+  .infocard .sbar{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;user-select:none}
+  .sname{display:flex;align-items:center;gap:6px;flex:1;min-width:0;font-family:Georgia,serif;font-size:16px;font-weight:700;color:var(--ink)}
+  .sname b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sdot{width:11px;height:11px;border-radius:50%;flex:none;background:#8bc56a}.sdot.warn{background:#f0a23b}.sdot.act{background:#f2c230}
+  .rings{display:flex;gap:6px;flex:none}
+  .ring{--c:#5c9346;width:34px;height:34px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--v) * 1%), #e9e3cf 0);display:grid;place-items:center;flex:none}
+  .ring .ri{width:25px;height:25px;border-radius:50%;background:#fffdf7;display:grid;place-items:center}.ring .ri svg{width:16px;height:16px}
+  .ring.hp{--c:#5c9346}.ring.wt{--c:#4f95c5}.ring.gr{--c:#7bc15a}.ring.warn{--c:#f0a23b}.ring.bad{--c:#c0392b}
+  .chev{width:10px;height:10px;border-right:2.4px solid var(--muted);border-bottom:2.4px solid var(--muted);transform:rotate(45deg) translateY(-2px);flex:none;margin:0 4px 0 2px;transition:transform .2s}
+  #info.open .chev{transform:rotate(-135deg) translateY(-2px)}
+  .sdetail{display:none;margin-top:4px;padding-top:6px;border-top:1px dashed var(--edge)}
+  #info.open .sdetail{display:block}
+  /* the action bubble floats above the selected plant: tap it to do what the plant needs */
+  .bubble{position:absolute;z-index:8;transform:translate(-50%,-100%);display:flex;align-items:flex-start;gap:0;pointer-events:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.28))}
+  .bubble[hidden]{display:none}
+  .bubble .bgo{width:58px;height:58px;border-radius:50%;border:3px solid #e0b64d;background:#fff7d6;padding:9px;display:grid;place-items:center;animation:bob 1.3s ease-in-out infinite}
+  .bubble.mid .bgo{border-color:#d98c3f;background:#fff0e0}.bubble.lo .bgo{border-color:#b5b09a;background:#f6f3e6;animation:none}
+  .bubble .bgo svg{width:100%;height:100%}
+  .bubble::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:inherit;border-right:3px solid #e0b64d;border-bottom:3px solid #e0b64d;transform:translateX(-50%) rotate(45deg);background:#fff7d6;z-index:-1}
+  .bubble.mid::after{border-color:#d98c3f;background:#fff0e0}.bubble.lo::after{border-color:#b5b09a;background:#f6f3e6}
+  .bubble .bq{position:absolute;right:-8px;top:-8px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:var(--leaf-dark);color:#fff;font-weight:800;font-size:14px;padding:0;line-height:1}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  /* the toolbar button that matches what the plant needs glows */
+  .hotbar .glow{animation:glow 1.1s ease-in-out infinite;border-color:#e0b64d;background:#fff3c4}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(224,182,77,.9)}50%{box-shadow:0 0 0 7px rgba(224,182,77,0)}}
+  .tdot{position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#e0584a;border:2px solid #fff;display:block;pointer-events:none}
+  .tdot[hidden]{display:none}.ibtn{position:relative}.tab{position:relative}
+  .tab .tdot{top:4px;right:2px}
+  @media (max-width:520px){ .tab{padding:9px 8px;font-size:13px} .tabs{gap:0} }
+  .quizhead{display:flex;gap:12px;align-items:center}.quizhead svg{width:46px;height:46px;flex:none}.quizhead h3{margin:0}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .meter:not(.m-ph){grid-template-columns:24px 1fr}
   .meter .mlab{display:grid;place-items:center}.meter .mlab svg{width:20px;height:20px}
@@ -330,7 +363,7 @@
     <button class="ibtn" id="btnShare" type="button" aria-label="Share a picture of your garden">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4" stroke="#3b3a33" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v7h14v-7" stroke="#3b3a33" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button class="ibtn" id="btnMenu" type="button" aria-label="Open the journal and settings">
+    <button class="ibtn" id="btnMenu" type="button" aria-label="Open the journal and settings"><i class="tdot" id="menuDot" hidden></i>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#3b3a33" stroke-width="2.4" stroke-linecap="round"/></svg>
     </button>
   </div>
@@ -370,6 +403,7 @@
   </section>
 
   <div class="infocard" id="info" aria-live="polite"></div>
+  <div class="bubble" id="bubble" hidden></div>
   <div class="hintbar" id="hint" role="status"></div>
   <div class="caption" id="toolCaption"></div>
 
@@ -386,7 +420,8 @@
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="basket">Basket</button>
         <button class="tab" role="tab" data-tab="journal">Journal</button>
-        <button class="tab" role="tab" data-tab="learn">Guide</button>
+        <button class="tab" role="tab" data-tab="quiz">Quiz<i class="tdot" id="quizDot" hidden></i></button>
+        <button class="tab" role="tab" data-tab="learn">Help</button>
         <button class="tab" role="tab" data-tab="settings">Settings</button>
       </div>
       <button class="ibtn" id="btnCloseSheet" type="button" aria-label="Close" style="box-shadow:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#3b3a33" stroke-width="2.4" stroke-linecap="round"/></svg></button>
@@ -394,6 +429,7 @@
     <div class="sheetbody">
       <div id="tabBasket"><div class="basket" id="basket"></div></div>
       <div id="tabJournal" hidden><ul class="journal" id="journal"></ul></div>
+      <div id="tabQuiz" class="quiztab" hidden></div>
       <div id="tabLearn" class="learn" hidden></div>
       <div id="tabSettings" class="settings" hidden>
         <p>Your garden saves on this device, in this browser.</p>
@@ -421,7 +457,6 @@
           <button class="btn" id="statsShow" type="button">Show my play report</button>
           <div id="statsOut" hidden><textarea id="statsText" readonly rows="9" aria-label="Your play report"></textarea><button class="btn" id="statsCopy" type="button">Copy the report</button></div>
         </div>
-        <button class="btn" id="btnQuiz" type="button">Take a garden quiz now</button>
         <a class="btn" href="planner.html" style="display:grid;place-items:center;text-decoration:none;color:inherit">Open the garden planner (real plants)</a>
         <button class="btn" id="btnIntro" type="button">Show the intro guide again</button>
         <button class="btn" id="btnView" type="button">Switch to simple 2D view</button>
@@ -838,7 +873,7 @@ function fresh(){
   }
   [[3,5.6],[4,7.4],[7,6.3],[8,6.6],[9,7.8],[10,6.0],[11,6.9]].forEach(([i,v])=>{ old[i].ph = v; });
   const plots = placeOld(old).map((pl,i)=> pl || {...blankPlot(), ph:defaultPh(i)});
-  return {day:1, t:0, sky:40, layout:LAYOUT, level:1, score:0, harvested:{}, harvestedV:{}, crops:cropsNow, mode:'classic', known:{}, met:metOf(plots), dyk:{day:0, n:0}, quiz:{box:{}, day:0, asked:0, right:0}, tally:{harvest:0, die:0, peek:0, plant:0, recall:0, weed:0, perfect:0}, sugg:{}, finished:false, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
+  return {day:1, t:0, sky:40, layout:LAYOUT, level:1, score:0, harvested:{}, harvestedV:{}, crops:cropsNow, mode:'classic', known:{}, met:metOf(plots), quizPopup:false, dyk:{day:0, n:0}, quiz:{box:{}, day:0, asked:0, right:0}, tally:{harvest:0, die:0, peek:0, plant:0, recall:0, weed:0, perfect:0}, sugg:{}, finished:false, plots, basket:{}, paused:false, lastSeen:null, log:[{t:'Welcome. A day lasts 90 seconds: water what looks thirsty and choose tonight\'s sky before it ends.', d:1, day:false}]};
 }
 function save(){
   try{ S.lastSeen = Date.now(); if(typeof paused !== 'undefined') S.paused = paused; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
@@ -875,10 +910,10 @@ function sanitize(s){
   const met = metOf(plots); if(s.met && typeof s.met === 'object') Object.keys(PLANTS).forEach(k=>{ if(s.met[k]===true) met[k] = true; });
   const sq = (s.quiz && typeof s.quiz === 'object') ? s.quiz : {}, qbox = {};
   if(sq.box && typeof sq.box === 'object') Object.keys(sq.box).slice(0,200).forEach(id=>{ const m = /^(ph|sky|days|thirst|var):([a-z]+)$/.exec(id), r = sq.box[id]; if(m && PLANTS[m[2]] && r && typeof r === 'object') qbox[id] = {b:Math.floor(num(r.b,1,1,3)), due:Math.floor(num(r.due,0,0,1e6))}; });
-  const dk = (s.dyk && typeof s.dyk === 'object') ? s.dyk : {};
+  const dk = (s.dyk && typeof s.dyk === 'object') ? s.dyk : {}, quizPopup = s.quizPopup === true;
   const quiz = {box:qbox, day:Math.floor(num(sq.day,0,0,1e6)), asked:Math.floor(num(sq.asked,0,0,1e6)), right:Math.floor(num(sq.right,0,0,1e6))};
   const log = Array.isArray(s.log) ? s.log.filter(e=>e && typeof e.t==='string' && typeof e.d==='number' && isFinite(e.d)).slice(0,LOG_MAX).map(e=>({t:e.t.slice(0,200), d:Math.floor(e.d), day:false})) : [];
-  return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:num(s.sky,40,0,100), layout:LAYOUT, level:(Number.isInteger(s.level) && s.level>=1 && s.level<=MAX_LEVEL ? s.level : 1), score:Math.round(num(s.score,0,-99999,99999)), harvested, harvestedV, met, quiz, dyk:{day:Math.floor(num(dk.day,0,0,1e6)), n:Math.floor(num(dk.n,0,0,99))}, crops:(cropList.length>=5 ? cropList : CLASSIC_SET.slice()), mode:(MODES[s.mode] ? s.mode : 'classic'), known, tally, sugg, finished:!!s.finished, plots, basket, paused:!!s.paused,
+  return {day, t:num(s.t,0,0,DAY_SECONDS-0.1), sky:num(s.sky,40,0,100), layout:LAYOUT, level:(Number.isInteger(s.level) && s.level>=1 && s.level<=MAX_LEVEL ? s.level : 1), score:Math.round(num(s.score,0,-99999,99999)), harvested, harvestedV, met, quiz, quizPopup, dyk:{day:Math.floor(num(dk.day,0,0,1e6)), n:Math.floor(num(dk.n,0,0,99))}, crops:(cropList.length>=5 ? cropList : CLASSIC_SET.slice()), mode:(MODES[s.mode] ? s.mode : 'classic'), known, tally, sugg, finished:!!s.finished, plots, basket, paused:!!s.paused,
           lastSeen:(typeof s.lastSeen === 'number' && isFinite(s.lastSeen)) ? s.lastSeen : null,
           log: log.length ? log : [{t:'Welcome back to your garden.', d:day, day:false}]};
 }
@@ -1139,32 +1174,91 @@ function doPeek(i, what){
 const peekLabel = () => `Peek${modeOf().peek ? ` (${signed(-modeOf().peek)} pts)` : ''}`;
 function needIcon(x){ return ({water:IC.drop, weed:IC.weed, ph:IC.ph, feed:IC.compost, harvest:IC.basket, sky:skyIconAt(S.sky)})[x.icon] || IC.warn; }
 const dykBtn = (crop, cls) => `<button class="dykbtn ${cls||''}" data-dyk="${crop}" type="button" aria-label="Did you know? A fact about this plant" title="Did you know?">${IC.bulb}</button>`;
+const detailAlways = /[?&]detail=1\b/.test(location.search);   // ?detail=1 keeps the details open (tests use it)
+let detailOpen = detailAlways, detailTimer, suggestTool = null, bubbleNeed = null;
+const coachSeen = () => { try{ return localStorage.getItem('kitchen-garden-coach') === '1'; }catch(e){ return true; } };
+function setDetail(on){
+  detailOpen = !!on || detailAlways; $('info').classList.toggle('open', detailOpen); clearTimeout(detailTimer);
+  const sb = $('info').querySelector('.sbar'); if(sb) sb.setAttribute('aria-expanded', String(detailOpen));
+  if(detailOpen && !detailAlways) detailTimer = setTimeout(()=> setDetail(false), 9000);
+}
+const ring = (icon, v, cls, label) => `<span class="ring ${cls}" style="--v:${clamp(v,0,100)}" title="${label}"><span class="ri">${icon}</span><span class="sr">${label}</span></span>`;
 function renderInfo(){
   const p = S.plots[selected], P = plantOf(p), el = $('info'), hints = hintsOn(selected);
+  el.classList.toggle('open', detailOpen);
   if(!P){
     const suits = suitsFor(p);
-    el.innerHTML = `<div class="ihead"><h3>Empty soil</h3>${speakBtn()}</div>
-      <div class="meter m-ph"><span>pH ${p.ph.toFixed(1)}</span>${phBar(p.ph)}</div>
-      ${p.weeds ? `<div class="chips">${ichip(IC.weed, `Weeds ${weedCm(p)} cm`, 'bad')}</div>` : ''}
-      ${hints ? `<div class="chips" aria-label="This soil suits">${suits.length ? suits.slice(0,6).map(n=>ichip(IC.sprout, n)).join('') + (suits.length>6 ? ichip('', `+${suits.length-6}`) : '') : ichip(IC.ph, 'Adjust the pH')}</div><p class="tiny" style="margin-top:6px">Pick a seed, then tap here.</p>`
-              : `<p class="tiny" style="margin-top:6px">Which plant suits this soil? Remember, or peek.</p><div class="needrow"><button class="peekbtn" data-peek="1" type="button">${esc(peekLabel())}</button></div>`}`;
+    el.innerHTML = `<div class="sbar" role="button" tabindex="0" aria-expanded="${detailOpen}"><span class="sname"><b>Empty soil</b></span>${ichip(IC.ph, `pH ${p.ph.toFixed(1)}`)}${p.weeds ? ichip(IC.weed, `${weedCm(p)} cm`, 'bad') : ''}<span class="chev" aria-hidden="true"></span></div>
+      <div class="sdetail"><div class="meter m-ph"><span>pH ${p.ph.toFixed(1)}</span>${phBar(p.ph)}</div>
+      ${hints ? `<div class="chips" aria-label="This soil suits">${suits.length ? suits.slice(0,6).map(n=>ichip(IC.sprout, n)).join('') + (suits.length>6 ? ichip('', `+${suits.length-6}`) : '') : ichip(IC.ph, 'Adjust the pH')}</div>`
+              : `<p class="tiny" style="margin-top:6px">Which plant suits this soil? Remember, or peek.</p><div class="needrow"><button class="peekbtn" data-peek="1" type="button">${esc(peekLabel())}</button></div>`}
+      <div class="needrow">${speakBtn()}</div></div>`;
+    markSuggest(null); renderBubble(null);
     return;
   }
-  const needs = needsFor(p, selected), top = needs[0];
-  const m = (icon, label, v, cls) => `<div class="meter ${cls}" title="${label}"><span class="mlab">${icon}<span class="sr">${label}</span></span><div class="bar"><i style="width:${clamp(v,0,100)}%"></i></div></div>`;
-  const shown = infoOpen ? needs.slice(0,3) : (top ? [top] : []);
+  const needs = needsFor(p, selected), top = needs[0], st = statusInfo(p);
   const row = x => `<div class="nrow ${x.pri>=90?'hi':x.pri>=55?'mid':'lo'}"><span class="ni">${needIcon(x)}</span><b>${esc(x.title)}</b><span class="nact">${x.tool ? `<button class="needbtn" data-tool="${x.tool}" type="button">${esc(x.label)}</button>` : ''}<button class="dykbtn small" data-why="${needs.indexOf(x)}" type="button" aria-label="Why?" title="Why?">${IC.bulb}</button></span></div>`;
-  const left = Math.max(0, Math.ceil(P.days - p.growth)), drops = dropsFor(P.thirst);
+  const left = Math.max(0, Math.ceil(P.days - p.growth)), drops = dropsFor(P.thirst), grow = p.growth/P.days*100;
   const chips = hints ? `<div class="chips">${ichip(IC.clock, left===0 ? 'Ready' : `${left} day${left>1?'s':''}`)}${ichip(IC.ph, `${P.ph[0].toFixed(1)}\u2013${P.ph[1].toFixed(1)}`, phDist(p)===0 ? 'ok' : 'bad')}${ichip(skyIconAt(P.sky[0]) + skyIconAt(P.sky[1]), '', skyDist(P,S.sky)===0 ? 'ok' : '')}${ichip(IC.drop.repeat(drops), '')}${P.regrow>0 ? ichip(IC.regrow, 'Regrows') : ''}</div>` : '';
   const peekNote = (peeking(selected) && !hintsBase()) ? '<p class="tiny">Peeking: hints hide again soon.</p>' : '';
-  el.innerHTML = `<div class="ihead"><h3>${esc(P.name)}</h3><div class="ihr">${statusChip(p)}${hints ? dykBtn(p.plant) : ''}${speakBtn()}</div></div>
-    ${hasVarieties() && hints ? `<div class="vtrait">${esc(P.trait)}</div>` : ''}
-    ${m(IC.heart,'Health',p.health,'m-health')}${m(IC.drop,'Water',p.water,'m-water')}${m(IC.sprout,'Growth',p.growth/P.days*100,'m-grow')}
-    <div class="meter m-ph"><span>pH ${p.ph.toFixed(1)}</span>${phBar(p.ph, hints ? P : null)}</div>
-    ${chips}
-    <div class="needs">${shown.length ? shown.map(row).join('') : `<div class="nrow lo"><span class="ni">${IC.heart}</span><b>Happy${hints && skyDist(P,S.sky)===0 ? ': loves tonight\'s sky' : ''}</b></div>`}</div>
-    ${peekNote}${hints ? '' : `<div class="needrow"><button class="peekbtn" data-peek="1" type="button">${esc(peekLabel())}</button></div>`}`;
+  el.innerHTML = `<div class="sbar" role="button" tabindex="0" aria-expanded="${detailOpen}" aria-label="${esc(P.name)}: tap for details">
+      <span class="sname"><b>${esc(P.name)}</b><span class="sdot ${st.cls}"><span class="sr">${esc(st.text)}</span></span></span>
+      <span class="rings">${ring(IC.heart, p.health, p.health<50 ? 'bad' : 'hp', 'Health')}${ring(IC.drop, p.water, p.water<35 ? 'warn' : 'wt', 'Water')}${ring(IC.sprout, grow, 'gr', 'Growth')}</span>
+      ${hints ? dykBtn(p.plant, 'small') : ''}<span class="chev" aria-hidden="true"></span></div>
+    <div class="sdetail">
+      ${hasVarieties() && hints ? `<div class="vtrait">${esc(P.trait)}</div>` : ''}
+      <div class="meter m-ph"><span>pH ${p.ph.toFixed(1)}</span>${phBar(p.ph, hints ? P : null)}</div>
+      ${chips}
+      <div class="needs">${needs.length ? needs.slice(0,3).map(row).join('') : `<div class="nrow lo"><span class="ni">${IC.heart}</span><b>Happy${hints && skyDist(P,S.sky)===0 ? ': loves tonight\'s sky' : ''}</b></div>`}</div>
+      ${peekNote}${hints ? '' : `<div class="needrow"><button class="peekbtn" data-peek="1" type="button">${esc(peekLabel())}</button></div>`}
+      <div class="needrow">${speakBtn()}</div></div>`;
+  markSuggest(top); renderBubble(top);
 }
+/* the toolbar button that matches the plant's top need glows: always in the easy levels, and wherever hints are on */
+function markSuggest(top){
+  suggestTool = (top && top.tool && top.tool !== '__sky' && hintsBase() && top.tool !== tool) ? top.tool : null;
+  applySuggest();
+  if(suggestTool && S.level <= 2 && !cardsOff && !coachSeen()){
+    try{ localStorage.setItem('kitchen-garden-coach','1'); }catch(e){}
+    showHint('Tap the glowing button', 9000, `<span class="hchip good">${IC.hand}<span>Tap the glowing button, then the plant. Or tap the bubble.</span></span>`);
+  }
+}
+function applySuggest(){
+  document.querySelectorAll('.hotbar .glow').forEach(b=>b.classList.remove('glow'));
+  if(suggestTool){ const b = document.querySelector(`.hotbar [data-t="${suggestTool}"]`); if(b) b.classList.add('glow'); }
+}
+/* the bubble above the selected plant: the one thing it needs now. Tap it to do it. */
+function renderBubble(top){
+  const b = $('bubble'), P = plantOf(S.plots[selected]);
+  if(!P || !top || introOpen){ b.hidden = true; bubbleNeed = null; return; }
+  bubbleNeed = top; b.hidden = false; b.className = 'bubble ' + (top.pri>=90 ? 'hi' : top.pri>=55 ? 'mid' : 'lo');
+  b.innerHTML = `<button class="bgo" type="button" aria-label="${esc(top.title)}${top.tool && top.tool!=='__sky' ? '. Tap to do it.' : ''}" title="${esc(top.title)}">${needIcon(top)}</button><button class="bq" type="button" aria-label="Why?" title="Why?">?</button>`;
+  placeBubble();
+}
+function placeBubble(){
+  const b = $('bubble'); if(b.hidden) return;
+  if(cow && cow.state !== 'flee'){ b.style.visibility = 'hidden'; return; }   // while the cow is here, tapping near her must shoo her, not act on a plant
+  const sr = $('stage').getBoundingClientRect(); let pt = null;
+  if(mode3d) pt = Garden3D.project(selected);
+  else { const t = gridEl.children[selected]; if(t){ const r = t.getBoundingClientRect(); pt = {x:r.left - sr.left + r.width/2, y:r.top - sr.top + 6}; } }
+  if(!pt || pt.behind){ b.style.visibility = 'hidden'; return; }
+  const off = $('stage3d').getBoundingClientRect(); const ox = mode3d ? off.left - sr.left : 0, oy = mode3d ? off.top - sr.top : 0;
+  const x = clamp(pt.x + ox, 34, sr.width - 34), y = clamp(pt.y + oy, 160, sr.height - 120);
+  b.style.visibility = 'visible'; b.style.left = x + 'px'; b.style.top = y + 'px';
+}
+(function trackBubble(){ placeBubble(); requestAnimationFrame(trackBubble); })();
+/* doing what the plant needs, straight from the bubble: pick the tool, use it once, and go back to No action */
+function quickAct(x){
+  const i = selected, p = S.plots[i]; if(!p || !p.plant || !x) return;
+  if(x.tool === '__sky'){ togglePop('popSky'); return; }
+  if(!x.tool){ showWhy(p.plant, x); return; }
+  tool = x.tool; useTool(i); chooseTool('inspect'); track('bubble_act');
+}
+$('bubble').addEventListener('click', e=>{
+  const t = e.target.closest('button'); if(!t || !bubbleNeed) return;
+  if(t.classList.contains('bq')) showWhy(S.plots[selected].plant, bubbleNeed); else quickAct(bubbleNeed);
+});
+$('bubble').addEventListener('keydown', e=> e.stopPropagation());
 
 /* ---------- the "Did you know?" card: one short, surprising fact about the plant you picked, and a Know more view ---------- */
 const DYK_AUTO_PER_DAY = 2;
@@ -1314,8 +1408,10 @@ if(canSpeak){ try{ speechSynthesis.addEventListener('voiceschanged', renderVoice
 
 $('info').addEventListener('pointerenter', ()=>{ hoverInfo = true; clearTimeout(infoTimer); lockSel = Date.now()+600000; });
 $('info').addEventListener('pointerleave', ()=>{ hoverInfo = false; lockSel = Date.now()+4000; showInfo(); });
+$('info').addEventListener('keydown', e=>{ if((e.key==='Enter' || e.key===' ') && e.target.classList.contains('sbar')){ e.preventDefault(); e.stopPropagation(); setDetail(!detailOpen); } });
 $('info').addEventListener('click', e=>{
-  const t = e.target.closest('button'); if(!t) return;
+  const t = e.target.closest('button');
+  if(!t){ if(e.target.closest('.sbar')){ setDetail(!detailOpen); showInfo(); } return; }
   if(t.dataset.speak){ toggleSpeech(); return; }
   if(t.dataset.peek){ doPeek(selected); return; }
   if(t.dataset.dyk){ openDYK(t.dataset.dyk); return; }
@@ -1335,13 +1431,13 @@ function renderTools(){
   [...document.querySelectorAll('.hotbar [data-t]')].forEach(b=> b.addEventListener('click', ()=> chooseTool(b.dataset.t)));
   const t = TOOLS.find(x=>x.id===tool);
   $('toolCaption').textContent = t ? t.help : (hasVarieties() ? `Plant ${tool.slice(5)}: tap an empty plot, then pick a variety.` : `Plant ${PLANTS[tool.slice(5)].name.toLowerCase()}: tap an empty plot.`);
-  setHb();
+  applySuggest(); setHb();
 }
 function chooseTool(id){
   const was = tool; tool = id; armToolTimer();
   if(id==='inspect'){ infoOpen = true; renderInfo(); showInfo(); }
   else if(was==='inspect'){ infoOpen = false; renderInfo(); showInfo(); }
-  renderTools(); renderAllTiles();
+  renderTools(); renderAllTiles(); renderInfo();
 }
 function setHb(){ const h = document.querySelector('.hotbar').getBoundingClientRect().height; document.documentElement.style.setProperty('--hb', Math.round(h + 8) + 'px'); }
 window.addEventListener('resize', setHb);
@@ -1432,7 +1528,7 @@ function renderHint(){
   const text = chips.map(c=>c[2]).join(' \u00b7 ');
   if(text !== lastHint){ lastHint = text; showHint(text, 7000, chips.map(c=>`<span class="hchip ${c[0]}">${c[1]}<span>${esc(c[2])}</span></span>`).join('')); }
 }
-function renderAll(){ renderScore(); renderTime(); renderSky(); renderAllTiles(); renderInfo(); renderTools(); renderBasket(); renderJournal(); renderHint(); render3D(); }
+function renderAll(){ renderQuizBadge(); renderScore(); renderTime(); renderSky(); renderAllTiles(); renderInfo(); renderTools(); renderBasket(); renderJournal(); renderHint(); render3D(); }
 
 
 /* ---------- points and levels ---------- */
@@ -1858,9 +1954,23 @@ function pickQuestions(){
   for(const id of [...due, ...fresh, ...later]){ if(qs.length>=3) break; if(qs.some(q=>q.id.split(':')[1]===id.split(':')[1] && q.id.split(':')[0]===id.split(':')[0])) continue; const q = makeQuestion(id); if(q) qs.push(q); }
   return qs;
 }
+const quizDue = () => S.day >= QUIZ_FIRST_DAY && S.day - S.quiz.day >= QUIZ_EVERY && quizItems().length > 0;
+function renderQuizBadge(){ const due = quizDue(); $('menuDot').hidden = !due; $('quizDot').hidden = !due; }
 function maybeQuiz(){
+  renderQuizBadge();
   if(cardsOff || introOpen || resting) return;
-  if(S.day >= QUIZ_FIRST_DAY && S.day - S.quiz.day >= QUIZ_EVERY) startQuiz(true);
+  if(S.quizPopup && quizDue()) startQuiz(true);   // only for players who switched it on: the quiz is never forced
+}
+function renderQuizTab(){
+  const items = quizItems().length, due = quizDue(), q = S.quiz, met = crops().filter(k=>S.met[k]);
+  $('tabQuiz').innerHTML = `<div class="quizhead">${IC.quiz}<div><h3>Garden quiz</h3><p class="sub" style="margin:0">${due ? '3 quick questions are ready' : items ? 'Practise any time' : 'Plant something first'}</p></div></div>
+    <div class="row" style="margin:12px 0"><button class="btn primary" id="btnQuiz" type="button" style="flex:1" ${items ? '' : 'disabled'}>${due ? 'Start the quiz' : 'Practise now'}</button></div>
+    <div class="chips">${ichip(IC.check, `${q.right} of ${q.asked} right${q.asked ? ` (${Math.round(q.right/q.asked*100)}%)` : ''}`)}${ichip(IC.star, `+${QUIZ_PTS} a right answer`)}</div>
+    ${met.length ? `<div class="needhead" style="margin:12px 0 2px">Your plants</div><div class="chips">${met.map(k=>ichip(plantArt(k,1), `${PLANTS[k].name}: ${masteryOf(k)}`, masteryOf(k)==='Seedling' ? '' : 'ok')).join('')}</div>` : ''}
+    <label class="chk" style="margin-top:14px"><input type="checkbox" id="quizPopup" ${S.quizPopup ? 'checked' : ''}> Pop up the quiz for me every few days</label>
+    <p class="tiny">Wrong answers cost nothing and come back tomorrow.</p>`;
+  $('btnQuiz').addEventListener('click', ()=> startQuiz(false));
+  $('quizPopup').addEventListener('change', e=>{ S.quizPopup = e.target.checked; save(); });
 }
 function startQuiz(auto){
   const qs = pickQuestions();
@@ -1868,7 +1978,7 @@ function startQuiz(auto){
   closeSheet();
   let i = 0, right = 0; const before = Object.fromEntries(crops().map(k=>[k, masteryOf(k)]));
   const finish = () => {
-    S.quiz.day = S.day; track('quiz_done'); save(); renderScore();
+    S.quiz.day = S.day; track('quiz_done'); save(); renderScore(); renderQuizBadge();
     const up = crops().filter(k=>masteryOf(k) !== before[k] && ['Gardener','Expert'].includes(masteryOf(k))).map(k=>`${PLANTS[k].name} is now ${masteryOf(k)} level`);
     $('modalBody').innerHTML = `<h2 style="font-size:20px;color:var(--leaf-dark);margin-bottom:6px">${right===qs.length ? 'All right!' : right ? 'Nice work' : 'Good practice'}</h2>
       <p style="margin:0 0 8px;line-height:1.45">${right} of ${qs.length} right${right ? ` (${signed(right*QUIZ_PTS)} points)` : ''}. Questions you miss come back tomorrow, and the ones you get right come back a few days later, so they stay in your memory.</p>
@@ -2146,7 +2256,7 @@ const INTRO_STEPS = () => [
   {title:'Tools and seeds', art:toolArt(['inspect','water','weed','feed','harvest','lime','sulphur']),
    body:`<p>Pick a tool or a seed, then <b>tap a plot</b>.</p>`},
   {title:'Look after every plant', art:`<div class="minicard"><b>Tomato</b> <span class="chip warn" style="float:right">Needs care</span>${['Health','Water','Growth'].map((l,i)=>`<div class="meter ${['m-health','m-water','m-grow'][i]}"><span>${l}</span><div class="bar"><i style="width:${[100,22,38][i]}%"></i></div></div>`).join('')}<div class="meter m-ph"><span>pH 6.4</span>${phBar(6.4,'tomato')}</div><div class="need hi" style="margin-top:6px"><b>Thirsty: water it now</b></div></div>`,
-   body:`<p>Tap a plant to see what it needs. Tap the <b>bulb</b> for a fun fact.</p>`},
+   body:`<p>Tap a plant. Tap the <b>bubble</b> above it to help it.</p>`},
   {title:'Time and weather', art:SKY_ICONS.sun.replace('<svg','<svg style="width:54px;height:54px"')+`<svg viewBox="0 0 24 24" aria-hidden="true" style="width:54px;height:54px"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#3f7a4a" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#3f7a4a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`+SKY_ICONS.rain.replace('<svg','<svg style="width:54px;height:54px"'),
    body:`<p>A day is <b>90 seconds</b>. Tap the sky to pick tonight's weather.</p>`},
   {title:'Points and levels', art:`<span class="big">${signed(QUALITY.perfect.pts)}</span><span class="big neg">${signed(POINTS.die)}</span>`+COW_SVG.replace('<svg','<svg style="width:84px;height:56px"'),
@@ -2183,12 +2293,12 @@ function renderHowTo(){
   return `
   <section class="howto" id="howto-basics"><h3>The basics</h3>${tiles([[IC.hand,'Tap a plot to use your tool'],[plantArt('basil',1),'5 to 8 plants in every garden'],[IC.clock,'1 day = 90 seconds'],[IC.sprout,'Plants grow while you are away'],[IC.save,'Saves on this device'],[IC.bulb,'Tap the bulb for a fun fact']])}</section>
   <section class="howto" id="howto-controls"><h3>Looking around</h3>${tiles([[IC.drag,'Drag to turn the view'],[IC.zoom,'Scroll or pinch to zoom'],[IC.keys,'Arrows move, Enter uses the tool']])}</section>
-  <section class="howto" id="howto-tools"><h3>Tools and seeds</h3>${tiles([...TOOLS.map(t=>[ICONS[t.id], `<b>${esc(t.label)}</b><br>${TOOLWHY[t.id]}`]), [plantArt('tomato',0.7),'<b>Seeds</b><br>Tap one, then an empty plot'], [IC.clock,'<b>5 seconds</b><br>Tools return to No action']])}</section>
-  <section class="howto" id="howto-card"><h3>Reading a plant card</h3>${tiles([[IC.heart,'Health: keep it full'],[IC.drop,'Water: keep it up'],[IC.sprout,'Growth: ready at 100%'],[IC.ph,'pH: stay inside the outline'],[IC.bulb,'Bulb: a fun fact'],[ICON_SPEAK,'Speaker: read it aloud']])}</section>
+  <section class="howto" id="howto-tools"><h3>Tools and seeds</h3>${tiles([...TOOLS.map(t=>[ICONS[t.id], `<b>${esc(t.label)}</b><br>${TOOLWHY[t.id]}`]), [plantArt('tomato',0.7),'<b>Seeds</b><br>Tap one, then an empty plot'], [IC.clock,'<b>5 seconds</b><br>Tools return to No action'], [IC.hand,'<b>Glowing button</b><br>What the plant needs']])}</section>
+  <section class="howto" id="howto-card"><h3>Reading a plant card</h3>${tiles([[IC.heart,'Red ring: health'],[IC.drop,'Blue ring: water'],[IC.sprout,'Green ring: growth'],[IC.hand,'Bubble above a plant: tap to help it'],[IC.bulb,'Bulb: a fun fact'],[IC.ph,'Tap the bar for pH and more']])}</section>
   <section class="howto" id="howto-time"><h3>Time and weather</h3>${tiles([[IC.clock,'Tap the clock to pause'],[SKY_ICONS.sun,'Tap the sky to pick tonight\'s weather'],[SKY_ICONS.rain,'Rain waters your plants'],[SKY_ICONS.part,'Each plant likes its own weather']])}</section>
   <section class="howto" id="howto-points"><h3>Points and levels</h3>${tiles([[IC.star,`<b>${signed(QUALITY.good.pts)} to ${signed(QUALITY.perfect.pts)}</b> a harvest`],[IC.skull,`<b>${signed(POINTS.die)}</b> if a plant dies`],[IC.weed,`<b>${signed(POINTS.weed)}</b> for a weed over ${WEED_BIG_CM} cm`],[cowIcon,`<b>${signed(POINTS.cow)}</b> if the cow eats a plant`],[IC.quiz,`<b>${signed(QUIZ_PTS)}</b> a quiz answer`],[IC.heart,'Better care = a better harvest']])}
     <div class="needhead" style="margin:10px 0 2px">Levels</div>${tiles([[IC.check,`<b>Level 1</b> Harvest every plant, or fill ${plantedGoal(1)} of ${COLS*ROWS} plots`],[cowIcon,`<b>Level 2</b> A gentle cow visits. Harvest any ${cropsGoal(2)}, or fill ${plantedGoal(2)} plots`],[plantArt('tomato',1),'<b>Level 3</b> Two varieties of every plant'],[IC.eye,'<b>Level 4</b> Hints hide. Peek if you need']], true)}</section>
-  <section class="howto" id="howto-memory"><h3>Varieties, memory and modes</h3>${tiles([[plantArt('tomato',1),'Pick the variety that suits soil and sky'],[IC.ph,`Right pick: <b>+${BONUS.hints}</b>, or <b>+${BONUS.hidden}</b> with no hints`],[IC.eye,`Peek at hidden hints for a few points`],[IC.quiz,'Quiz every 3 days. Wrong answers are free'],[IC.warn,'When a plant dies, a card says why'],[IC.gear,'Relaxed, Classic or Challenge: Settings']])}</section>
+  <section class="howto" id="howto-memory"><h3>Varieties, memory and modes</h3>${tiles([[plantArt('tomato',1),'Pick the variety that suits soil and sky'],[IC.ph,`Right pick: <b>+${BONUS.hints}</b>, or <b>+${BONUS.hidden}</b> with no hints`],[IC.eye,`Peek at hidden hints for a few points`],[IC.quiz,'Quiz tab: practise any time. Wrong answers are free'],[IC.warn,'When a plant dies, a card says why'],[IC.gear,'Relaxed, Classic or Challenge: Settings']])}</section>
   <section class="howto" id="howto-keys"><h3>Keyboard shortcuts</h3><div class="keys"><kbd>Arrows</kbd><span>Move</span><kbd>Enter</kbd><span>Use the tool</span><kbd>1 \u2013 9, 0</kbd><span>Pick a tool or seed</span><kbd>R</kbd><span>Read aloud</span><kbd>C</kbd><span>Shoo the cow</span><kbd>?</kbd><span>This guide</span><kbd>Esc</kbd><span>Close</span></div></section>
   <section class="howto" id="howto-share"><h3>Saving and sharing</h3>${tiles([[IC.share,'Share a picture of your garden'],[IC.gear,'Settings: voice, 2D view, quiz']])}</section>
   <div class="btnrow"><button class="btn" id="btnReplayIntro" type="button">Replay the intro tour</button></div>`;
@@ -2227,7 +2337,6 @@ $('voiceAuto').addEventListener('change', e=>{ VP.auto = e.target.checked; saveV
 $('voiceRate').addEventListener('input', e=>{ VP.rate = clamp(+e.target.value||0.95,0.7,1.3); saveVoicePrefs(); });
 $('voiceSel').addEventListener('change', e=>{ VP.voice = e.target.value; saveVoicePrefs(); });
 $('btnIntro').addEventListener('click', ()=>{ closeSheet(); showIntro(); });
-$('btnQuiz').addEventListener('click', ()=> startQuiz(false));
 document.querySelectorAll('input[name="mode"]').forEach(r=>{ r.checked = r.value === S.mode; r.addEventListener('change', ()=>{ if(r.checked) setMode(r.value); }); });
 $('statsOptRow').hidden = !ANALYTICS_URL; $('statsOpt').checked = !!ST.optin;
 $('statsOpt').addEventListener('change', e=>{ ST.optin = e.target.checked; saveStats(); });
@@ -2245,7 +2354,8 @@ function openSheet(tab, focus){
   closePops();
   $('sheet').classList.add('open');
   if(tab==='learn' && !$('tabLearn').innerHTML) renderLearn();
-  ['basket','journal','learn','settings'].forEach(k=>{
+  if(tab==='quiz') renderQuizTab();
+  ['basket','journal','quiz','learn','settings'].forEach(k=>{
     const on = k===tab;
     $('tab'+k[0].toUpperCase()+k.slice(1)).hidden = !on;
     document.querySelector(`.tab[data-tab="${k}"]`).classList.toggle('on', on);
@@ -2332,7 +2442,7 @@ document.addEventListener('visibilitychange', ()=>{
 });
 window.addEventListener('pagehide', save);
 showHint('Tap a plot \u00b7 drag to look \u00b7 pinch to zoom', 9000, `<span class="hchip">${IC.hand}<span>Tap a plot</span></span><span class="hchip">${IC.drag}<span>Drag to look</span></span><span class="hchip">${IC.zoom}<span>Pinch to zoom</span></span>`);
-window.__garden = {get state(){return S;}, restartGame, askRestart, openDYK, knowMore, dykQueue, autoDYK, showWhy, needIcon, startQuiz, pickQuestions, makeQuestion, masteryOf, qualityOf, careCauses, flushCards, maybeQuiz, QUALITY, spec, plantOf, hintsOn, hintsBase, doPeek, askVariety, plantAt, recallCheck, factPool, setMode, maybeSuggest, VARIETIES, MODES, knowCount, get stats(){return ST;}, statsReport, track, LEVELS, cowCfg, plantedGoal, cropsGoal, showIntro, get introOpen(){return introOpen;}, addScore, checkLevel, renderGoals, rest, useTool, select:(i)=>select(i,true), advance, spawnCow, shoo, tickCow, planCow, get cow(){return cow;}, get cowAtT(){return cowAtT;}, COW, applyAway, showWelcome, openShare, load, sanitize, get resting(){return resting;}, get paused(){return paused;}};
+window.__garden = {get state(){return S;}, setDetail, quizDue, renderQuizTab, restartGame, askRestart, openDYK, knowMore, dykQueue, autoDYK, showWhy, needIcon, startQuiz, pickQuestions, makeQuestion, masteryOf, qualityOf, careCauses, flushCards, maybeQuiz, QUALITY, spec, plantOf, hintsOn, hintsBase, doPeek, askVariety, plantAt, recallCheck, factPool, setMode, maybeSuggest, VARIETIES, MODES, knowCount, get stats(){return ST;}, statsReport, track, LEVELS, cowCfg, plantedGoal, cropsGoal, showIntro, get introOpen(){return introOpen;}, addScore, checkLevel, renderGoals, rest, useTool, select:(i)=>select(i,true), advance, spawnCow, shoo, tickCow, planCow, get cow(){return cow;}, get cowAtT(){return cowAtT;}, COW, applyAway, showWelcome, openShare, load, sanitize, get resting(){return resting;}, get paused(){return paused;}};
 })();
 </script>
 </body>
