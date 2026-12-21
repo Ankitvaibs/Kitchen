@@ -584,7 +584,7 @@ const defaultPh = i => +(5.4 + ((i*7+3)%23)/10).toFixed(1);   /* varied starting
 const SAVE_KEY = 'kitchen-garden-v2';
 const DAY_SECONDS = 90;   /* one in-game day = 90 real seconds */
 const LOG_MAX = 90;
-const POINTS = {harvest:20, die:-5, cow:-10, weed:-2};   /* Level 1: +20 a harvest, -5 a plant that dies. Level 2: -10 when the cow eats a plant */
+const POINTS = {harvest:20, die:-5, cow:-10, weed:-1};   /* Level 1: +20 a harvest, -5 a plant that dies. Level 2: -10 when the cow eats a plant */
 /* what each level asks for. "crops" = different crops harvested, "pct" = share of plots planted (at the end of a day from Level 2).
    cow = how the cow behaves in that level (null = no cow). Level 2 is deliberately gentle: she is rare, slow, soft-biting and soon gone. */
 const LEVELS = [null,
@@ -601,8 +601,9 @@ const nGoalUnits = lv => LEVELS[lv].unit === 'varieties' ? crops().length*2 : cr
 const MAX_LEVEL = LEVELS.length - 1;
 const cropsGoal = (lv = S.level) => { const c = LEVELS[lv].crops; return Math.min(typeof c === 'function' ? c(crops().length) : c, nGoalUnits(lv)); };
 const plantedGoal = (lv = S.level) => Math.ceil(COLS*ROWS*LEVELS[lv].pct);   /* Level 1: 29 of 36, Level 2: 18 of 36 */
-/* weeds grow a little every night. Past the length limit a weed is "big": it costs 2 points, once, if you have not pulled it. */
+/* weeds grow a little every night. Past the length limit a weed is "big": it costs a small 1 point, once, if you have not pulled it. */
 const WEED_START_CM = 5, WEED_CM_PER_DAY = 5, WEED_BIG_CM = 20;
+const ptWord = n => Math.abs(n)===1 ? 'point' : 'points';
 const weedCm = p => p.weeds ? WEED_START_CM + WEED_CM_PER_DAY*(p.weedAge||0) : 0;
 const signed = n => (n>0 ? '+' : '\u2212') + Math.abs(n);
 const AWAY_SECONDS_PER_DAY = 3*3600;   /* while you are away, one day passes per 3 real hours... */
@@ -972,7 +973,7 @@ function needsFor(p, i){
     else add(pri, `The soil may not suit it (pH ${p.ph.toFixed(1)})`, 'Peek to see the pH range this plant likes.', null);
   }
   if(p.weeds){ const cm = weedCm(p), big = cm >= WEED_BIG_CM, soon = !big && cm + WEED_CM_PER_DAY >= WEED_BIG_CM;
-    add(big ? 92 : soon ? 85 : 75, `Weeds are crowding it (${cm} cm)${big ? ': a big weed' : ''}`, `Weeds steal water, light and nutrients. Pull them while they are small: a weed over ${WEED_BIG_CM} cm costs ${Math.abs(POINTS.weed)} points.`, 'weed', 'Weed'); }
+    add(big ? 92 : soon ? 85 : 75, `Weeds are crowding it (${cm} cm)${big ? ': a big weed' : ''}`, `Weeds steal water, light and nutrients. Pull them while they are small: a weed over ${WEED_BIG_CM} cm costs ${Math.abs(POINTS.weed)} ${ptWord(POINTS.weed)}.`, 'weed', 'Weed'); }
   const sd = skyDist(P, S.sky);
   if(sd > 25){
     if(hints){ const tooSunny = S.sky < P.sky[0]; add(50, tooSunny ? 'Tonight is too hot and sunny for it' : 'Tonight is too cloudy and wet for it', tooSunny ? L.sunny : L.wet, '__sky', 'Change sky'); }
@@ -1537,7 +1538,7 @@ function endDay(opts={}){
     p.fed = false;
     if(!p.weeds && Math.random() < 0.10 + rainAmt*0.25){ p.weeds = true; p.weedAge = 0; }  // rain wakes the weeds
   });
-  if(bigWeeds){ addScore(POINTS.weed*bigWeeds); S.tally.weed += bigWeeds; track('big_weed', bigWeeds); notes.push(`${bigWeeds} weed${bigWeeds>1?'s grew':' grew'} past ${WEED_BIG_CM} cm. ${signed(POINTS.weed*bigWeeds)} points.`); }
+  if(bigWeeds){ addScore(POINTS.weed*bigWeeds); S.tally.weed += bigWeeds; track('big_weed', bigWeeds); notes.push(`${bigWeeds} weed${bigWeeds>1?'s grew':' grew'} past ${WEED_BIG_CM} cm. ${signed(POINTS.weed*bigWeeds)} ${ptWord(POINTS.weed*bigWeeds)}.`); }
   S.day += 1; S.t = 0;
   if(cow){ cow = null; renderCowUI(); syncCow(); }
   planCow();
@@ -1894,7 +1895,7 @@ function renderHowTo(){
   <section class="howto" id="howto-tools"><h3>Tools and seeds</h3>${toolRows}<div class="trow"><svg viewBox="0 0 100 100" aria-hidden="true">${plantSVG('tomato',0.7)}</svg><div><b>Seeds</b><br>Tap a seed, then tap an empty plot to plant it. Planting needs no payment.</div></div></section>
   <section class="howto" id="howto-card"><h3>Reading a plant card</h3><ul><li><b>Health, Water, Growth</b> show how the plant is doing. Growth stops if health drops below 50%. At 0% the plant dies.</li><li>The <b>pH bar</b> shows your soil. The outlined band is what that plant likes. Outside it, roots cannot take up nutrients.</li><li><b>Needs right now</b> names the most urgent job. Tap <b>Why? Learn more</b> for the reason, details and a fact.</li><li>The <b>speaker</b> button reads the card aloud (or press <kbd>R</kbd>).</li></ul></section>
   <section class="howto" id="howto-time"><h3>Time and weather</h3><ul><li>Tap the <b>clock</b> to pause, or to look at other times of day. Dragging it back only peeks; dragging it forward moves the day on.</li><li>Tap the <b>sun or cloud</b> to choose tonight's weather. Plants like different weather, and rain waters them.</li><li>When the day ends, the weather you chose decides how thirsty the plants get and how they feel overnight.</li></ul></section>
-  <section class="howto" id="howto-points"><h3>Points and levels</h3><ul><li><b>${signed(POINTS.harvest)}</b> points for every successful harvest.</li><li><b>${signed(POINTS.die)}</b> points every time a plant dies.</li><li><b>${signed(POINTS.weed)}</b> points for every weed you leave until it is over <b>${WEED_BIG_CM} cm</b>. Weeds grow about ${WEED_CM_PER_DAY} cm a night, so pull them early. The plant card shows how long a weed is.</li><li><b>Level 1 goal:</b> harvest every crop once, or have 80% of the plots planted (${plantedGoal(1)} of ${COLS*ROWS}). Then you move to <b>Level 2</b>.</li><li><b>Level 2:</b> a gentle cow may wander in now and then. She is slow and takes small bites, so a healthy plant survives a visit; one she does eat costs <b>${signed(POINTS.cow)}</b> points. Tap her, press the yellow banner, or press <kbd>C</kbd> to shoo her away. The goal is lighter: harvest any ${cropsGoal(2)} crops, or have half the plots (${plantedGoal(2)}) planted at the end of a day.</li><li>Tap the <b>level badge</b> at the top to see your score, goals and how many plant facts you know.</li></ul></section>
+  <section class="howto" id="howto-points"><h3>Points and levels</h3><ul><li><b>${signed(POINTS.harvest)}</b> points for every successful harvest.</li><li><b>${signed(POINTS.die)}</b> points every time a plant dies.</li><li><b>${signed(POINTS.weed)}</b> ${ptWord(POINTS.weed)} for every weed you leave until it is over <b>${WEED_BIG_CM} cm</b>. Weeds grow about ${WEED_CM_PER_DAY} cm a night, so pull them early. The plant card shows how long a weed is.</li><li><b>Level 1 goal:</b> harvest every crop once, or have 80% of the plots planted (${plantedGoal(1)} of ${COLS*ROWS}). Then you move to <b>Level 2</b>.</li><li><b>Level 2:</b> a gentle cow may wander in now and then. She is slow and takes small bites, so a healthy plant survives a visit; one she does eat costs <b>${signed(POINTS.cow)}</b> points. Tap her, press the yellow banner, or press <kbd>C</kbd> to shoo her away. The goal is lighter: harvest any ${cropsGoal(2)} crops, or have half the plots (${plantedGoal(2)}) planted at the end of a day.</li><li>Tap the <b>level badge</b> at the top to see your score, goals and how many plant facts you know.</li></ul></section>
   <section class="howto" id="howto-memory"><h3>Varieties, memory and difficulty</h3><ul><li><b>Level 3:</b> every crop has <b>two varieties</b> (for example cherry and beefsteak tomato) with slightly different needs. When you plant, you choose one. Pick the variety that suits the <b>soil pH</b> and tonight's <b>sky</b> and you earn a bonus of <b>+${BONUS.hints}</b>. The plant card shows more detail, and <b>Why? Learn more</b> teaches you a new fact each time.</li><li><b>Memory levels:</b> in <b>Challenge</b> mode the hints are hidden from Level 3, and in <b>Classic</b> mode from Level 4. Choose the right variety without seeing the hints and the bonus is <b>+${BONUS.hidden}</b>.</li><li><b>Peek:</b> press the <b>Peek</b> button on the card to see the hints for a few seconds. It costs a few points (free in <b>Relaxed</b>). A peek never blocks you, and there is no game over.</li><li>Change the mode any time in <b>Settings</b>. The <b>Guide</b> tab is always open, so you can always look something up.</li></ul></section>
   <section class="howto" id="howto-keys"><h3>Keyboard shortcuts</h3><div class="keys"><kbd>Arrows</kbd><span>Move the highlight</span><kbd>Enter</kbd><span>Use the tool</span><kbd>1 \u2013 9, 0</kbd><span>Choose a tool or seed</span><kbd>R</kbd><span>Read the plant card aloud</span><kbd>C</kbd><span>Shoo the cow (Level 2)</span><kbd>?</kbd><span>Open this guide</span><kbd>Esc</kbd><span>Close a card or stop reading</span></div></section>
   <section class="howto" id="howto-share"><h3>Saving and sharing</h3><p>Your garden saves automatically in this browser. Use the share button at the top to make a picture of your garden. Settings has voice options and a 2D view.</p></section>
@@ -1921,7 +1922,7 @@ function renderLearn(){
       <p><b>Lime</b> (calcium carbonate) raises the pH. <b>Elemental sulphur</b> lowers it. Compost helps keep the pH steady. In a real garden these changes take weeks, so test first and add a little at a time. In the game they work faster.</p>
       <p><b>Rain</b> slowly makes soil more acidic over time, so check your soil every few days.</p></section>
     <section class="guide"><h3>Watering</h3><p>Water deeply and evenly. Soggy soil has no air for the roots and can rot them. Very dry soil stops growth. Hot, sunny days dry the soil faster, rainy days water it for you.</p></section>
-    <section class="guide"><h3>Weeds</h3><p>Weeds compete with your crops for water, light and nutrients. Pull them while they are small. Rain wakes them up. In the game a weed grows about ${WEED_CM_PER_DAY} cm a night, and one that passes ${WEED_BIG_CM} cm costs ${Math.abs(POINTS.weed)} points.</p></section>
+    <section class="guide"><h3>Weeds</h3><p>Weeds compete with your crops for water, light and nutrients. Pull them while they are small. Rain wakes them up. In the game a weed grows about ${WEED_CM_PER_DAY} cm a night, and one that passes ${WEED_BIG_CM} cm costs ${Math.abs(POINTS.weed)} ${ptWord(POINTS.weed)}.</p></section>
     <section class="guide"><h3>Compost</h3><p>Compost feeds plants slowly, helps soil hold water and keeps the pH steady. A little goes a long way.</p></section>
     <section class="guide"><h3>Weather</h3><p>Tomatoes and chillies love sun and warmth. Coriander and spinach prefer cooler, cloudier days and run to seed in heat. Mix crops in one bed and you will need to balance them.</p></section>
     <h2 class="guidetitle">Plant guides</h2><p class="tiny">Each new garden grows 5 to 8 of these. Plants marked ✓ are in your garden now.</p>
