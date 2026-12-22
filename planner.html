@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3f7a4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Garden Planner</title>
 <style>
   :root{ --cream:#f6f1e4; --paper:#fffdf7; --ink:#3b3a33; --muted:#6f6b5c; --leaf:#5c9346; --leaf-dark:#3f7a4a; --edge:#e3dcc6; --warn:#fff3c4; --warn-ink:#6b5200; --bad:#fbe6df; --bad-ink:#8a3a20; --sky:#e6f1f7; }
@@ -67,6 +72,39 @@
   textarea.bk{min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:50;background:rgba(40,36,28,.92);color:#fff;border-radius:14px;padding:10px 16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
+  /* pictures first: plant badges, task icons, chips */
+  .pb{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#eef4e4;background:color-mix(in srgb,var(--c) 16%,#fff);flex:none}
+  .pb svg{width:78%;height:78%}
+  svg{display:block}
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 6px;border-radius:999px;background:#f3efe0;font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap}
+  .chip svg{width:16px;height:16px;flex:none}
+  .chip.ok{background:#e5f1de;color:#2f6a3b}.chip.warn{background:var(--warn);color:var(--warn-ink)}.chip.bad{background:var(--bad);color:var(--bad-ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+  .ghead{display:flex;align-items:center;gap:12px}
+  .gicon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:#eef4e4;background:color-mix(in srgb,var(--tc,#5c9346) 20%,#fff)}
+  .gicon svg{width:28px;height:28px}
+  .gt{flex:1;min-width:0}.gt h3{font-size:19px}.gsub{font-size:13px;color:var(--muted)}
+  .plist{list-style:none;margin:10px 0 0;padding:0}
+  .plist li{border-top:1px dashed var(--edge);padding:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .prow{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:48px;cursor:pointer}
+  .prow input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--leaf-dark)}
+  .pn{display:grid;min-width:0;flex:1}.pn b{font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pn i{font-style:normal;font-size:12.5px;color:var(--muted)}
+  .infob{width:34px;height:34px;border-radius:50%;border:0;background:transparent;padding:3px;flex:none}.infob svg{width:100%;height:100%}
+  .idetail{flex-basis:100%;margin:0 0 4px 56px;padding:8px 10px;border-radius:12px;background:#e9f1f8;font-size:13.5px;line-height:1.4}
+  .grp .row{margin-top:8px}.grp .row .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}.grp .row .btn svg{width:20px;height:20px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn svg{width:20px;height:20px}
+  .grp li label.prow{align-items:center}.grp .prow input[type=checkbox]{margin:0}
+  .wxtop{display:flex;align-items:center;gap:10px}.wxtop svg{width:40px;height:40px}.wxtop b{font-size:30px;font-family:Georgia,serif;color:#245a73}
+  .wxcity{margin-left:auto;font-size:13px;color:#41647a;font-weight:600}
+  .wxdays span{display:inline-flex;align-items:center;gap:4px}.wxdays svg{width:18px;height:18px}
+  .banner{display:flex;gap:8px;align-items:flex-start}.banner svg{width:22px;height:22px;flex:none}
+  .chead{display:flex;align-items:center;gap:10px;margin-bottom:6px}.chead svg{width:30px;height:30px;flex:none}.chead h2{margin:0}
+  .eart{display:flex;justify-content:center;gap:8px;margin-bottom:8px}.eart .pb{width:64px;height:64px}
+  .plant{gap:12px}.plant .pi{display:grid;gap:2px;flex:1;min-width:0}
+  .zhead{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}.zhead .pb{width:36px;height:36px}
+  .conf{display:flex;gap:8px;align-items:flex-start}.conf svg{width:22px;height:22px;flex:none}
+  .usage{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#f8f5ea;border:1px solid var(--edge);border-radius:12px;padding:10px;margin:8px 0}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -82,6 +120,7 @@
 <div class="overlay" id="overlay"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="care-data.js"></script>
+<script src="planner-art.js"></script>
 <script>
 (() => {
 'use strict';
@@ -103,11 +142,14 @@ const niceDate = s => parse(s).toLocaleDateString(undefined, {day:'numeric', mon
 /* ---------- saved data: kept on this device, repaired when damaged ---------- */
 const TYPES = ['water','feed','spray','check','weed'];
 function sanitize(raw){
-  const out = {v:1, city:null, plants:[], nextId:1, remind:8};
+  const out = {v:1, city:null, plants:[], nextId:1, remind:8, stats:{opens:0, first:null, last:null, days:[], done:0, snoozed:0, added:0, logged:0}};
   if(!raw || typeof raw !== 'object') return out;
   const c = raw.city;
   if(c && typeof c.name === 'string' && isFinite(c.lat) && isFinite(c.lon) && Math.abs(c.lat) <= 90 && Math.abs(c.lon) <= 180) out.city = {name:c.name.slice(0,40), lat:+c.lat, lon:+c.lon};
   out.remind = Number.isInteger(raw.remind) && raw.remind >= 5 && raw.remind <= 22 ? raw.remind : 8;
+  const st = raw.stats && typeof raw.stats === 'object' ? raw.stats : {}, cnt = v => Number.isInteger(v) && v >= 0 ? Math.min(v, 1e6) : 0;
+  out.stats = {opens:cnt(st.opens), first:validDate(st.first) ? st.first : null, last:validDate(st.last) ? st.last : null,
+    days:(Array.isArray(st.days) ? st.days : []).filter(validDate).slice(-120), done:cnt(st.done), snoozed:cnt(st.snoozed), added:cnt(st.added), logged:cnt(st.logged)};
   const t = today(); let maxId = 0;
   (Array.isArray(raw.plants) ? raw.plants : []).slice(0,200).forEach(r=>{
     if(!r || typeof r !== 'object' || !C.PLANTS[r.crop]) return;
@@ -172,8 +214,8 @@ function weatherAlerts(w){
   const d = w && w.days[0], out = []; if(!d) return out;
   S.plants.forEach(p=>{
     const prof = profOf(p); if(p.exposure === 'indoor') return;
-    if(d.tmax >= prof.hot) out.push({plantId:p.id, text:`${nameOf(p)}: ${Math.round(d.tmax)} \u00b0C is hotter than ${prof.name.toLowerCase()} likes (above about ${prof.hot} \u00b0C). Give shade and water early.`});
-    else if(d.tmax <= prof.cold) out.push({plantId:p.id, text:`${nameOf(p)}: it is cold for ${prof.name.toLowerCase()} (below about ${prof.cold} \u00b0C). Protect it from the cold.`});
+    if(d.tmax >= prof.hot) out.push({plantId:p.id, text:`${nameOf(p)}: ${Math.round(d.tmax)}\u00b0 is too hot (above ${prof.hot}\u00b0). Give shade, water early.`});
+    else if(d.tmax <= prof.cold) out.push({plantId:p.id, text:`${nameOf(p)}: too cold (below ${prof.cold}\u00b0). Protect it.`});
   });
   return out;
 }
@@ -216,21 +258,27 @@ function groupTitle(g){
 /* ---------- doing things: every action is written to the plant's history ---------- */
 function logEntry(p, t, n, tdy){ p.log.unshift({d:tdy, t, n:n||''}); if(p.log.length > 100) p.log.length = 100; }
 const LABEL = {water:'Watered', feed:'Fed', spray:'Sprayed neem', check:'Health check', weed:'Weeded', stage:'Stage changed', issue:'Problem logged', treat:'Treated', watch:'Checked for a neighbour\'s problem', note:'Note', added:'Added to the garden'};
+/* private usage counts, kept on this device: they only help the owner see whether the planner is still being used */
+function bump(k){
+  const t = today(), st = S.stats; st[k] = (st[k]||0) + 1;
+  if(!st.days.includes(t)){ st.days.push(t); if(st.days.length > 120) st.days.shift(); }
+  if(!st.first) st.first = t; st.last = t;
+}
 function markDone(plantId, type, tdy){
-  const p = byId(plantId); if(!p) return; const base = type.split(':')[0];
+  const p = byId(plantId); if(!p) return; const base = type.split(':')[0]; bump('done');
   if(TYPES.includes(base)){ p.last[base] = tdy; logEntry(p, base, '', tdy); if(base === 'water') p.last.water = tdy; }
   else if(base === 'treat'){ const pest = type.split(':')[1]; p.issues.filter(i=>!i.done && i.pest === pest).forEach(i=>{ i.done = true; }); logEntry(p, 'treat', C.PESTS[pest].name, tdy); p.last.check = tdy; }
   else if(base === 'watch'){ p.snooze[type] = addDays(tdy, 3); p.last.check = tdy; logEntry(p, 'watch', C.PESTS[type.split(':')[1]].name, tdy); }
 }
-const snoozeTask = (plantId, type, tdy) => { const p = byId(plantId); if(p) p.snooze[type] = addDays(tdy, 1); };
+const snoozeTask = (plantId, type, tdy) => { const p = byId(plantId); if(p){ p.snooze[type] = addDays(tdy, 1); bump('snoozed'); } };
 
 /* ---------- zones: do the plants in one place want the same things? ---------- */
 const baseWater = p => profOf(p).water[p.container === 'pot' ? 'pot' : 'ground'] + (p.exposure === 'indoor' ? 1 : 0);
 const SUNRANK = {full:3, part:2, shade:1};
 function plantWarnings(p){
   const prof = profOf(p), out = [];
-  if(SUNRANK[p.sun] < SUNRANK[prof.sun]) out.push(`${prof.name} wants ${prof.sun === 'full' ? 'full sun' : 'part shade or more'} (about ${prof.sunHours} hours), but this spot gets ${p.sun === 'shade' ? 'shade' : 'part shade'}.`);
-  if(p.sun === 'full' && prof.sun === 'part' && p.exposure !== 'indoor') out.push(`${prof.name} can burn or bolt in strong sun. Give it shade in the afternoon.`);
+  if(SUNRANK[p.sun] < SUNRANK[prof.sun]) out.push(`${prof.name} wants ${prof.sun === 'full' ? 'full sun' : 'part shade or more'} (${prof.sunHours} h) but this spot is ${p.sun === 'shade' ? 'shade' : 'part shade'}. Move it to a sunnier spot.`);
+  if(p.sun === 'full' && prof.sun === 'part' && p.exposure !== 'indoor') out.push(`${prof.name} can burn or bolt in strong sun. Shade it in the afternoon.`);
   return out;
 }
 function zoneConflicts(){
@@ -241,11 +289,11 @@ function zoneConflicts(){
     if(z){
       for(let i=0;i<ps.length;i++) for(let j=i+1;j<ps.length;j++){
         const a = ps[i], b = ps[j], wa = baseWater(a), wb = baseWater(b);
-        if(Math.max(wa,wb)/Math.min(wa,wb) >= 2) conflicts.push(`${nameOf(a)} wants water about every ${wa} days but ${nameOf(b)} about every ${wb}. Water them separately, or move one to a zone with similar needs.`);
-        if(profOf(a).sun !== profOf(b).sun) conflicts.push(`${nameOf(a)} likes ${profOf(a).sun === 'full' ? 'full sun' : 'part shade'} and ${nameOf(b)} likes ${profOf(b).sun === 'full' ? 'full sun' : 'part shade'}. Put the shade lovers on the shadier side, or move one.`);
+        if(Math.max(wa,wb)/Math.min(wa,wb) >= 2) conflicts.push(`${nameOf(a)} needs water every ${wa} days, ${nameOf(b)} every ${wb}. Water separately, or move one.`);
+        if(profOf(a).sun !== profOf(b).sun) conflicts.push(`${nameOf(a)} likes ${profOf(a).sun === 'full' ? 'full sun' : 'part shade'}, ${nameOf(b)} likes ${profOf(b).sun === 'full' ? 'full sun' : 'part shade'}. Use different sides, or move one.`);
       }
     }
-    ps.forEach(p=> plantWarnings(p).forEach(t=> conflicts.push(`${nameOf(p)}: ${t} Move it to a sunnier spot, or choose a plant that suits the shade.`)));
+    ps.forEach(p=> plantWarnings(p).forEach(t=> conflicts.push(`${nameOf(p)}: ${t}`)));
     return {zone:z, plants:ps, conflicts};
   });
 }
@@ -256,32 +304,39 @@ const toastEl = $('toast'); let toastT;
 function toast(m){ toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(()=>toastEl.classList.remove('show'), 2400); }
 const plantLabel = p => `${esc(nameOf(p))}${p.zone ? ` <span class="tiny">(${esc(p.zone)})</span>` : ''}`;
 
+const ic = ART.ICON, chip = (icon, text, cls) => `<span class="chip ${cls||''}">${icon}${text !== '' ? `<span>${esc(text)}</span>` : ''}</span>`;
+const skyIcon = d => d.rain >= 2 || d.prob >= 60 ? ic.rain : d.tmax >= 33 ? ic.sun : d.prob >= 30 ? ic.part : ic.sun;
 function wxCard(){
-  if(!S.city) return `<section class="card wx"><h2>Weather</h2><p class="sub">Choose your city and the reminders adapt to the rain and the heat. Without it, every plant follows its normal schedule.</p><div class="row"><button class="btn small primary" data-go="settings">Choose my city</button></div></section>`;
-  if(wxState === 'loading') return `<section class="card wx"><h2>Weather</h2><p class="sub">Loading the forecast for ${esc(S.city.name)}\u2026</p></section>`;
-  if(wxState === 'failed' || !W) return `<section class="card wx"><h2>Weather</h2><div class="banner bad">The weather forecast is not available right now. Reminders follow each plant's normal schedule, so please adjust for the weather yourself (skip watering if it rained, water early if it is hot).</div><div class="row"><button class="btn small" data-act="wxretry">Try again</button></div></section>`;
+  if(!S.city) return `<section class="card wx"><div class="wxtop">${ic.part}<b style="font-size:20px">Weather</b></div><p class="sub" style="margin-top:6px">Rain and heat change your reminders.</p><div class="row"><button class="btn small primary" data-go="settings">Choose my city</button></div></section>`;
+  if(wxState === 'loading') return `<section class="card wx"><div class="wxtop">${ic.cloud}<span>Loading the forecast\u2026</span></div></section>`;
+  if(wxState === 'failed' || !W) return `<section class="card wx"><div class="banner bad">${ic.warn}<span>Forecast not available right now. Normal schedules shown. Please adjust for the weather yourself (skip watering if it rained, water early if it is hot).</span></div><div class="row"><button class="btn small" data-act="wxretry">Try again</button></div></section>`;
   const d = W.days[0], names = ['Today','Tomorrow','Day after'];
-  return `<section class="card wx"><h2>Weather in ${esc(S.city.name)}</h2>
-    <div class="wxnow"><b>${Math.round(d.tmax)} \u00b0C</b><span>${d.rain >= 0.5 ? `rain about ${Math.round(d.rain)} mm` : 'no rain expected'}</span><span>${Math.round(d.prob)}% chance of rain</span><span>wind ${Math.round(d.wind)} km/h</span></div>
-    <div class="wxdays">${W.days.slice(1).map((x,i)=>`<span>${names[i+1]}: ${Math.round(x.tmax)} \u00b0C, ${x.rain >= 0.5 ? Math.round(x.rain)+' mm' : 'dry'}</span>`).join('')}</div>
-    <p class="tiny" style="margin:2px 0 0">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p></section>`;
+  return `<section class="card wx"><div class="wxtop">${skyIcon(d)}<b>${Math.round(d.tmax)}\u00b0</b><span class="wxcity">Weather in ${esc(S.city.name)}</span></div>
+    <div class="chips">${chip(ic.rain, d.rain >= 0.5 ? `${Math.round(d.rain)} mm` : 'Dry')}${chip(ic.cloud, `${Math.round(d.prob)}%`)}${chip(ic.wind, `${Math.round(d.wind)} km/h`)}</div>
+    <div class="wxdays chips">${W.days.slice(1).map((x,i)=>`<span class="chip">${skyIcon(x)}<span>${names[i+1]} ${Math.round(x.tmax)}\u00b0${x.rain >= 0.5 ? ` \u00b7 ${Math.round(x.rain)} mm` : ''}</span></span>`).join('')}</div>
+    <p class="tiny" style="margin:6px 0 0">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p></section>`;
+}
+function groupCard(g){
+  const base = g.type.split(':')[0], T = ART.TASK[base], pest = g.type.includes(':') ? C.PESTS[g.type.split(':')[1]].name : '', n = g.items.length;
+  const title = base === 'treat' ? `Treat ${pest.toLowerCase()}` : base === 'watch' ? `Watch for ${pest.toLowerCase()}` : T.label;
+  return `<section class="card grp t-${base}" data-type="${g.type}" style="--tc:${T.color}"><div class="ghead"><span class="gicon">${ic[T.icon]}</span><div class="gt"><h3>${esc(title)}</h3><span class="gsub">${n} ${n===1?'plant':'plants'}</span></div></div>
+    <ul class="plist">${g.items.map(it=>{
+      const p = byId(it.plantId), extra = [it.since !== undefined && base === 'water' ? `Last watered ${it.since} day${it.since===1?'':'s'} ago.` : '', it.detail].filter(Boolean).join(' ');
+      return `<li><label class="prow"><input type="checkbox" checked data-pid="${p.id}">${ART.plant(p.crop)}<span class="pn"><b>${esc(nameOf(p))}</b>${p.zone ? `<i>${esc(p.zone)}</i>` : ''}</span>${it.since !== undefined && base === 'water' ? chip(ic.clock, `${it.since}d`) : ''}</label>${extra ? `<button class="infob" data-info type="button" aria-label="Details" title="Details">${ic.info}</button><div class="idetail" hidden>${esc(extra)}</div>` : ''}</li>`;
+    }).join('')}</ul>
+    <div class="row"><button class="btn primary" data-act="done">${ic.ok} Done</button><button class="btn" data-act="snooze">${ic.clock} Tomorrow</button></div></section>`;
 }
 function renderToday(){
   const tdy = today(), {groups, skipped} = computeTasks(W, tdy), alerts = weatherAlerts(W);
   const total = groups.reduce((n,g)=>n+g.items.length, 0);
   const badge = $('todayCount'); badge.hidden = !total; badge.textContent = total;
-  if(!S.plants.length) return `<section class="card empty"><h2>Welcome to your garden planner</h2><p>Add the plants you are growing. The planner tells you each morning what every plant needs, adjusted for its type, its stage and the weather.</p><div class="row" style="justify-content:center"><button class="btn primary" data-act="add">Add my first plant</button><button class="btn" data-act="sample">Add a few sample plants</button></div></section>`;
+  if(!S.plants.length) return `<section class="card empty"><div class="eart">${ART.plant('tomato')}${ART.plant('basil')}${ART.plant('marigold')}</div><h2>Your garden planner</h2><p>Add your plants and get a to-do list every morning.</p><div class="row" style="justify-content:center"><button class="btn primary" data-act="add">${ic.plus} Add my first plant</button><button class="btn" data-act="sample">Try sample plants</button></div></section>`;
   let html = wxCard();
-  alerts.slice(0,4).forEach(a=> html += `<div class="banner">${esc(a.text)}</div>`);
-  if(!groups.length) html += `<section class="card empty"><h2>All done for today</h2><p>Nothing needs your attention. Enjoy the garden.</p></section>`;
-  groups.forEach(g=>{
-    const base = g.type.split(':')[0];
-    html += `<section class="card grp t-${base}" data-type="${g.type}"><div class="head"><h3>${esc(groupTitle(g))}</h3><span class="pill ${base==='treat'?'bad':base==='watch'?'warn':''}">${g.items.length}</span></div>
-      <ul>${g.items.map(it=>{ const p = byId(it.plantId); return `<li><label><input type="checkbox" checked data-pid="${p.id}"><span><b>${plantLabel(p)}</b>${it.detail ? `<small>${esc(it.detail)}</small>` : ''}${it.since !== undefined && base==='water' ? `<small>Last watered ${it.since} day${it.since===1?'':'s'} ago.</small>` : ''}</span></label></li>`; }).join('')}</ul>
-      <div class="row"><button class="btn primary" data-act="done">Mark done</button><button class="btn" data-act="snooze">Snooze until tomorrow</button></div></section>`;
-  });
-  if(skipped.length) html += `<section class="card"><h3 style="font-size:16px">Not needed today (${skipped.length})</h3><ul class="log">${skipped.map(s=>`<li><b>${plantLabel(byId(s.plantId))}</b>: ${s.type==='water'?'no watering':'no spray'}. ${esc(s.reason)}.</li>`).join('')}</ul></section>`;
-  html += `<p class="tiny" style="text-align:center">General guidance for home gardens. Every garden is different: trust what you see in your plants.</p>`;
+  alerts.slice(0,4).forEach(a=> html += `<div class="banner">${ic.warn}<span>${esc(a.text)}</span></div>`);
+  if(!groups.length) html += `<section class="card empty"><div class="eart">${ic.ok.replace('<svg','<svg style="width:64px;height:64px"')}</div><h2>All done for today</h2><p>Nothing needs you. Enjoy the garden.</p></section>`;
+  groups.forEach(g=> html += groupCard(g));
+  if(skipped.length) html += `<section class="card"><div class="chead">${ic.rain}<h3 style="font-size:17px">Not needed today (${skipped.length})</h3></div><ul class="plist">${skipped.map(x=>{ const p = byId(x.plantId); return `<li><span class="prow" style="cursor:default">${ART.plant(p.crop)}<span class="pn"><b>${esc(nameOf(p))}</b><i>${x.type==='water'?'No watering':'No spray'}: ${esc(x.reason)}.</i></span></span></li>`; }).join('')}</ul></section>`;
+  html += `<p class="tiny" style="text-align:center">General guidance. Trust what you see in your plants.</p>`;
   return html;
 }
 function nextWater(p){
@@ -289,31 +344,50 @@ function nextWater(p){
   return left <= 0 ? 'water today' : left === 1 ? 'water tomorrow' : `water in ${left} days`;
 }
 function renderPlants(){
-  let html = `<div class="row" style="margin:6px 0"><button class="btn primary" data-act="add">Add a plant</button></div>`;
-  if(!S.plants.length) return html + `<section class="card empty"><p>No plants yet. Add the plants you are growing, or start with a few samples.</p><div class="row" style="justify-content:center"><button class="btn" data-act="sample">Add sample plants</button></div></section>`;
+  let html = `<div class="row" style="margin:6px 0"><button class="btn primary" data-act="add">${ic.plus} Add a plant</button></div>`;
+  if(!S.plants.length) return html + `<section class="card empty"><p>No plants yet.</p><div class="row" style="justify-content:center"><button class="btn" data-act="sample">Try sample plants</button></div></section>`;
   S.plants.slice().sort((a,b)=>(a.zone||'~').localeCompare(b.zone||'~') || nameOf(a).localeCompare(nameOf(b))).forEach(p=>{
     const prof = profOf(p), open = p.issues.filter(i=>!i.done).length;
-    html += `<button class="plant" data-edit="${p.id}"><span><b>${esc(nameOf(p))}</b> <span class="tiny">${esc(prof.name)} \u00b7 ${esc(prof.hi)}</span><br><span class="meta">${esc(C.STAGES[p.stage])} \u00b7 ${p.container === 'pot' ? 'pot' : 'ground'}${p.zone ? ' \u00b7 '+esc(p.zone) : ''} \u00b7 ${nextWater(p)}</span></span>${open ? `<span class="pill bad">${open} problem${open>1?'s':''}</span>` : ''}</button>`;
+    html += `<button class="plant" data-edit="${p.id}">${ART.plant(p.crop)}<span class="pi"><b>${esc(nameOf(p))}</b> <span class="tiny">${p.nick ? esc(prof.name)+' \u00b7 ' : ''}${esc(prof.hi)}${p.zone ? ' \u00b7 '+esc(p.zone) : ''}</span><span class="chips">${chip('', C.STAGES[p.stage])}${chip(p.container === 'pot' ? ic.pot : ic.ground, p.container === 'pot' ? 'Pot' : 'Ground')}${chip(ic.water, nextWater(p), nextWater(p)==='water today' ? 'warn' : '')}</span></span>${open ? `<span class="chip bad">${ic.bug}<span>${open}</span></span>` : ''}</button>`;
   });
   return html;
 }
 function renderZones(){
-  if(!S.plants.length) return `<section class="card empty"><p>Add plants and give them a zone (for example Balcony, Front bed, Kitchen window). The planner then checks whether the plants in each zone want the same things.</p></section>`;
-  return `<p class="sub">A zone is a place in your garden. Plants in the same zone should want similar water and light.</p>` + zoneConflicts().map(z=>`<section class="card zone"><h3>${z.zone ? esc(z.zone) : 'No zone set'}</h3><p class="sub">${z.plants.map(p=>esc(nameOf(p))).join(', ')}</p>
-    ${z.conflicts.length ? z.conflicts.map(c=>`<div class="conf">${esc(c)}</div>`).join('') : `<p class="tiny">${z.zone ? 'These plants suit each other.' : 'Give these plants a zone to check how well they fit together.'}</p>`}</section>`).join('');
+  if(!S.plants.length) return `<section class="card empty"><p>Add plants and give each a zone (Balcony, Front bed\u2026). The planner checks that plants in one zone suit each other.</p></section>`;
+  return `<p class="sub">A zone is a place. Plants in a zone should want similar water and light.</p>` + zoneConflicts().map(z=>`<section class="card zone"><h3>${z.zone ? esc(z.zone) : 'No zone set'}</h3><div class="zhead">${z.plants.map(p=>ART.plant(p.crop)).join('')}<span class="tiny">${z.plants.map(p=>esc(nameOf(p))).join(', ')}</span></div>
+    ${z.conflicts.length ? z.conflicts.map(c=>`<div class="conf">${ic.warn}<span>${esc(c)}</span></div>`).join('') : `<div class="chips">${chip(ic.ok, z.zone ? 'These plants suit each other' : 'Give a zone to check the fit', z.zone ? 'ok' : '')}</div>`}</section>`).join('');
+}
+const FEEDBACK_URL = '';   /* optional: a link to a feedback form (for example a free Google Form) */
+let installEvent = null;
+const standalone = () => { try{ return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }catch(e){ return false; } };
+function usageReport(){
+  const st = S.stats, open = S.plants.reduce((n,p)=>n+p.issues.filter(i=>!i.done).length, 0);
+  return ['Garden planner usage report',
+    `First used: ${st.first || 'not yet'} \u00b7 opened ${st.opens} time${st.opens===1?'':'s'}`,
+    `Days with an action: ${st.days.length}${st.last ? ` (last: ${st.last})` : ''}`,
+    `Plants now: ${S.plants.length} \u00b7 added: ${st.added}`,
+    `Tasks done: ${st.done} \u00b7 snoozed: ${st.snoozed} \u00b7 notes and problems logged: ${st.logged}`,
+    `Open problems: ${open}`,
+    `City set: ${S.city ? 'yes' : 'no'} \u00b7 installed on the phone: ${standalone() ? 'yes' : 'no'}`,
+    '(No name or personal detail is in this report.)'].join('\n');
 }
 function renderSettings(){
   const cityOpts = `<option value="">Choose a city</option>` + C.CITIES.map(c=>`<option value="${esc(c[0])}" ${S.city && S.city.name===c[0] ? 'selected':''}>${esc(c[0])}</option>`).join('') + (S.city && !C.CITIES.some(c=>c[0]===S.city.name) ? `<option value="${esc(S.city.name)}" selected>${esc(S.city.name)}</option>` : '');
-  return `<section class="card"><h2>Weather</h2><p class="sub">Your city sets the forecast for rain and heat. Only the coordinates of the city are sent to the free Open-Meteo weather service. Nothing else leaves your phone.</p>
+  return `<section class="card"><div class="chead">${ic.part}<h2>Weather</h2></div><p class="sub">Only the coordinates of the city are sent to the free Open-Meteo service. Nothing else leaves your phone.</p>
     <label class="fld">City<select id="citySel">${cityOpts}</select></label>
-    <div class="row"><button class="btn small" data-act="locate">Use my location instead</button><button class="btn small" data-act="wxretry">Refresh weather</button></div><p class="tiny" id="locNote"></p></section>
-  <section class="card"><h2>Daily reminder</h2><p class="sub">Add a repeating reminder to your phone calendar. It opens this planner each morning.</p>
+    <div class="row"><button class="btn small" data-act="locate">Use my location</button><button class="btn small" data-act="wxretry">Refresh</button></div><p class="tiny" id="locNote"></p></section>
+  <section class="card"><div class="chead">${ic.phone}<h2>Install on your phone</h2></div><p class="sub" id="installNote">${standalone() ? 'Installed. It also works without internet.' : 'Open your browser menu and tap Add to Home screen. It then works without internet.'}</p>
+    <div class="row"><button class="btn small primary" data-act="install" id="installBtn" ${installEvent ? '' : 'hidden'}>Install now</button></div></section>
+  <section class="card"><div class="chead">${ic.bell}<h2>Daily reminder</h2></div><p class="sub">A repeating reminder in your phone calendar.</p>
     <label class="fld">Time<select id="remindSel">${[6,7,8,9,10,17,18].map(h=>`<option value="${h}" ${S.remind===h?'selected':''}>${h > 12 ? h-12+':00 pm' : h+':00 am'}</option>`).join('')}</select></label>
-    <div class="row"><button class="btn small primary" data-act="ics">Download calendar reminder</button></div></section>
-  <section class="card"><h2>Backup</h2><p class="sub">Your plants are saved on this device only. Copy a backup now and then, and paste it back here to restore.</p>
+    <div class="row"><button class="btn small primary" data-act="ics">Add to my calendar</button></div></section>
+  <section class="card"><div class="chead">${ic.heart}<h2>Help us improve</h2></div><p class="sub">See how you have used the planner. It stays on your phone until you share it.</p>
+    <div class="row"><button class="btn small" data-act="usage">Show my usage report</button>${FEEDBACK_URL ? `<a class="btn small primary" style="display:grid;place-items:center;text-decoration:none" href="${esc(FEEDBACK_URL)}" target="_blank" rel="noopener">Give feedback</a>` : ''}</div>
+    <div id="usageOut" hidden><div class="usage" id="usageText"></div><div class="row"><button class="btn small primary" data-act="usagecopy">Copy the report</button></div></div></section>
+  <section class="card"><div class="chead">${ic.ok}<h2>Backup</h2></div><p class="sub">Plants are saved on this device only. Copy a backup now and then.</p>
     <textarea class="bk" id="bk" aria-label="Backup text" placeholder="Backup appears here"></textarea>
-    <div class="row"><button class="btn small" data-act="export">Show my backup</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="import">Restore from text</button></div></section>
-  <section class="card"><h2>About</h2><p class="sub">Care guidance is general and conservative, for home gardens in India. Check each plant's own signs, and follow product labels for any spray or feed. This planner never sends your plant list anywhere.</p><div class="row"><button class="btn small warn" data-act="wipe">Delete all my data</button></div></section>`;
+    <div class="row"><button class="btn small" data-act="export">Show</button><button class="btn small" data-act="copy">Copy</button><button class="btn small" data-act="import">Restore</button></div></section>
+  <section class="card"><div class="chead">${ic.info}<h2>About</h2></div><p class="sub">General, careful advice for home gardens in India. Follow product labels for any spray or feed. This planner never sends your plant list anywhere.</p><div class="row"><button class="btn small warn" data-act="wipe">Delete all my data</button></div></section>`;
 }
 function render(){
   const m = $('main');
@@ -373,19 +447,19 @@ function plantForm(id){
     const planted = validDate($('fPlanted').value) && $('fPlanted').value <= tdy ? $('fPlanted').value : tdy;
     const vals = {crop:$('fCrop').value, nick:$('fNick').value.trim().slice(0,30), stage:$('fStage').value, container:$('fCont').value, exposure:$('fExp').value, sun:$('fSun').value, zone:$('fZone').value.trim().slice(0,30), planted};
     if(p){
-      if(vals.stage !== p.stage) logEntry(p, 'stage', `${C.STAGES[p.stage]} to ${C.STAGES[vals.stage]}`, tdy);   // a stage change recalculates the schedule at once
+      if(vals.stage !== p.stage) bump('logged'), logEntry(p, 'stage', `${C.STAGES[p.stage]} to ${C.STAGES[vals.stage]}`, tdy);   // a stage change recalculates the schedule at once
       if(vals.crop !== p.crop){ p.issues = []; p.snooze = {}; }
       Object.assign(p, vals); toast('Saved.');
     }else{
       const ago = +($('fWater').value || 0), last = {}; TYPES.forEach(k=> last[k] = planted > tdy ? tdy : (planted < tdy && k !== 'water' ? planted : tdy));
       TYPES.forEach(k=>{ last[k] = k === 'water' ? addDays(tdy, -ago) : (planted < tdy ? planted : tdy); });
-      const np = Object.assign({id:S.nextId++, last, snooze:{}, issues:[], log:[]}, vals); logEntry(np, 'added', C.PLANTS[vals.crop].name, tdy); S.plants.push(np); toast('Plant added.');
+      const np = Object.assign({id:S.nextId++, last, snooze:{}, issues:[], log:[]}, vals); logEntry(np, 'added', C.PLANTS[vals.crop].name, tdy); S.plants.push(np); bump('added'); toast('Plant added.');
     }
     save(); closeSheet(); render();
   });
   if(p){
-    $('fIssue').addEventListener('click', ()=>{ const pest = $('fPest').value; if(!p.issues.some(i=>!i.done && i.pest === pest)){ p.issues.push({id:Date.now()%1e9, pest, date:tdy, note:'', done:false}); logEntry(p, 'issue', C.PESTS[pest].name, tdy); } save(); toast(`Logged. A treatment reminder is on Today.`); closeSheet(); render(); });
-    $('fNoteAdd').addEventListener('click', ()=>{ const t = $('fNote2').value.trim(); if(!t) return; logEntry(p, 'note', t, tdy); save(); plantForm(p.id); });
+    $('fIssue').addEventListener('click', ()=>{ const pest = $('fPest').value; if(!p.issues.some(i=>!i.done && i.pest === pest)){ p.issues.push({id:Date.now()%1e9, pest, date:tdy, note:'', done:false}); logEntry(p, 'issue', C.PESTS[pest].name, tdy); bump('logged'); } save(); toast(`Logged. A treatment reminder is on Today.`); closeSheet(); render(); });
+    $('fNoteAdd').addEventListener('click', ()=>{ const t = $('fNote2').value.trim(); if(!t) return; logEntry(p, 'note', t, tdy); bump('logged'); save(); plantForm(p.id); });
     $('fDel').addEventListener('click', ()=>{ if(confirm(`Remove ${nameOf(p)} and its history?`)){ S.plants = S.plants.filter(x=>x.id !== p.id); save(); closeSheet(); render(); toast('Removed.'); } });
   }
 }
@@ -414,6 +488,9 @@ async function act(a, el){
       ()=>{ if(note) note.textContent = 'No problem. Please choose a city instead.'; }, {timeout:10000});
   }
   else if(a === 'ics'){ const b = new Blob([icsText()], {type:'text/calendar'}), u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = 'garden-planner-reminder.ics'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u), 2000); toast('Open the downloaded file to add it to your calendar.'); }
+  else if(a === 'usage'){ $('usageText').textContent = usageReport(); $('usageOut').hidden = false; }
+  else if(a === 'usagecopy'){ try{ await navigator.clipboard.writeText(usageReport()); toast('Report copied.'); }catch(e){ toast('Select the text and copy it.'); } }
+  else if(a === 'install'){ if(installEvent){ installEvent.prompt(); try{ await installEvent.userChoice; }catch(e){} installEvent = null; render(); } }
   else if(a === 'export'){ $('bk').value = JSON.stringify(S); $('bk').select(); }
   else if(a === 'copy'){ $('bk').value = JSON.stringify(S); $('bk').select(); try{ await navigator.clipboard.writeText($('bk').value); toast('Backup copied.'); }catch(e){ toast('Select the text and copy it.'); } }
   else if(a === 'import'){ try{ const j = JSON.parse($('bk').value); if(!j || !Array.isArray(j.plants)) throw 0; S = sanitize(j); save(); await loadWeather(); render(); toast(`Restored ${S.plants.length} plant${S.plants.length===1?'':'s'}.`); }catch(e){ toast('That does not look like a backup. Nothing was changed.'); } }
@@ -427,6 +504,7 @@ async function act(a, el){
   }
 }
 document.addEventListener('click', e=>{
+  const info = e.target.closest('[data-info]'); if(info){ const d = info.nextElementSibling; if(d) d.hidden = !d.hidden; return; }
   const t = e.target.closest('[data-tab],[data-act],[data-edit],[data-go]'); if(!t) return;
   if(t.dataset.tab){ tab = t.dataset.tab; render(); window.scrollTo(0,0); }
   else if(t.dataset.go){ tab = t.dataset.go; render(); }
@@ -440,9 +518,14 @@ document.addEventListener('change', async e=>{
 $('overlay').addEventListener('pointerdown', e=>{ if(e.target === $('overlay')) closeSheet(); });
 document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeSheet(); });
 
+if(!S.stats.first) S.stats.first = today();
+S.stats.opens++; save();
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvent = e; if(tab === 'settings') render(); });
+window.addEventListener('appinstalled', ()=>{ installEvent = null; if(tab === 'settings') render(); });
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
 loadWeather().then(render);
-window.__planner = {get state(){return S;}, get weather(){return W;}, get wxState(){return wxState;}, computeTasks, zoneConflicts, markDone, snoozeTask, sanitize, parseWeather, waterPlan, today, weatherAlerts, setWeather(w){ W = w; wxState = w ? 'ok' : 'failed'; render(); }, render, save};
+window.__planner = {get state(){return S;}, usageReport, bump, get weather(){return W;}, get wxState(){return wxState;}, computeTasks, zoneConflicts, markDone, snoozeTask, sanitize, parseWeather, waterPlan, today, weatherAlerts, setWeather(w){ W = w; wxState = w ? 'ok' : 'failed'; render(); }, render, save};
 })();
 </script>
 </body>
